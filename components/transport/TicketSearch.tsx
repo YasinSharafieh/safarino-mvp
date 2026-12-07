@@ -99,6 +99,8 @@ export type TicketSelection = {
   mode: TicketMode;
   total: number;
   unitPrice: number;
+  /** Which leg this row belongs to — the outbound choice and the return choice are separate. */
+  leg: "outbound" | "return";
   offerId: string;
   offerTitle: string;
   provider: string;
@@ -111,9 +113,30 @@ type Props = {
   mode: TicketMode;
   roundTrip: boolean;
   active: boolean;
+  /**
+   * The row the traveller picked for the open leg, remembered per leg.
+   *
+   * A round trip is two decisions: «انتخاب شد» may only sit on the outbound row
+   * while the outbound tab is open, and on the return row while the return tab
+   * is open. One shared id made the outbound look cancelled the moment a return
+   * row was chosen — the exact report this round is about.
+   */
+  selectedIds?: Partial<Record<"outbound" | "return", string>>;
+  /** Legacy single id, still honoured for callers that only ever pick one leg. */
   selectedId?: string;
+  /**
+   * A round trip was chosen but the traveller is still on the outbound tab,
+   * while the return tab is empty. The card says so instead of leaving them to
+   * discover it later.
+   */
+  returnMissing?: boolean;
   /** Opens the trip calendar above, so an empty date can be fixed in place. */
   onFixDate?: () => void;
+  /**
+   * A date was moved from inside the list. The page clears the leg read for the
+   * old day (that one only) — a ticket for the 17th is not a ticket for the 22nd.
+   */
+  onLegDateMoved?: (leg: "outbound" | "return") => void;
   onSelect: (selection: TicketSelection) => void;
   onCheapestChange: (mode: TicketMode, unitPrice: number | null) => void;
   /**
@@ -201,7 +224,7 @@ const normalise = (value: string) =>
  * and the results list has its own search box (company, service, time, source),
  * sorting and a price ceiling, exactly like the accommodation list.
  */
-export default function TicketSearch({ mode, roundTrip, active, selectedId, onSelect, onCheapestChange, onFixDate, onAvailability }: Props) {
+export default function TicketSearch({ mode, roundTrip, active, selectedId, selectedIds, returnMissing, onSelect, onCheapestChange, onFixDate, onLegDateMoved, onAvailability }: Props) {
   const { travelData, setTravelData } = useTravel();
   const [offers, setOffers] = useState<LiveOffer[]>([]);
   const [priceTrend, setPriceTrend] = useState<PriceTrendView | null>(null);
@@ -648,10 +671,17 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, onSe
     if (!best) return;
     const offer = visible.find((row) => row.id === best.id);
     if (!offer) return;
-    // A search the traveller has already answered is not overwritten by us.
-    if (selectedId && visible.some((row) => row.id === selectedId)) return;
-    // One automatic choice per search — after that the traveller is in charge.
-    const searchKey = `${mode}:${travelData.departureDate}:${activeLeg}:${visible.length}:${best.id}`;
+    const thisLeg = activeLeg === "return" ? "return" : "outbound";
+    /**
+     * A leg the traveller has already answered is not overwritten by us — and
+     * that is checked for *this* leg only. The return leg being open must never
+     * stop the outbound suggestion, and an existing outbound pick must never
+     * block the return one: the two legs are independent decisions.
+     */
+    const alreadyPicked = selectedIds?.[thisLeg] || (thisLeg === "outbound" ? selectedId : undefined);
+    if (alreadyPicked && visible.some((row) => row.id === alreadyPicked)) return;
+    // One automatic choice per search (per leg) — after that the traveller is in charge.
+    const searchKey = `${mode}:${travelData.departureDate}:${travelData.returnDate}:${activeLeg}:${visible.length}:${best.id}`;
     if (autoApplied.current === searchKey) return;
     const total = totalFor(offer);
     if (total === null) return;
@@ -660,25 +690,71 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, onSe
       mode,
       total,
       unitPrice: offer.priceToman,
+      leg: thisLeg,
       offerId: offer.id,
-      offerTitle: `${activeLeg === "return" ? "برگشت · " : ""}${offer.title}`,
+      offerTitle: thisLeg === "return" ? `برگشت · ${offer.title}` : offer.title,
       provider: offer.provider || "alibaba",
       providerLabel: PROVIDER_LABELS[offer.provider || "alibaba"],
       bookingUrl: offer.bookingUrl,
       fetchedAt: fetchedAt || undefined,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, error, visible, recommendation.option?.id, selectedId, mode, activeLeg, travelData.departureDate]);
+  }, [loading, error, visible, recommendation.option?.id, selectedId, selectedIds?.outbound, selectedIds?.return, mode, activeLeg, travelData.departureDate, travelData.returnDate]);
 
   const priceCeiling = useMemo(
     () => legOffers.reduce((max, offer) => Math.max(max, offer.priceToman), 0),
     [legOffers],
   );
 
-  /** Switches the trip to another departure date and searches it at once. */
-  const searchForDate = useCallback(async (date: string) => {
-    setTravelData((current) => ({ ...current, departureDate: date }));
-  }, [setTravelData]);
+  /**
+   * «از همین‌جا تاریخ را عوض کردم» — the day may be moved from inside the list.
+   *
+   * Which date does «this day has no ticket» mean? It means the day of the leg
+   * on screen: on the outbound tab the departure, on the return tab the return.
+   * The old behaviour always rewrote the *departure*, so a traveller fixing their
+   * return flight silently moved their outbound and the whole trip slid.
+   *
+   * The trip's length is kept as a real journey: moving the departure past the
+   * return pulls the return along, keeping the same number of nights, and moving
+   * the return before the departure does the same the other way. Every later
+   * price (room nights, food, sightseeing) is derived from those two dates, so
+   * they all follow from here.
+   */
+  const searchForDate = useCallback(
+    async (date: string) => {
+      setTravelData((current) => {
+        const nights =
+          current.departureDate && current.returnDate && current.returnDate > current.departureDate
+            ? Math.round((Date.parse(`${current.returnDate}T00:00:00Z`) - Date.parse(`${current.departureDate}T00:00:00Z`)) / 86_400_000)
+            : Math.max(1, Number(current.days) || 1);
+        if (activeLeg === "return") {
+          const departure =
+            current.departureDate && date > current.departureDate ? current.departureDate : addDaysToIso(date, -Math.max(1, nights));
+          return {
+            ...current,
+            returnDate: date,
+            departureDate: departure,
+            days: Math.max(1, Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${departure}T00:00:00Z`)) / 86_400_000)),
+          };
+        }
+        const returnDate =
+          current.returnDate && current.returnDate > date ? current.returnDate : addDaysToIso(date, Math.max(1, nights));
+        return {
+          ...current,
+          departureDate: date,
+          returnDate,
+          days: Math.max(1, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000)),
+        };
+      });
+      /**
+       * The leg the traveller was looking at is a ticket for the *old* day, so it
+       * is not kept as if it were this trip's ticket. Only that leg is dropped;
+       * the other leg is not touched — the two are independent decisions.
+       */
+      onLegDateMoved?.(activeLeg === "return" ? "return" : "outbound");
+    },
+    [activeLeg, onLegDateMoved, setTravelData],
+  );
 
   function totalFor(offer: LiveOffer): number | null {
     if (travelData.children > 0 && !offer.childPriceToman) return null;
@@ -695,12 +771,14 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, onSe
       return;
     }
     setError("");
+    const thisLeg = activeLeg === "return" ? "return" : "outbound";
     onSelect({
       mode,
       total,
       unitPrice: offer.priceToman,
+      leg: thisLeg,
       offerId: offer.id,
-      offerTitle: `${activeLeg === "return" ? "برگشت · " : ""}${offer.title}`,
+      offerTitle: thisLeg === "return" ? `برگشت · ${offer.title}` : offer.title,
       provider: offer.provider || "alibaba",
       providerLabel: PROVIDER_LABELS[offer.provider || "alibaba"],
       bookingUrl: offer.bookingUrl,
@@ -758,22 +836,54 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, onSe
       ) : null}
 
       {roundTrip && (offers.length > 0 || returnOffers.length > 0) ? (
-        <div className="flex gap-2 border-b border-white/10 bg-white/[0.02] px-5 py-3">
-          <button
-            type="button"
-            onClick={() => setActiveLeg("outbound")}
-            className={`rounded-xl px-3 py-1.5 text-[11px] font-bold ${activeLeg === "outbound" ? "bg-cyan-300 text-slate-950" : "bg-white/5 text-slate-300"}`}
-          >
-            رفت · {fa.format(offers.length)}
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveLeg("return")}
-            className={`rounded-xl px-3 py-1.5 text-[11px] font-bold ${activeLeg === "return" ? "bg-cyan-300 text-slate-950" : "bg-white/5 text-slate-300"}`}
-          >
-            برگشت · {fa.format(returnOffers.length)}
-          </button>
+        <div className="border-b border-white/10 bg-white/[0.02] px-5 py-3">
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveLeg("outbound")}
+              aria-pressed={activeLeg === "outbound"}
+              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold ${activeLeg === "outbound" ? "bg-cyan-300 text-slate-950" : "bg-white/5 text-slate-300"}`}
+            >
+              {selectedIds?.outbound ? <Check className="h-3 w-3" /> : null}
+              رفت · {fa.format(offers.length)}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLeg("return")}
+              aria-pressed={activeLeg === "return"}
+              className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11px] font-bold ${activeLeg === "return" ? "bg-cyan-300 text-slate-950" : "bg-white/5 text-slate-300"}`}
+            >
+              {selectedIds?.return ? <Check className="h-3 w-3" /> : null}
+              برگشت · {fa.format(returnOffers.length)}
+            </button>
+          </div>
+          {/*
+            One sentence that ends the confusion for good: each leg is its own
+            decision, and the page says which ones are actually held. Choosing
+            the return never touches the outbound.
+          */}
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9.5px] leading-5 text-slate-400">
+            {selectedIds?.outbound && selectedIds?.return ? (
+              <span className="text-emerald-300">هر دو مسیر انتخاب شده‌اند — هر کدام جداگانه قابل تغییر است.</span>
+            ) : selectedIds?.outbound ? (
+              <span>
+                <b className="text-emerald-300">رفت انتخاب شد.</b> برگشت جداست؛ اگر بخواهی همین‌جا انتخابش کن — انتخاب نکردنش رفت را لغو نمی‌کند.
+              </span>
+            ) : selectedIds?.return ? (
+              <span>
+                <b className="text-emerald-300">برگشت انتخاب شد.</b> رفت هنوز انتخاب نشده؛ از تب «رفت» بلیت رفت را بزن.
+              </span>
+            ) : (
+              <span>رفت و برگشت دو انتخاب جدا هستند؛ هر کدام را که بزنی فقط همان یکی ثبت می‌شود.</span>
+            )}
+          </p>
         </div>
+      ) : null}
+
+      {roundTrip && returnMissing && offers.length ? (
+        <p className="border-b border-amber-400/20 bg-amber-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-amber-100">
+          بلیت رفت انتخاب شده، ولی برگشت هنوز نه. رفت چیزی را از دست نداده — از تب «برگشت» یک بلیت برای تاریخ بازگشت انتخاب کن.
+        </p>
       ) : null}
 
       {boardDays.length ? (
@@ -1025,7 +1135,14 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, onSe
           </div>
         ) : null}
         {visible.map((offer, index) => {
-          const isSelected = selectedId === offer.id;
+          /**
+           * «انتخاب شد» belongs to the leg this row belongs to. The same train
+           * can be on both lists (07:30 down and 07:30 back), so a single id
+           * would light up the wrong row — and, worse, made the outbound look
+           * cancelled as soon as a return was picked.
+           */
+          const legSelectedId = activeLeg === "return" ? selectedIds?.return : selectedIds?.outbound || selectedId;
+          const isSelected = Boolean(legSelectedId) && legSelectedId === offer.id;
           const total = totalFor(offer);
           /**
            * Everything the provider published about this row, in one list: the

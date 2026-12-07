@@ -88,28 +88,57 @@ export function TravelProvider({ children }: { children: ReactNode }) {
     }
   }, [isHydrated, travelData]);
 
+  /**
+   * A chosen room follows the trip instead of being thrown away.
+   *
+   * It used to be *deleted* the moment the trip's dates, city or party changed —
+   * which is the opposite of what a traveller wants: moving the trip by two days
+   * made a hand-picked hotel vanish silently and the next phase looked empty.
+   * The room is now re-dated to the trip it belongs to, and re-priced from its
+   * own nightly rate when the number of nights really changed. Nothing is
+   * invented: a room without a nightly rate keeps its own total untouched.
+   *
+   * Moving to a *different city* is the one case where the room cannot follow;
+   * the accommodation page itself says so and offers the search for the new city,
+   * so no choice is dropped behind the traveller's back here either.
+   */
   useEffect(() => {
-    if (!isHydrated || travelData.accommodation?.status !== "selected") return;
-    const saved = travelData.accommodation;
-    const incompatibleCity = typeof saved.city === "string" && Boolean(travelData.destination) && saved.city !== travelData.destination;
-    const incompatibleArrival = typeof saved.checkIn === "string" && Boolean(travelData.departureDate) && saved.checkIn !== travelData.departureDate;
-    const hasTransportReturn = Boolean(travelData.returnDate) && travelData.returnDate > travelData.departureDate;
-    const incompatibleCheckout = hasTransportReturn
-      ? typeof saved.checkOut === "string" && saved.checkOut !== travelData.returnDate
-      : typeof saved.nights === "number" && saved.nights !== travelData.days;
-    const incompatibleTravelers =
-      typeof saved.adults === "number" && saved.adults !== travelData.travelers ||
-      typeof saved.children === "number" && saved.children !== travelData.children ||
-      typeof saved.infants === "number" && saved.infants !== travelData.infants;
-    if (!incompatibleCity && !incompatibleArrival && !incompatibleCheckout && !incompatibleTravelers) return;
-
-    setTravelData((current) => current.accommodation?.status === "selected" ? { ...current, accommodation: null } : current);
-    try {
-      window.localStorage.removeItem("safarino-accommodation-selection-v1");
-    } catch {
-      // Context still removes the incompatible selection when storage is unavailable.
-    }
-  }, [isHydrated, travelData]);
+    if (!isHydrated) return;
+    setTravelData((current) => {
+      const saved = current.accommodation;
+      if (!saved || saved.status !== "selected") return current;
+      const departureDate = current.departureDate || "";
+      const returnDate = current.returnDate || "";
+      const nightsFromDates =
+        departureDate && returnDate && returnDate > departureDate
+          ? Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${departureDate}T00:00:00Z`)) / 86_400_000)
+          : null;
+      const nightly = Number(saved.pricePerNightToman);
+      const nextNights = nightsFromDates && nightsFromDates > 0 ? nightsFromDates : Number(saved.nights);
+      const repriced =
+        Number.isFinite(nightly) && nightly > 0 && Number.isFinite(nextNights) && nextNights > 0
+          ? Math.round(nightly * nextNights)
+          : Number(saved.cost);
+      const nextCheckIn = departureDate || String(saved.checkIn || "");
+      const nextCheckOut = returnDate || String(saved.checkOut || "");
+      const same =
+        nextCheckIn === String(saved.checkIn || "") &&
+        nextCheckOut === String(saved.checkOut || "") &&
+        (Number.isFinite(nextNights) ? nextNights : saved.nights) === saved.nights &&
+        (Number.isFinite(repriced) ? repriced : saved.cost) === saved.cost;
+      if (same) return current;
+      return {
+        ...current,
+        accommodation: {
+          ...saved,
+          checkIn: nextCheckIn,
+          checkOut: nextCheckOut,
+          nights: Number.isFinite(nextNights) ? nextNights : saved.nights,
+          cost: Number.isFinite(repriced) ? repriced : saved.cost,
+        },
+      };
+    });
+  }, [isHydrated, travelData.departureDate, travelData.returnDate, setTravelData]);
 
   const resetTravelData = useCallback(() => {
     setTravelData(INITIAL_DATA);

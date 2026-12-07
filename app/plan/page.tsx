@@ -1221,7 +1221,30 @@ export default function PlanPage() {
                       <h2 className="text-xl font-black text-white">بلیت انتخاب‌شده برای این سفر</h2>
                       <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[9.5px] font-black text-cyan-200">{picked.modeLabel}</span>
                     </div>
-                    <h3 className="mt-4 text-lg font-black text-white">{picked.title}</h3>
+                    {/**
+                      * Both legs, each with its own price: a round trip is two
+                      * tickets and the plan must not present it as one. A
+                      * one-way trip simply shows the outbound line only.
+                      */}
+                    <div className="mt-4 flex flex-col gap-2">
+                      {picked.legs.outbound ? (
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="rounded-md border border-cyan-300/25 bg-cyan-400/10 px-1.5 py-0.5 text-[9px] font-black text-cyan-200">رفت</span>
+                          <b className="text-[13px] text-white">{picked.legs.outbound.title}</b>
+                          <span className="text-[11px] text-slate-400">{formatToman(picked.legs.outbound.cost)}</span>
+                        </div>
+                      ) : null}
+                      {picked.legs.return ? (
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <span className="rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[9px] font-black text-turquoise-200">برگشت</span>
+                          <b className="text-[13px] text-white">{picked.legs.return.title}</b>
+                          <span className="text-[11px] text-slate-400">{formatToman(picked.legs.return.cost)}</span>
+                        </div>
+                      ) : null}
+                    </div>
+                    <p className="mt-2 text-[10px] leading-6 text-slate-500">
+                      {picked.legs.return ? "این سفر دو بلیت دارد و مبلغ بالا جمع هر دو است." : "این سفر یک بلیت دارد (یک‌طرفه)."}
+                    </p>
                     <p className="mt-2 text-xs leading-7 text-slate-400">
                       {picked.departure ? `حرکت ${formatJalaliDate(picked.departure.slice(0, 10))}${picked.departure.length > 10 ? ` ساعت ${picked.departure.slice(11, 16)}` : ""}` : "ساعت حرکت در بلیت ثبت نشده"}
                       {picked.arrival ? ` · رسیدن ${formatJalaliDate(picked.arrival.slice(0, 10))}${picked.arrival.length > 10 ? ` ساعت ${picked.arrival.slice(11, 16)}` : ""}` : ""}
@@ -1230,7 +1253,7 @@ export default function PlanPage() {
                     {picked.fetchedAt && <p className="mt-3 rounded-xl bg-white/[0.035] p-3 text-[11px] leading-6 text-slate-400">این قیمت همان مبلغی است که در مرحلهٔ بلیت از منبع خوانده شد؛ پیش از پرداخت دوباره کنترلش کن.</p>}
                   </div>
                   <div className="shrink-0 sm:text-left">
-                    <span className="block text-[10px] text-slate-500">قیمت ثبت‌شده در برنامه</span>
+                    <span className="block text-[10px] text-slate-500">{picked.legs.return ? "قیمت ثبت‌شده — رفت و برگشت" : "قیمت ثبت‌شده در برنامه"}</span>
                     <b className="mt-2 block text-xl font-black text-cyan-200">{formatToman(picked.cost)}</b>
                     <div className="mt-3 flex gap-2 sm:justify-end">
                       <Link href="/transport?change=ticket" className="btn-ghost !py-2 text-[10px]">تغییر بلیت</Link>

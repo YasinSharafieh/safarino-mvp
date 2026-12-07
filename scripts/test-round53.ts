@@ -93,7 +93,13 @@ assert.equal(byName!.id, "jabama:998877");
 
 const ticketSearch = readFileSync(new URL("../components/transport/TicketSearch.tsx", import.meta.url), "utf8");
 assert.match(ticketSearch, /autoApplied/, "پیشنهاد بلیت باید یک بار و واقعاً انتخاب شود");
-assert.match(ticketSearch, /visible\.some\(\(row\) => row\.id === selectedId\)/, "انتخاب خود مسافر هرگز با پیشنهاد بازنویسی نشود");
+/**
+ * Round 54 made the guard per leg instead of one shared id: the same promise,
+ * checked for the outbound and the return separately — and now it can never be
+ * satisfied by the *other* leg's choice by accident.
+ */
+assert.match(ticketSearch, /const alreadyPicked = selectedIds\?\.\[thisLeg\]/, "انتخاب خود مسافر هرگز با پیشنهاد بازنویسی نشود");
+assert.match(ticketSearch, /if \(alreadyPicked && visible\.some\(\(row\) => row\.id === alreadyPicked\)\) return;/, "و این بررسی برای هر مسیر جدا انجام شود");
 assert.match(ticketSearch, /listMode\.current !== mode/, "بلیت یک وسیله هرگز روی وسیلهٔ دیگر نوشته نشود");
 
 const accommodationPage = readFileSync(new URL("../app/accommodation/page.tsx", import.meta.url), "utf8");

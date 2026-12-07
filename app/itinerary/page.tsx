@@ -982,16 +982,37 @@ function ItineraryContent() {
                           <h2 className="text-sm font-black text-white">بلیت انتخاب‌شده برای این سفر</h2>
                           <span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black text-emerald-200">
                             {chosen.modeLabel}
+                            {chosen.legCount > 1 ? " · رفت و برگشت" : " · یک‌طرفه"}
                           </span>
                         </div>
-                        <p className="mt-2 text-[12px] font-bold leading-6 text-slate-200">{chosen.title}</p>
-                        <p className="mt-1 text-[10px] leading-6 text-slate-400">
-                          {chosen.departure ? `حرکت ${formatJalaliDate(chosen.departure.slice(0, 10))}${chosen.departure.length > 10 ? ` ساعت ${chosen.departure.slice(11, 16)}` : ""}` : "ساعت حرکت در بلیت ثبت نشده"}
-                          {chosen.arrival ? ` · رسیدن ${formatJalaliDate(chosen.arrival.slice(0, 10))}${chosen.arrival.length > 10 ? ` ساعت ${chosen.arrival.slice(11, 16)}` : ""}` : ""}
-                          {" · "}
-                          {travelData.origin || "—"} ← {travelData.destination || "—"}
-                          {chosen.providerLabel ? ` · منبع ${chosen.providerLabel}` : ""}
+                    {/**
+                      * One line per leg. A round trip holds two independent
+                      * tickets, and a one-way trip holds one — the book says
+                      * which, instead of flattening both into a single line that
+                      * could only ever describe the outbound.
+                      */}
+                    <div className="mt-2 flex flex-col gap-1.5">
+                      {chosen.legs.outbound ? (
+                        <p className="text-[12px] font-bold leading-6 text-slate-200">
+                          <span className="ml-1 rounded-md border border-cyan-300/25 bg-cyan-400/10 px-1.5 py-0.5 text-[8.5px] font-black text-cyan-200">رفت</span>
+                          {chosen.legs.outbound.title}
+                          <span className="font-normal text-slate-400"> · {travelData.origin || "—"} ← {travelData.destination || "—"} · {formatToman(chosen.legs.outbound.cost)}</span>
                         </p>
+                      ) : null}
+                      {chosen.legs.return ? (
+                        <p className="text-[12px] font-bold leading-6 text-slate-200">
+                          <span className="ml-1 rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[8.5px] font-black text-turquoise-200">برگشت</span>
+                          {chosen.legs.return.title}
+                          <span className="font-normal text-slate-400"> · {travelData.destination || "—"} ← {travelData.origin || "—"} · {formatToman(chosen.legs.return.cost)}</span>
+                        </p>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-[10px] leading-6 text-slate-400">
+                      {chosen.departure ? `حرکت ${formatJalaliDate(chosen.departure.slice(0, 10))}${chosen.departure.length > 10 ? ` ساعت ${chosen.departure.slice(11, 16)}` : ""}` : "ساعت حرکت در بلیت ثبت نشده"}
+                      {chosen.arrival ? ` · رسیدن ${formatJalaliDate(chosen.arrival.slice(0, 10))}${chosen.arrival.length > 10 ? ` ساعت ${chosen.arrival.slice(11, 16)}` : ""}` : ""}
+                      {chosen.legs.return ? " · بلیت برگشت جداگانه ثبت شده است" : " · سفر یک‌طرفه"}
+                      {chosen.providerLabel ? ` · منبع ${chosen.providerLabel}` : ""}
+                    </p>
                       </div>
                       <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
                         <b className="text-lg font-black text-cyan-200">{formatToman(chosen.cost)}</b>

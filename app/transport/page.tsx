@@ -2,7 +2,7 @@
 
 import SnapshotKeeper from "@/components/SnapshotKeeper";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import {
@@ -29,6 +29,7 @@ import CarPlanner from "@/components/transport/CarPlanner";
 import TicketSearch, { type TicketMode } from "@/components/transport/TicketSearch";
 import ModeChooser, { MODE_OPTIONS, type TravelMode } from "@/components/transport/ModeChooser";
 import { useTravel } from "../context/TravelContext";
+import type { TravelData } from "../context/TravelContext";
 import { citiesForTransport, resolveIranianCity } from "@/lib/iran-cities";
 import { addDaysToIso, formatJalaliDate, todayIso } from "@/lib/jalali";
 import { parseTripLink, type PrefilledTicket } from "@/lib/link-prefill";
@@ -38,6 +39,19 @@ import BudgetBar from "@/components/BudgetBar";
 import TripReminders from "@/components/TripReminders";
 import { recordTaste } from "@/lib/taste-profile";
 import { budgetGauge } from "@/lib/budget-gauge";
+import {
+  EMPTY_LEG_BOOK,
+  LEG_LABELS,
+  legBookCost,
+  legBookLines,
+  nightsBetween,
+  reconcileLegBook,
+  readLegBook,
+  withLeg,
+  type JourneyLeg,
+  type LegBook,
+  type LegSelection,
+} from "@/lib/transport-legs";
 import SiteHeader from "@/components/SiteHeader";
 import NextStepBar from "@/components/NextStepBar";
 
@@ -50,41 +64,46 @@ const money = (value: number) => `${fa.format(Math.round(value))} تومان`;
 const millions = (value: number) =>
   `${new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(value / 1_000_000)} میلیون تومان`;
 
-type Selection = {
-  vehicleId: TravelMode;
-  cost: number;
-  unitPrice?: number;
-  offerId?: string;
-  offerTitle?: string;
-  provider?: string;
-  providerLabel?: string;
-  bookingUrl?: string;
-  fetchedAt?: string;
-  carName?: string;
-  details?: Record<string, unknown>;
-};
+type Selection = LegSelection & { vehicleId: TravelMode };
 
+const EMPTY_SELECTION: Selection = { vehicleId: "plane", cost: 0 };
+
+/**
+ * «رفت و برگشت» دو انتخاب جدا — the provider keeps a book with two pages.
+ *
+ * The page used to have a single slot for «the ticket», so choosing the return
+ * wrote over the outbound and the outbound looked cancelled. Now each leg is
+ * stored, read and cleared on its own: the last click for *that* leg wins, and
+ * the other leg is never touched.
+ */
 type TransportContextValue = {
+  book: LegBook;
+  /** The outbound (kept under the old name so every existing reader still works). */
   selection: Selection;
-  selectVehicle: (vehicleId: TravelMode, cost: number, details?: Partial<Selection>) => void;
+  /** The return leg on its own — `null` when the traveller skipped it. */
+  returnSelection: LegSelection | null;
+  selectVehicle: (vehicleId: TravelMode, cost: number, details?: Partial<Selection> & { leg?: JourneyLeg }) => void;
+  clearLeg: (leg: JourneyLeg) => void;
+  /** Seeds the book from the trip's own stored transport (one-time migration). */
+  hydrateBook: (book: LegBook) => void;
+  /** Replaces the book with a reconciled one (a date moved). */
+  replaceBook: (book: LegBook) => void;
   isReady: boolean;
 };
 
 const TransportContext = createContext<TransportContextValue | null>(null);
 
 function TransportProvider({ children }: { children: ReactNode }) {
-  const [selection, setSelection] = useState<Selection>({ vehicleId: "plane", cost: 0 });
+  const [book, setBook] = useState<LegBook>(EMPTY_LEG_BOOK);
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved) as Partial<Selection>;
-        const valid = MODE_OPTIONS.some((option) => option.id === parsed.vehicleId);
-        if (valid && typeof parsed.cost === "number" && Number.isFinite(parsed.cost)) {
-          setSelection({ ...parsed, vehicleId: parsed.vehicleId as TravelMode, cost: parsed.cost });
-        }
+        // A payload from before legs existed is a single ticket; it is read as
+        // the outbound and nothing is lost.
+        setBook(readLegBook(JSON.parse(saved)));
       }
     } catch {
       window.localStorage.removeItem(STORAGE_KEY);
@@ -96,17 +115,41 @@ function TransportProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!isReady) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(book));
     } catch {
       // The calculator keeps working when storage is blocked.
     }
-  }, [isReady, selection]);
+  }, [isReady, book]);
 
-  const selectVehicle = useCallback((vehicleId: TravelMode, cost: number, details?: Partial<Selection>) => {
-    setSelection(details ? { ...details, vehicleId, cost } : { vehicleId, cost });
+  const selectVehicle = useCallback((vehicleId: TravelMode, cost: number, details?: Partial<Selection> & { leg?: JourneyLeg }) => {
+    const leg: JourneyLeg = details?.leg === "return" ? "return" : "outbound";
+    const { leg: _ignored, ...rest } = details || {};
+    setBook((current) =>
+      withLeg(current, leg, {
+        ...(rest as Partial<LegSelection>),
+        vehicleId,
+        cost,
+      } as LegSelection),
+    );
   }, []);
 
-  const value = useMemo(() => ({ selection, isReady, selectVehicle }), [isReady, selection, selectVehicle]);
+  const clearLeg = useCallback((leg: JourneyLeg) => {
+    setBook((current) => withLeg(current, leg, null));
+  }, []);
+
+  const hydrateBook = useCallback((incoming: LegBook) => {
+    setBook((current) => (current.outbound || current.return ? current : incoming));
+  }, []);
+
+  const replaceBook = useCallback((incoming: LegBook) => {
+    setBook(incoming);
+  }, []);
+
+  const selection: Selection = book.outbound ? ({ ...book.outbound } as Selection) : EMPTY_SELECTION;
+  const value = useMemo(
+    () => ({ book, selection, returnSelection: book.return, selectVehicle, clearLeg, hydrateBook, replaceBook, isReady }),
+    [book, clearLeg, hydrateBook, isReady, replaceBook, selection, selectVehicle],
+  );
 
   return <TransportContext.Provider value={value}>{children}</TransportContext.Provider>;
 }
@@ -118,7 +161,7 @@ function useTransport() {
 }
 
 function TransportPageContent() {
-  const { selection, selectVehicle, isReady } = useTransport();
+  const { book, selection, returnSelection, selectVehicle, clearLeg, hydrateBook, replaceBook, isReady } = useTransport();
   const { travelData, setTravelData, isHydrated } = useTravel();
 
   const [mode, setMode] = useState<TravelMode | null>(null);
@@ -412,9 +455,18 @@ function TransportPageContent() {
    * this trip's transport — that is how a traveller ends up reading «سفر با
    * پراید» after asking for a train. Only the open tab's own choice counts.
    */
-  const activeSelection = mode && selection.vehicleId === mode && selection.cost > 0 ? selection : null;
+  /**
+   * What the traveller really holds for this vehicle: the outbound leg and, when
+   * they picked one, the return leg — summed. A return ticket is a real cost of
+   * the same journey, so leaving it out of the budget here would make every
+   * later number wrong by the price of a ticket.
+   */
+  const outboundSelection = mode && selection.vehicleId === mode && selection.cost > 0 ? selection : null;
+  const returnLeg = mode && returnSelection && returnSelection.vehicleId === mode && returnSelection.cost > 0 ? returnSelection : null;
+  const transportTotal = (outboundSelection?.cost || 0) + (returnLeg?.cost || 0);
+  const activeSelection = outboundSelection || returnLeg;
   const selectedName = MODE_OPTIONS.find((option) => option.id === activeSelection?.vehicleId)?.title || "";
-  const budgetDifference = budget - (activeSelection?.cost || 0);
+  const budgetDifference = budget - transportTotal;
   /**
    * The very same cost table every other page prints — food, per-city
    * sightseeing and city transport included, not just the food line.
@@ -427,12 +479,12 @@ function TransportPageContent() {
         days,
         nights: Math.max(1, days - 1),
         city: travelData.destination || "",
-        tickets: activeSelection?.cost || 0,
+        tickets: transportTotal,
       }),
-    [activeSelection?.cost, budget, days, passengers, travelData.destination],
+    [budget, days, passengers, transportTotal, travelData.destination],
   );
   const dailyCosts = costs.food + costs.activities + costs.localTransport;
-  const forStay = budget - (activeSelection?.cost || 0) - dailyCosts;
+  const forStay = budget - transportTotal - dailyCosts;
 
   /**
    * The dial at the top of the choice: the same arithmetic as the lines around
@@ -452,63 +504,144 @@ function TransportPageContent() {
     () =>
       budgetGauge({
         totalMillions: travelData.budget,
-        transportToman: activeSelection?.cost || 0,
+        transportToman: transportTotal,
         travellers: passengers,
         days,
         city: travelData.destination || "",
         cheaperAlternative: gaugeAlternative,
       }),
-    [activeSelection, days, gaugeAlternative, passengers, travelData.budget, travelData.destination],
+    [activeSelection, days, gaugeAlternative, passengers, transportTotal, travelData.budget, travelData.destination],
   );
 
   // When the chosen ticket does not fit the total budget, the bar above speaks
   // — with the exact shortfall and a one-tap fix. The orb stays quiet so the
   // traveller is not told the same thing twice.
 
+  /**
+   * «بلیتی که قبلاً انتخاب کرده بودم از دست نرود» — one-time migration.
+   *
+   * Before this round the trip's ticket lived in the shared context as a single
+   * object. It is the outbound of a one-way trip as far as anyone can honestly
+   * tell, so it is moved into the book instead of being treated as «no choice»
+   * (which is exactly how a deploy would have eaten a traveller's ticket).
+   */
+  const migrated = useRef(false);
+  useEffect(() => {
+    if (!isReady || !isHydrated) return;
+    /**
+     * Order matters: the flag may only be raised once the book really knows
+     * something. Raising it before the migrated book lands let the very next
+     * effect read «an empty book» as «the traveller chose nothing» and clear the
+     * trip's ticket — a one-character mistake with a whole ticket as the cost.
+     */
+    if (book.outbound || book.return) {
+      migrated.current = true;
+      return;
+    }
+    if (migrated.current) return;
+    const fromTrip = reconcileLegBook(readLegBook(travelData.transport), {
+      departureDate: travelData.departureDate || "",
+      returnDate: travelData.returnDate || "",
+    }).book;
+    if (fromTrip.outbound || fromTrip.return) {
+      hydrateBook(fromTrip);
+      return;
+    }
+    migrated.current = true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isReady, isHydrated, book, travelData.departureDate, travelData.returnDate, travelData.transport]);
+
   /* ------------------------------------------- keep the choice in the context */
   useEffect(() => {
     /**
-     * Nothing is written as «chosen transport» until it belongs to the vehicle
-     * the traveller is looking at — and a leftover from another vehicle is
-     * cleared right away, so no later page can print «سفر با پراید» for
+     * The trip's transport is the *book*: an outbound leg and, independently, a
+     * return leg. What is written here is exactly what this page holds — never
+     * more (no invented leg) and never less (choosing the return must not erase
+     * the outbound).
+     *
+     * One compatibility guard survives from earlier rounds: a ticket whose mode
+     * belongs to a vehicle the traveller is not looking at is not this trip's
+     * transport. It is left out so no later page can print «سفر با پراید» for
      * somebody looking at train tickets.
      */
-    if (!activeSelection) {
-      setTravelData((current) => {
-        const stored = current.transport;
-        if (!stored) return current;
-        const storedMode = typeof stored.vehicleId === "string" ? stored.vehicleId : "";
-        if (mode && storedMode && storedMode !== mode) return { ...current, transport: null };
-        return current;
-      });
-      return;
-    }
-    setTravelData((current) => ({
-      ...current,
-      transport: {
-        ...activeSelection,
-        origin: current.origin,
-        destination: current.destination,
-        departureDate: current.departureDate,
-        returnDate: current.returnDate,
-        travelers: current.travelers,
-        days: current.days,
-      },
-    }));
+    if (!isReady || !isHydrated || !migrated.current) return;
+    const sameVehicle = (leg: LegSelection | null) => !mode || !leg || leg.vehicleId === mode;
+    const next: LegBook = {
+      outbound: sameVehicle(book.outbound) ? book.outbound : null,
+      return: sameVehicle(book.return) ? book.return : null,
+    };
+    setTravelData((current) => {
+      if (!next.outbound && !next.return) {
+        return current.transport ? { ...current, transport: null } : current;
+      }
+      const stored = readLegBook(current.transport);
+      const same =
+        JSON.stringify(stored.outbound) === JSON.stringify(next.outbound) &&
+        JSON.stringify(stored.return) === JSON.stringify(next.return);
+      if (same && current.transport) return current;
+      return {
+        ...current,
+        transport: {
+          ...(next.outbound || next.return || {}),
+          outbound: next.outbound,
+          return: next.return,
+          origin: current.origin,
+          destination: current.destination,
+          departureDate: current.departureDate,
+          returnDate: current.returnDate,
+          travelers: current.travelers,
+          days: current.days,
+        },
+      };
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeSelection, setTravelData]);
+  }, [book, isHydrated, isReady, mode, setTravelData]);
 
+  /**
+   * When the trip's own dates move (here, in the calendar, or by an earlier
+   * phase), a ticket leg read for another day is no longer this trip's ticket.
+   * The reconciliation is the same function the page uses for its own calendar,
+   * so a change coming from anywhere lands the same way.
+   */
+  useEffect(() => {
+    if (!isReady || !isHydrated || !migrated.current) return;
+    const reconciled = reconcileLegBook(book, {
+      departureDate: travelData.departureDate || "",
+      returnDate: travelData.returnDate || "",
+    });
+    /**
+     * The book is the single source of truth for the legs: a stale leg is
+     * dropped *here*, and the effect below carries the result into the trip.
+     * (Writing the trip first and then re-writing the book from its old value is
+     * exactly how the return ticket kept coming back to life.)
+     */
+    if (reconciled.dropped.length) replaceBook(reconciled.book);
+    if (reconciled.days !== null && reconciled.days !== travelData.days) {
+      setTravelData((current) =>
+        current.days === reconciled.days ? current : { ...current, days: reconciled.days as number },
+      );
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book, isReady, isHydrated, travelData.departureDate, travelData.returnDate, travelData.days]);
+
+  /**
+   * Changing a date is one decision that reaches every later phase.
+   *
+   * The traveller's example: «۱۷ تا ۲۴ می‌خواستم؛ ۲۲ را گرفتم رفت و ۲۴ را
+   * برگشت». From that moment the trip is two days, not seven — so the length
+   * (`days`), the room's check-in/check-out, every ticket leg and every derived
+   * price (food, sightseeing, city transport, the room total) have to follow in
+   * the same breath. Anything left frozen on the old dates would quietly price a
+   * journey nobody is taking.
+   *
+   * The two dates also have to stay a real journey, so moving one past the other
+   * pulls the other along (keeping the same number of nights, never fewer than
+   * one) instead of leaving a trip that ends before it begins.
+   */
   const changeJourney = useCallback(
     (field: "origin" | "destination" | "departureDate" | "returnDate", value: string) => {
       setTravelData((current) => {
         const next = { ...current, [field]: value };
-        /**
-         * The two dates must stay a real journey. Moving the departure past the
-         * return used to leave a trip that ended before it began, which then
-         * made the ticket search ask for an impossible round trip. Here the
-         * return follows automatically, keeping the same number of nights (and
-         * never fewer than one).
-         */
         if (field === "departureDate" && value) {
           const nights = current.returnDate && current.returnDate > current.departureDate
             ? Math.round((Date.parse(`${current.returnDate}T00:00:00Z`) - Date.parse(`${current.departureDate}T00:00:00Z`)) / 86_400_000)
@@ -518,10 +651,55 @@ function TransportPageContent() {
         if (field === "returnDate" && value && current.departureDate && value <= current.departureDate) {
           next.departureDate = addDaysToIso(value, -1) >= todayIso() ? addDaysToIso(value, -1) : current.departureDate;
         }
-        return next;
+        return applyDates(next);
       });
     },
     [setTravelData],
+  );
+
+  /**
+   * Writes the consequences of a date change into the trip, in one place, so a
+   * date can never move in one field and stay frozen in another.
+   *
+   *  - `days` = the real length of the journey (nights + 1), which is what every
+   *    cost line and every day of the plan is built from;
+   *  - a chosen room keeps its own dates in step (check-in = departure,
+   *    check-out = return) and its total is re-priced for the new number of
+   *    nights, using the room's own nightly rate — never a made-up number;
+   *  - a ticket leg whose date no longer matches the trip is dropped **for that
+   *    leg only** (a train for the 17th is not a train for the 22nd), and the
+   *    other leg is untouched.
+   */
+  const applyDates = useCallback(
+    (data: TravelData): TravelData => {
+      const departureDate = data.departureDate || "";
+      const returnDate = data.returnDate || "";
+      const nights = nightsBetween(departureDate, returnDate);
+      const daysFromDates = nights === null ? null : nights;
+
+      let accommodation = data.accommodation;
+      if (accommodation && accommodation.status === "selected") {
+        const perNight = Number(accommodation.pricePerNightToman);
+        const nextNights = nights && nights > 0 ? nights : Number(accommodation.nights);
+        const repriced = Number.isFinite(perNight) && perNight > 0 && Number.isFinite(nextNights) && nextNights > 0
+          ? Math.round(perNight * nextNights)
+          : Number(accommodation.cost);
+        accommodation = {
+          ...accommodation,
+          checkIn: departureDate || accommodation.checkIn,
+          checkOut: returnDate || accommodation.checkOut,
+          nights: Number.isFinite(nextNights) ? nextNights : accommodation.nights,
+          cost: Number.isFinite(repriced) ? repriced : accommodation.cost,
+        };
+      }
+
+      return {
+        ...data,
+        ...(daysFromDates !== null ? { days: daysFromDates } : {}),
+        accommodation,
+      };
+    },
+    [],
   );
 
   const chooseMode = (next: TravelMode) => {
@@ -581,14 +759,14 @@ function TransportPageContent() {
         <NextStepBar
           summary={
             activeSelection
-              ? `${selectedName} · ${money(activeSelection.cost)}${activeSelection.offerTitle ? ` · ${activeSelection.offerTitle}` : ""}`
+              ? `${selectedName} · ${money(transportTotal)}${returnLeg ? " · رفت و برگشت" : ""}${activeSelection.offerTitle ? ` · ${activeSelection.offerTitle}` : ""}`
               : selection.cost > 0
                 ? "این انتخاب مربوط به وسیلهٔ دیگری است — بلیت همین وسیله را انتخاب کن"
                 : "هنوز وسیلهٔ سفر انتخاب نشده"
           }
           hint={
             activeSelection
-              ? `از بودجهٔ ${money(budget)}، ${money(Math.max(0, budget - activeSelection.cost))} باقی می‌ماند؛ از آن، ${money(costs.food)} پول غذا و ${money(costs.activities + costs.localTransport)} گشت‌وگذار و رفت‌وآمد شهری کنار گذاشته می‌شود.`
+              ? `از بودجهٔ ${money(budget)}، ${money(Math.max(0, budget - transportTotal))} باقی می‌ماند؛ از آن، ${money(costs.food)} پول غذا و ${money(costs.activities + costs.localTransport)} گشت‌وگذار و رفت‌وآمد شهری کنار گذاشته می‌شود.`
               : "یک بلیت یا ماشین را انتخاب کن؛ بعد اقامتگاه."
           }
           ready={Boolean(activeSelection)}
@@ -710,9 +888,9 @@ function TransportPageContent() {
             <TripReminders compact className="mb-3" />
             <BudgetBar
               className="mb-4"
-              itemToman={activeSelection?.cost || 0}
-              itemLabel={activeSelection ? `بلیت ${selectedName}` : "بلیت این سفر"}
-              ticketToman={activeSelection?.cost || 0}
+              itemToman={transportTotal}
+              itemLabel={activeSelection ? `بلیت ${selectedName}${returnLeg ? " (رفت و برگشت)" : ""}` : "بلیت این سفر"}
+              ticketToman={transportTotal}
               stayToman={Number(travelData.accommodation?.cost) || 0}
               /* A real cheaper ticket, but only one this page actually read. */
               cheaperTicketToman={gaugeAlternative ? gaugeAlternative.priceToman * passengers : null}
@@ -740,7 +918,7 @@ function TransportPageContent() {
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
               <span className="text-[10.5px] font-black text-white">از بودجهٔ {money(budget)}:</span>
               {[
-                { label: "بلیت", value: activeSelection ? activeSelection.cost : 0, tone: "text-cyan-200" },
+                { label: returnLeg ? "بلیت رفت و برگشت" : "بلیت", value: transportTotal, tone: "text-cyan-200" },
                 { label: "پول غذا", value: costs.food, tone: "text-slate-300" },
                 { label: "گشت‌وگذار", value: costs.activities + costs.localTransport, tone: "text-slate-300" },
               ].map((row) => (
@@ -749,7 +927,7 @@ function TransportPageContent() {
                 </span>
               ))}
               <span className={`text-[10.5px] ${activeSelection ? "text-emerald-300" : "text-slate-400"}`}>
-                {activeSelection ? "باقی‌مانده برای اقامت" : "باقی‌مانده"} <b>{money(Math.max(0, budget - (activeSelection ? activeSelection.cost : 0) - costs.food - costs.activities - costs.localTransport))}</b>
+                {activeSelection ? "باقی‌مانده برای اقامت" : "باقی‌مانده"} <b>{money(Math.max(0, budget - transportTotal - costs.food - costs.activities - costs.localTransport))}</b>
               </span>
               <span className="text-[9px] text-slate-500">پول غذا و گشت‌وگذار تخمین با نرخ هر نفر هر روز است؛ بلیت واقعی است.</span>
             </div>
@@ -825,9 +1003,15 @@ function TransportPageContent() {
                 mode={mode}
                 roundTrip={roundTrip}
                 active
-                selectedId={selection.vehicleId === mode ? selection.offerId : undefined}
+                selectedIds={{
+                  outbound: selection.vehicleId === mode ? selection.offerId : undefined,
+                  return: returnLeg?.offerId,
+                }}
+                returnMissing={Boolean(roundTrip && outboundSelection && !returnLeg)}
+                onLegDateMoved={clearLeg}
                 onSelect={(payload) =>
                   selectVehicle(payload.mode, payload.total, {
+                    leg: payload.leg,
                     unitPrice: payload.unitPrice,
                     offerId: payload.offerId,
                     offerTitle: payload.offerTitle,
@@ -835,6 +1019,9 @@ function TransportPageContent() {
                     providerLabel: payload.providerLabel,
                     bookingUrl: payload.bookingUrl,
                     fetchedAt: payload.fetchedAt,
+                    // The date this leg was read for, so a later date change can
+                    // tell «this ticket is for the 22nd» from a stale one.
+                    date: payload.leg === "return" ? travelData.returnDate : travelData.departureDate,
                   })
                 }
                 onCheapestChange={(ticketMode, unitPrice) => setCheapest((current) => ({ ...current, [ticketMode]: unitPrice }))}
@@ -849,23 +1036,51 @@ function TransportPageContent() {
               animate={{ opacity: 1, y: 0 }}
               className="glass mt-5 flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
             >
-              <div className="flex items-center gap-3">
+              <div className="flex items-start gap-3">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-400/10 text-emerald-300">
                   <Check className="h-5 w-5" />
                 </span>
                 <div>
                   <span className="text-[10px] text-slate-500">وسیلهٔ انتخابی شما</span>
                   <b className="mt-0.5 block text-[12.5px] text-white">
-                    {selectedName}
-                    {activeSelection.vehicleId === "car"
-                      ? activeSelection.carName
-                        ? ` · ${activeSelection.carName}`
-                        : ""
-                      : activeSelection.offerTitle
-                        ? ` · ${activeSelection.offerTitle}`
-                        : ""}{" "}
-                    · {money(activeSelection.cost)}
+                    {selectedName} · {money(transportTotal)}
+                    {returnLeg ? <span className="font-normal text-slate-300"> — جمع رفت و برگشت</span> : null}
                   </b>
+                  {/**
+                   * Each leg on its own line: what was picked, and a way to drop
+                   * that one leg only. Dropping the return must never touch the
+                   * outbound, and the page has to make that obvious.
+                   */}
+                  <div className="mt-1.5 flex flex-col gap-1">
+                    {([
+                      ["outbound", outboundSelection],
+                      ["return", returnLeg],
+                    ] as const).map(([leg, selectionForLeg]) =>
+                      selectionForLeg ? (
+                        <span key={leg} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-slate-300">
+                          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-cyan-200">
+                            {LEG_LABELS[leg]}
+                          </span>
+                          <span className="text-white">{selectionForLeg.offerTitle || selectionForLeg.carName || "بلیت"}</span>
+                          <span className="text-slate-400">{money(selectionForLeg.cost)}</span>
+                          <button
+                            type="button"
+                            onClick={() => clearLeg(leg)}
+                            className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-slate-300 hover:bg-white/10"
+                          >
+                            حذف {LEG_LABELS[leg]}
+                          </button>
+                        </span>
+                      ) : (
+                        <span key={leg} className="flex items-center gap-2 text-[10px] text-slate-500">
+                          <span className="rounded-md border border-dashed border-white/15 px-1.5 py-0.5 text-[9px] font-bold">
+                            {LEG_LABELS[leg]}
+                          </span>
+                          {leg === "return" ? "انتخاب نشده — رفت دست‌نخورده است" : "انتخاب نشده"}
+                        </span>
+                      ),
+                    )}
+                  </div>
                   <span className={`mt-0.5 flex items-center gap-1 text-[10px] ${budgetDifference >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
                     <Wallet className="h-3 w-3" />
                     {budgetDifference >= 0

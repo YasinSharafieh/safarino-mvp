@@ -317,8 +317,14 @@ export default function AccommodationPage() {
     if (saved?.status === "selected") {
       if (saved.kind === "stay" || saved.kind === "hotel") setKind(saved.kind);
       if (typeof saved.city === "string") setCity(saved.city);
-      if (typeof saved.checkIn === "string") setCheckIn(saved.checkIn);
-      if (typeof saved.checkOut === "string") setCheckOut(saved.checkOut);
+      /**
+       * The chosen room's own window wins over the trip's default dates — it is
+       * the date pair the traveller actually picked and priced. (Before, the
+       * defaults were written first and then overwritten here, so a room that
+       * was moved by a date change on the ticket step reopened on stale dates.)
+       */
+      if (typeof saved.checkIn === "string" && saved.checkIn) setCheckIn(saved.checkIn);
+      if (typeof saved.checkOut === "string" && saved.checkOut) setCheckOut(saved.checkOut);
       if (Array.isArray(saved.childAges)) {
         restoredChildAges.current = saved.childAges.map(Number).filter(Number.isFinite);
         setChildAges(restoredChildAges.current);
@@ -402,7 +408,16 @@ export default function AccommodationPage() {
     try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* In-memory state remains usable. */ }
   }
 
-  function resetResultsForCoreChange() {
+  /**
+   * A new search invalidates the *results*, not necessarily the choice.
+   *
+   * Moving the trip by two days used to come through here and wipe a
+   * hand-picked room, so the traveller came back to an empty step. Dates are not
+   * a reason to drop a choice — the room is re-dated and re-priced instead (see
+   * the effect below). A different city or a different kind of stay *is* a
+   * reason: that room is not this trip's room any more.
+   */
+  function resetResultsForCoreChange(options: { keepSelection?: boolean } = {}) {
     fallbackTried.current = false;
     setFallbackNote("");
     setOffers([]);
@@ -413,13 +428,54 @@ export default function AccommodationPage() {
     setDeduplicatedCount(0);
     setError("");
     setFetchedAt("");
-    if (selected) clearSelection();
+    if (selected && !options.keepSelection) clearSelection();
   }
 
   function changeKind(value: AccommodationKind) {
     setKind(value);
     resetResultsForCoreChange();
   }
+
+  /**
+   * «تاریخ‌ها همه‌جا اصلاح شوند» — a room chosen earlier follows the trip.
+   *
+   * The ticket step can move the trip by a couple of days (a real example: ۱۷–۲۴
+   * became ۲۲–۲۴). A room already chosen for the old window must not sit in the
+   * new one as if it still matched: its dates move with the trip and its total is
+   * re-priced from the room's own nightly rate. Nothing is invented, and a room
+   * whose nightly rate the source never published keeps its own total and is
+   * flagged by the page instead.
+   */
+  useEffect(() => {
+    if (!isHydrated || !travelData.departureDate || !travelData.returnDate) return;
+    const inDate = travelData.departureDate;
+    const outDate = travelData.returnDate > inDate ? travelData.returnDate : "";
+    if (!outDate) return;
+    if (checkIn === inDate && checkOut === outDate) return;
+    setCheckIn(inDate);
+    setCheckOut(outDate);
+    const nights = Math.round((Date.parse(`${outDate}T00:00:00Z`) - Date.parse(`${inDate}T00:00:00Z`)) / 86_400_000);
+    setTravelData((current) => {
+      const saved = current.accommodation;
+      if (!saved || saved.status !== "selected") {
+        return current.days === nights ? current : { ...current, days: nights };
+      }
+      const nightly = Number(saved.pricePerNightToman);
+      const repriced = Number.isFinite(nightly) && nightly > 0 && nights > 0 ? Math.round(nightly * nights) : Number(saved.cost);
+      return {
+        ...current,
+        days: nights,
+        accommodation: {
+          ...saved,
+          checkIn: inDate,
+          checkOut: outDate,
+          nights,
+          cost: Number.isFinite(repriced) ? repriced : saved.cost,
+        },
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHydrated, travelData.departureDate, travelData.returnDate]);
 
   function changeCity(value: string) {
     setCity(value);
@@ -442,7 +498,9 @@ export default function AccommodationPage() {
       const count = Math.round((Date.parse(`${nextOut}T00:00:00Z`) - Date.parse(`${nextIn}T00:00:00Z`)) / 86_400_000);
       setTravelData((current) => ({ ...current, days: count }));
     }
-    resetResultsForCoreChange();
+    // Changing the dates re-searches the same hotel list — it does not throw the
+    // traveller's chosen room away.
+    resetResultsForCoreChange({ keepSelection: true });
   }
 
   function changePassengers(field: "travelers" | "children" | "infants", value: number) {
