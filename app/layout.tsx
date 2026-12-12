@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/site";
 import type { ReactNode } from "react";
 import { TravelProvider } from "./context/TravelContext";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
-import TripCompanion from "@/components/TripCompanion";
+import TripCompanion from "@/components/visual/LazyCompanion";
 import TripStatus from "@/components/TripStatus";
 import InsideNavigationWatcher from "@/components/InsideNavigationWatcher";
 import Reveal from "@/components/visual/Reveal";

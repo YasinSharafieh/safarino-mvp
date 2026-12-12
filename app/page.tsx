@@ -2,13 +2,11 @@
 
 import SnapshotKeeper from "@/components/SnapshotKeeper";
 import ThemeToggle from "@/components/ThemeToggle";
-import HomeDeals from "@/components/HomeDeals";
 import ResumeTripPrompt from "@/components/ResumeTripPrompt";
-import HomeReviews from "@/components/HomeReviews";
 import { SITE_FACTS, homeStats } from "@/lib/site-facts";
 
 import { useState, type CSSProperties } from "react";
-import { motion } from "framer-motion";
+import dynamic from "next/dynamic";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -30,6 +28,19 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
+
+/* The two live sections that sit below the fold — the deal row and the
+   traveller reviews — are the only parts of this page that need the animation
+   library. Loading them apart from the page keeps that library out of the first
+   load; each shows its own skeleton until it arrives, so nothing shifts. */
+const HomeDeals = dynamic(() => import("@/components/HomeDeals"), {
+  ssr: false,
+  loading: () => <div className="shimmer h-64 rounded-3xl" />,
+});
+const HomeReviews = dynamic(() => import("@/components/HomeReviews"), {
+  ssr: false,
+  loading: () => <div className="shimmer h-56 rounded-3xl" />,
+});
 
 /* ------------------------------------------------------------------ data */
 
@@ -138,11 +149,6 @@ const FAQ = [
   },
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 26 },
-  show: { opacity: 1, y: 0 },
-};
-
 /* --------------------------------------------------------------- page */
 
 export default function HomePage() {
@@ -214,11 +220,7 @@ export default function HomePage() {
         </nav>
 
         {menuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            className="mx-auto mt-3 max-w-7xl rounded-2xl border border-white/10 bg-night-800/95 px-5 py-4 backdrop-blur lg:hidden"
-          >
+          <div className="rise-in mx-auto mt-3 max-w-7xl rounded-2xl border border-white/10 bg-night-800/95 px-5 py-4 backdrop-blur lg:hidden">
             <ul className="flex flex-col gap-3">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
@@ -233,54 +235,40 @@ export default function HomePage() {
                 </a>
               </li>
             </ul>
-          </motion.div>
+          </div>
         )}
       </header>
 
       {/* ---------------------------------------------------------- hero */}
       <section className="relative mx-auto max-w-7xl px-5 pb-12 pt-14 sm:pt-20">
         <div className="mx-auto max-w-3xl text-center">
-          <motion.span
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            transition={{ duration: 0.5 }}
-            className="eyebrow mx-auto"
-          >
+          <span className="eyebrow rise-in mx-auto">
             <Sparkles className="h-3.5 w-3.5" />
             برنامه‌ریز سفر ایران — از انتخاب شهر تا دفترچهٔ سفر
-          </motion.span>
+          </span>
 
-          <motion.h1
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            transition={{ duration: 0.6, delay: 0.08 }}
-            className="mt-6 text-[2.1rem] font-black leading-[1.22] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(10,5,24,0.75)] sm:text-6xl"
+          <h1
+            className="rise-in mt-6 text-[2.1rem] font-black leading-[1.22] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(10,5,24,0.75)] sm:text-6xl"
+            style={{ animationDelay: "80ms" }}
           >
             سفر بعدی‌ات را به <span className="gradient-text">سفرینو</span> بسپار
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            variants={fadeUp}
-            initial="hidden"
-            animate="show"
-            transition={{ duration: 0.6, delay: 0.16 }}
-            className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-slate-300 sm:text-base"
+          <p
+            className="rise-in mx-auto mt-5 max-w-2xl text-sm leading-8 text-slate-300 sm:text-base"
+            style={{ animationDelay: "160ms" }}
           >
             بگو از کجا می‌آیی و کجا می‌خواهی بروی؛ سفرینو مسیر و فاصلهٔ واقعی، بلیت قطار و هواپیما،
             اقامتگاه از چند منبع و هزینهٔ کل سفر را یک‌جا برایت می‌چیند.
             <br className="hidden sm:block" />
             اگر هنوز مقصد را انتخاب نکرده‌ای، چند سؤال کوتاه و هر بار تازه، شهر مناسب سلیقه‌ات را پیدا می‌کند.
-          </motion.p>
+          </p>
         </div>
 
         {/* ------------------------------------------- start planning block */}
-        <motion.div
-          initial={{ opacity: 0, y: 34 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.24 }}
-          className="glass panel-edge mx-auto mt-10 max-w-4xl overflow-hidden p-5 shadow-card sm:p-8"
+        <div
+          className="glass panel-edge rise-in mx-auto mt-10 max-w-4xl overflow-hidden p-5 shadow-card sm:p-8"
+          style={{ animationDelay: "240ms" }}
         >
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(169,125,255,0.22),transparent_65%)]" />
           <div className="relative">
@@ -317,7 +305,7 @@ export default function HomePage() {
               </p>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* A trip already on this device: the traveller does not start over. */}
         <div className="mx-auto mt-6 max-w-4xl">
@@ -333,8 +321,9 @@ export default function HomePage() {
               style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties}
               className="glass glass-hover p-4 text-center"
             >
-              <b className="block text-xl font-black text-white tnum">{stat.value}</b>
-              <span className="mt-1 block text-[10.5px] leading-5 text-slate-400">{stat.label}</span>
+              <b className="gradient-text block text-2xl font-black tnum">{stat.value}</b>
+              <span className="mx-auto mt-1.5 block h-px w-9 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+              <span className="mt-1.5 block text-[10.5px] leading-5 text-slate-400">{stat.label}</span>
             </div>
           ))}
         </div>
@@ -408,12 +397,12 @@ export default function HomePage() {
       </section>
 
       {/* ------------------------------------------------ live deals */}
-      <section id="deals" className="relative mx-auto max-w-7xl px-5 py-12">
+      <section id="deals" className="cv-auto relative mx-auto max-w-7xl px-5 py-12">
         <HomeDeals />
       </section>
 
       {/* ------------------------------------------------------------ why */}
-      <section id="why" className="relative mx-auto max-w-7xl px-5 py-16">
+      <section id="why" className="cv-auto relative mx-auto max-w-7xl px-5 py-16">
         <div className="glass overflow-hidden p-6 sm:p-10">
           <div className="grid items-start gap-8 lg:grid-cols-2">
             <div>
@@ -481,7 +470,7 @@ export default function HomePage() {
       {/* The product is AI-core, but the home page never said so. This section
           says it once, honestly: the price is code, the model only speaks — and
           everything is transparent, so the traveller (or an investor) can check. */}
-      <section id="ai" className="relative mx-auto max-w-7xl px-5 py-12" data-reveal="">
+      <section id="ai" className="cv-auto relative mx-auto max-w-7xl px-5 py-12" data-reveal="">
         <div className="glass panel-edge overflow-hidden p-6 sm:p-10">
           <span className="chip w-fit"><Sparkles className="h-3.5 w-3.5" /> هوش سفرینو</span>
           <h2 className="section-title mt-4">
@@ -522,12 +511,12 @@ export default function HomePage() {
       </section>
 
       {/* -------------------------------------------------------- reviews */}
-      <section id="reviews" className="relative mx-auto max-w-7xl px-5 py-12">
+      <section id="reviews" className="cv-auto relative mx-auto max-w-7xl px-5 py-12">
         <HomeReviews />
       </section>
 
       {/* ------------------------------------------------------------ faq */}
-      <section id="faq" className="relative mx-auto max-w-4xl px-5 py-16">
+      <section id="faq" className="cv-auto relative mx-auto max-w-4xl px-5 py-16">
         <div className="mx-auto max-w-2xl text-center">
           <span className="chip">سؤالات متداول</span>
           <h2 className="section-title mt-4">پاسخ سریع به ابهام‌ها</h2>
@@ -547,15 +536,20 @@ export default function HomePage() {
                     +
                   </span>
                 </button>
-                {isOpen && (
-                  <motion.p
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    className="px-5 pb-4 text-[11px] leading-7 text-slate-400"
-                  >
-                    {item.a}
-                  </motion.p>
-                )}
+                {/* The answer stays in the DOM — a search engine and a browser's
+                    own «find in page» both see it — and the open/close motion is
+                    a CSS grid row, not a JavaScript animation library. */}
+                <div
+                  aria-hidden={!isOpen}
+                  className={
+                    "grid transition-all duration-300 ease-out " +
+                    (isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")
+                  }
+                >
+                  <p className="overflow-hidden px-5 text-[11px] leading-7 text-slate-400">
+                    <span className="block pb-4">{item.a}</span>
+                  </p>
+                </div>
               </div>
             );
           })}
