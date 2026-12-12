@@ -9,7 +9,7 @@
     "test:itinerary": "tsx scripts/test-itinerary.ts",
     "test:place-extras": "tsx scripts/test-place-extras.ts",
     "test:place-photos": "tsx scripts/test-place-photos.ts",
-    "dev": "next dev",
+    "dev": "next dev --turbo",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -27,7 +27,9 @@
     "coverage:report": "tsx scripts/coverage-report.ts > ../ماتریس-پوشش-فازها.md",
     "audit:interactions": "tsx scripts/audit-interactions.ts",
     "audit:live": "tsx scripts/audit-live.ts",
-    "audit:phases": "tsx scripts/audit-phases.ts"
+    "audit:phases": "tsx scripts/audit-phases.ts",
+    "check": "node scripts/check.mjs",
+    "check:full": "node scripts/check.mjs --full"
   },
   "dependencies": {
     "framer-motion": "^11.11.9",

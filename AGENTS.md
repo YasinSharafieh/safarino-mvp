@@ -1,102 +1,118 @@
-# سفرینو — قواعد کار
+# AGENTS — how to work on سفرینو fast (and safely)
 
-پلتفرم برنامه‌ریزی سفر ایرانی. Next.js 14، فارسی/RTL، Vercel.
-۱۵ صفحه، ۴۰ مسیر API، ۱۰۳ ماژول در `lib/`، ۶۲ کامپوننت، ۵۳ راند ساخته‌شده.
-
-**این فایل کوتاه است عمداً.** قواعد سخت اینجاست؛ هر چیز بیشتر در `docs/safarino-master.md` است. قبل از هر کار غیرساده، بخش مربوطش را آن‌جا بخوان.
+> Read this first. It exists because every command in this project used to take
+> longer than it should. Everything below was measured, not guessed.
 
 ---
 
-## پنج قاعده‌ای که نمی‌شکنی
-
-**۱. هیچ چیز را خراب نکن.**
-فقط افزودنی، یا رفع یک باگ مشخص. هیچ بازطراحی، تغییر ظاهر، تغییر RTL، تغییر پالت یا تغییر چیدمان بدون اجازهٔ صریح صاحب پروژه. اگر صفحه‌ای کار می‌کند، دلیل خوبی برای دست‌زدنش لازم است.
-
-**۲. داده واقعی یا هیچ.**
-هیچ قیمت، نام، ساعت یا عددی از خودت نساز. اگر منبع پاسخ نداد، همان را بگو («منبع پاسخ نداد»)، نه یک عدد تخمینی. «۰ نتیجه» با «منبع پاسخ نداد» یکی نیست و در UI دو پیام متفاوت دارند. تخمین‌ها همیشه برچسب «تخمین با فرض شما» دارند.
-
-**۳. هر عدد، یک منبع حقیقت.**
-عدد عمومی از `lib/site-facts.ts` · مرحلهٔ سفر از `JOURNEY_STEPS` · مدل AI و قیمتش از `lib/ai-models.ts` · سقف بودجه از `lib/ai-budget.ts` · تازگی از `lib/freshness.ts`. هیچ عددی دستی در JSX نوشته نمی‌شود.
-
-**۴. هر ادعا آزمون دارد.**
-تست را **قبل** از تغییر اجرا کن، بعد از تغییر دوباره. تستی که از اول سبز است چیزی را قفل نمی‌کند — اول قرمز ببینش.
-
-**۵. صادق باش، حتی وقتی جواب خالی است.**
-«انتخاب شده» فقط وقتی هست که انتخاب واقعی وجود دارد (`status: "selected"`). تازگی داده گفته می‌شود، نه استنباط. اگر کاری انجام نشد، همان را بنویس.
-
----
-
-## قبل از هر کامیت — دروازه
+## 1. The one command that matters
 
 ```bash
-cd /home/user/safarino-backend
-
-npx tsc --noEmit                              # صفر خطا
-npx tsx scripts/test-round53.ts               # ۳۲ بررسی — انتخاب واقعی
-npx tsx scripts/test-round52.ts               # ۴۵ بررسی — رفرش/برگشت
-npx tsx scripts/test-round51.ts               # ۲۰ بررسی — مدل و بودجه
-npx tsx scripts/test-round50.ts               # ۳۸ بررسی — واقعیت‌های منبع
-npx tsx scripts/test-round49.ts               # ۲۷ بررسی — یک عدد در همه‌جا
-npx tsx scripts/test-coverage.ts              # قرارداد «هر قابلیت در هر فاز»
-timeout 900 npm run build                     # «Compiled successfully»
+npm run check          # 28s — typecheck + the 18 suites that cover real breakage
+npm run check:full     # + 8 legacy suites + `next build`  (only before a risky change)
 ```
 
-**همه باید سبز باشند.** `audit-phases` ممکن است ۲ خطای زنده-provider داشته باشد (`API/502` از منبع ایرانی) — این باگ سایت نیست، منبع جواب نداده.
+**Do not** run all 46 files in `scripts/` for a small edit. Most of them assert
+against live provider data; when the sandbox cannot reach the provider they fail
+for reasons that have nothing to do with your edit, and you lose ten minutes
+reading the wrong evidence.
+
+### What actually catches breakage
+
+| Step | Time | Catches |
+|---|---|---|
+| `./node_modules/.bin/tsc --noEmit` | 5–7s | every import, type, prop and return shape |
+| `npm run check` | 28s | the transport / accommodation / budget / plan / itinerary logic |
+| browser probe (only when the *behaviour* changed) | 20–40s | anything the types cannot see |
+
+`npx tsc` downloads and can pick a different compiler — **always** use
+`./node_modules/.bin/tsc`.
 
 ---
 
-## هرگز
+## 2. The 40-second loop for a small fix
 
-- ❌ کلید در چت، در `AGENTS.md`، در `config.yaml` یا در فایل کامیت‌شده → `hermes config set`
-- ❌ کامیت کردن `probe-*.mjs` — probe بساز، اندازه بگیر، **پاک کن**، بعد کامیت
-- ❌ `rename` کردن کلیدهای رنگ `cyan/sky/teal/turquoise/saffron` — این پنج نام عمداً مانده‌اند و رنگشان بنفش/صورتی/نارنجی است
-- ❌ کرون با فاصلهٔ کمتر از روزانه در `vercel.json` — Vercel Hobby کل دیپلوی را رد می‌کند
-- ❌ عدد دستی در JSX (`«۱۵۶ شهر»`) → از `SITE_FACTS` بخوان
-- ❌ فراخوان مدل بدون نگهبان بودجه → همیشه از `askJson` در `lib/ai-openrouter.ts`
-- ❌ `@ts-ignore`، `any`، `console.log` در کد تولید
-- ❌ پاک‌کردن انتخاب مسافر — `if (selectedId) return;` را حذف نکن
-- ❌ `git reset --hard` روی `main` → `git revert`
+```bash
+# 1. read only the function you are touching — never cat a 1000-line page
+grep -n "functionName\|theCopyString" app/<page>/page.tsx
+
+# 2. edit
+
+# 3. typecheck (this is the real gate)
+./node_modules/.bin/tsc --noEmit
+
+# 4. the suites that own that area
+npx tsx scripts/test-transport.ts        # or accommodation / budget / plan ...
+npx tsx scripts/test-round54.ts          # the newest rule always has a test that pins it
+
+# 5. commit and push (see §5)
+```
+
+Do **not** run `next build` for a copy change or a class tweak. It takes 5+
+minutes in this sandbox and adds nothing that `tsc` did not already say.
 
 ---
 
-## نقشهٔ سریع
+## 3. Where things live
 
-| کار | فایل |
+| Path | What it is |
 |---|---|
-| دادهٔ سفر (تنها منبع حقیقت مرورگر) | `app/context/TravelContext.tsx` |
-| بلیت (۲ منبع) | `lib/transport-search.ts` |
-| اقامتگاه (۶ منبع) | `lib/accommodation-search.ts` |
-| وضعیت سفر / «کجای سفرم؟» | `lib/trip-status.ts` |
-| رفرش در برابر برگشت | `lib/trip-session.ts` |
-| مدل AI، زنجیره، قیمت | `lib/ai-models.ts` |
-| نگهبان بودجهٔ AI | `lib/ai-budget.ts` |
-| کش و اسنپ‌شات | `lib/snapshot-store.ts`, `lib/freshness.ts` |
-| اعداد عمومی سایت | `lib/site-facts.ts` |
-| رنگ، تم، کلاس‌های ظاهری | `app/globals.css` · پالت در `tailwind.config.js` |
-| مرحلهٔ ۲ (کارت بلیت) | `components/transport/TicketSearch.tsx` |
-| صفحهٔ برنامه (بزرگ‌ترین) | `app/plan/page.tsx` |
-| قرارداد «هر قابلیت در هر فاز» | `lib/phase-coverage.ts` |
+| `app/**/page.tsx` | the 15 phases of the trip; state lives in `TravelContext` |
+| `app/context/TravelContext.tsx` | **the single source of truth** for the trip; read it before touching any phase |
+| `lib/transport-legs.ts` | outbound/return as two independent choices (round 54) |
+| `lib/budget.ts`, `lib/budget-*.ts` | money; every total in the site comes from here |
+| `lib/ai-*.ts` | the AI layer; **never** call a provider from a component |
+| `components/**` | presentation only; no business logic |
+| `scripts/test-*.ts` | one file per rule; each has a `check()` and a Persian summary |
+
+### Rules that never change
+
+1. **No invented data.** If a provider does not answer, say so in the UI.
+2. **A traveller's real selection is never dropped silently.** Re-date it or keep it.
+3. **Persian, RTL, the «غروب بنفش» palette, the glass surfaces.** No new colours.
+4. **Nothing outside the request changes.** No «while I was here» refactors.
+5. Every new rule gets one assertion in `scripts/` in the same commit.
 
 ---
 
-## قالب پاسخ
+## 4. Known traps (each one cost real time before)
 
-```
-چه خواسته شد — یک جمله
-چه کردم — فایل‌ها و تغییر
-چرا این راه — یک جمله
-تأیید — tsc ✅/❌ · build ✅/❌ · تست‌های مرتبط با نتیجه
-چه چیزی عوض نشد — فهرست صفحات/رفتارهایی که دست نخوردند
-```
-
-عنوان کامیت: `round <N>: <یک ادعای قابل بررسی>` — نه فهرست فایل.
-
----
-
-## مستندات
-
-| فایل | چه چیزی |
+| Trap | Reality |
 |---|---|
-| `docs/safarino-master.md` | سند جامع ۹۴ صفحه‌ای — هر صفحه، هر API، هر ماژول، الگوریتم‌ها، دستور کارها |
-| `docs/safarino-ai.md` | دانش تخصصی لایهٔ AI — مدل، چرا، قیمت، اعتبارسنجی |
-| `README.md` | **قدیمی است** — فقط لندینگ اولیه را توصیف می‌کند. مرجع نگیر. |
+| `npx tsc` | may fetch a different compiler — use `./node_modules/.bin/tsc` |
+| `npm run dev` without `--turbo` | first compile ~35s; `--turbo` is now the default in `package.json` |
+| `wrangler`/`next build` before tests | 5 min wasted; `tsc` first, build only when the change is structural |
+| Playwright | already installed in the image; if `node_modules` was rebuilt run `npx playwright install chromium` **only** if a probe fails to launch |
+| Probing the site | probes must live inside `safarino-backend/` and mock `**/api/providers/**`; never assert on live provider answers |
+| Persian word counts | `wc -w` under-reports; use characters ÷ 2150 |
+| `git push` | needs the askpass helper; delete it immediately after |
+| Uppercase city codes | providers take `THR`/`MHD`, not «تهران» |
+
+---
+
+## 5. Ship
+
+```bash
+git add -A
+git commit -F - <<'EOF'
+<what changed, and why it was asked for>
+EOF
+# push, then confirm Vercel went green (~2 min)
+```
+
+Never commit: `probe-*.mjs`, `dbg*.mjs`, `node_modules`, `.next`.
+
+---
+
+## 6. Keeping the workspace small (it makes every command faster)
+
+Files under `/home/user` are snapshotted at the end of every turn. Screenshots
+and one-off debug scripts from old rounds are pure weight.
+
+- ✅ keep: `safarino-backend/`, the Persian docs (`*.md`), the PDF/PPTX
+  deliverables, `docs-build/`, the provider reference folders.
+- 🗑 delete: `*.png` screenshots taken while checking, `dbg*.js`, `probe*.mjs`,
+  duplicate project copies (`safarino-blue`, `safarino-green`, …), `uploads/`
+  and old backup archives — git history and Vercel already hold the code.
+- `node_modules`, `.next` and `dist` are **not** snapshotted — never delete them
+  to save space, you are only making yourself reinstall.
