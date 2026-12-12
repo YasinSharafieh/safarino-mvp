@@ -70,7 +70,7 @@ export default function TravelSteps({
                 href={step.href}
                 aria-current={isActive ? "step" : undefined}
                 title={step.promise}
-                className={`flex h-full flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 text-center transition sm:flex-row sm:gap-2.5 sm:px-2 ${
+                className={`flex h-full items-center justify-center gap-1.5 rounded-xl border px-1 py-2.5 text-center transition sm:gap-2.5 sm:px-2 ${
                   isActive
                     ? "border-cyan-300/40 bg-cyan-300/10 text-cyan-200 shadow-glow"
                     : isComplete
@@ -89,12 +89,7 @@ export default function TravelSteps({
                 >
                   {isComplete && !isActive ? <Check className="h-3.5 w-3.5" /> : step.number}
                 </span>
-                <span className="min-w-0">
-                  <span className="block truncate text-[9.5px] font-bold sm:text-[11px]">{step.label}</span>
-                  <span className="mt-0.5 hidden truncate text-[9px] opacity-70 lg:block">
-                    {isActive ? "همین‌جا هستی" : isComplete ? "انجام شد" : step.promise}
-                  </span>
-                </span>
+                <span className="min-w-0 truncate text-[9.5px] font-bold sm:text-[11px]">{step.label}</span>
               </a>
             </li>
           );

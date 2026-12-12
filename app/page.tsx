@@ -13,7 +13,6 @@ import {
   ArrowLeft,
   BadgeCheck,
   Building2,
-  Bus,
   CalendarDays,
   Car,
   Check,
@@ -27,7 +26,6 @@ import {
   Sparkles,
   Sun,
   Ticket,
-  Users,
   Wallet,
   WifiOff,
   X,
@@ -39,7 +37,6 @@ const NAV_LINKS = [
   { label: "کشف مقصد", href: "/discover" },
   { label: "پیشنهادهای ویژه", href: "#deals" },
   { label: "چرا سفرینو", href: "#why" },
-  { label: "نظرات مسافران", href: "#reviews" },
   { label: "پرسش‌ها", href: "#faq" },
 ];
 
@@ -311,36 +308,12 @@ export default function HomePage() {
               </ul>
 
 
-              <div className="grid w-full gap-3 sm:grid-cols-2">
-                <a
-                  href="/start/cities"
-                  className="group flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-right transition hover:border-cyan-400/40 hover:bg-white/[0.07]"
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-cyan-300">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <b className="block text-[12px] font-bold text-white">مبدأ و مقصدم مشخص است</b>
-                    <span className="mt-0.5 block text-[10px] leading-5 text-slate-400">
-                      شهرها را از بین {SITE_FACTS.citiesLabel} شهر ایران انتخاب کن، تاریخ و مسافران را بگذار و برو به بلیت و اقامتگاه.
-                    </span>
-                  </span>
-                </a>
-                <a
-                  href="/quiz"
-                  className="group flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 text-right transition hover:border-cyan-400/40 hover:bg-white/[0.07]"
-                >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/5 text-cyan-300">
-                    <Sparkles className="h-4 w-4" />
-                  </span>
-                  <span>
-                    <b className="block text-[12px] font-bold text-white">هنوز نمی‌دانم کجا بروم</b>
-                    <span className="mt-0.5 block text-[10px] leading-5 text-slate-400">
-                      چند سؤال کوتاه و متفاوت در هر بار؛ بعد چند شهر ایرانی که به سلیقه‌ات می‌خورد.
-                    </span>
-                  </span>
-                </a>
-              </div>
+              {/* The two paths («مبدأ و مقصدم مشخص است» / «هنوز نمی‌دانم») live
+                  on /start, where the traveller actually answers them. On the home
+                  page they were a second decision in front of the first one. */}
+              <p className="text-[10px] leading-5 text-slate-500">
+                شهر و تاریخ را همان‌جا می‌گویی؛ اول مبدأ و مقصد، بعد بلیت و اقامتگاه.
+              </p>
             </div>
           </div>
         </motion.div>
@@ -544,50 +517,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------ cta + foot */}
-      <section className="relative mx-auto max-w-7xl px-5 pb-20 pt-4">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="glass relative overflow-hidden p-8 text-center sm:p-14"
-        >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(6,182,212,0.25),transparent_60%)]" />
-          <div className="relative">
-            <span className="grid mx-auto h-14 w-14 place-items-center rounded-3xl bg-gradient-to-br from-cyan-400 to-teal-600 text-slate-950 shadow-glow">
-              <Bus className="h-6 w-6" />
-            </span>
-            <h2 className="section-title mt-6">چمدان‌ها را ببندید، بقیه‌اش با سفرینو</h2>
-            <p className="mx-auto mt-4 max-w-xl text-xs leading-7 text-slate-300">
-              بدون ثبت‌نام، بدون کارت بانکی. شهر و تاریخ را بگو؛ مسیر، بلیت، اقامتگاه و هزینهٔ کل را همان‌جا می‌بینی.
-            </p>
-
-            <div className="mx-auto mt-8 flex max-w-md flex-col items-stretch justify-center gap-3 sm:flex-row">
-              <a href="/start" className="btn-primary !py-3.5 text-xs">
-                شروع برنامه‌ریزی
-                <ArrowLeft className="h-4 w-4" />
-              </a>
-              <a href="/discover" className="btn-ghost !py-3.5 text-xs">
-                <Compass className="h-4 w-4" />
-                کشف مقصدها
-              </a>
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-[10px] text-slate-500">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> بدون حساب کاربری
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <BadgeCheck className="h-3.5 w-3.5 text-sky-400" /> بدون هزینهٔ پنهان
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="h-3.5 w-3.5 text-cyan-300" /> ساخته‌شده برای سفر در ایران
-              </span>
-            </div>
-          </div>
-        </motion.div>
-      </section>
+      {/* No second «شروع برنامه‌ریزی» block: the page already asked once, at the
+          top, and the traveller who read this far is heading for the footer. */}
 
       <footer className="border-t border-white/5 bg-night-950/60">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
