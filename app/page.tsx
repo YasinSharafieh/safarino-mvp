@@ -37,6 +37,7 @@ const NAV_LINKS = [
   { label: "کشف مقصد", href: "/discover" },
   { label: "پیشنهادهای ویژه", href: "#deals" },
   { label: "چرا سفرینو", href: "#why" },
+  { label: "هوش سفرینو", href: "#ai" },
   { label: "پرسش‌ها", href: "#faq" },
 ];
 
@@ -476,6 +477,50 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ------------------------------------------------------- the ai layer */}
+      {/* The product is AI-core, but the home page never said so. This section
+          says it once, honestly: the price is code, the model only speaks — and
+          everything is transparent, so the traveller (or an investor) can check. */}
+      <section id="ai" className="relative mx-auto max-w-7xl px-5 py-12" data-reveal="">
+        <div className="glass panel-edge overflow-hidden p-6 sm:p-10">
+          <span className="chip w-fit"><Sparkles className="h-3.5 w-3.5" /> هوش سفرینو</span>
+          <h2 className="section-title mt-4">
+            هوش مصنوعی‌ای که <span className="gradient-text">دربارهٔ پول دروغ نمی‌گوید</span>
+          </h2>
+          <p className="mt-4 max-w-2xl text-xs leading-7 text-slate-400">
+            قیمت و موجودی را همیشه <b className="text-slate-200">کد</b> از منبع رسمی می‌خواند؛ مدل زبانی فقط انتخاب می‌کند و جمله می‌نویسد.
+            هر عددی که در داده نباشد، پیش از نمایش رد می‌شود — نه «شاید»، نه تخمین بی‌برچسب.
+          </p>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Sparkles, title: "هر کار، سرِ خودش", desc: "ارزان‌ترین مدلی که آن کار را درست انجام می‌دهد — با زنجیرهٔ فالبک." },
+              { icon: ShieldCheck, title: "سدّ عدد و نام", desc: "عدد یا نامی که در دادهٔ واقعی نیست، پیش از نمایش رد می‌شود." },
+              { icon: Wallet, title: "هزینهٔ سقف‌دار", desc: "سقف سخت هزینه در کد؛ و امکان آوردن کلید شخصی (BYOK) تا هزینه روی شما نیفتد." },
+              { icon: BadgeCheck, title: "شفافیت کامل", desc: "در صفحهٔ وضعیت می‌بینید هر بخش با کدام مدل، چرا، و با چه هزینه‌ای." },
+            ].map((item) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.title} data-reveal="" className="glass-soft group p-4 transition hover:border-cyan-300/30">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-gradient-to-br from-cyan-400/20 to-teal-500/10 text-cyan-200 transition group-hover:scale-105">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <b className="mt-2.5 block text-[12.5px] font-bold text-white">{item.title}</b>
+                  <p className="mt-1 text-[10.5px] leading-6 text-slate-400">{item.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+
+          <a
+            href="/status"
+            className="mt-6 inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-cyan-400/25 bg-cyan-400/[0.07] px-4 py-2 text-[11px] font-extrabold text-cyan-100 transition hover:gap-2.5 hover:bg-cyan-400/15"
+          >
+            هر بخش با کدام مدل و چرا <ArrowLeft className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      </section>
+
       {/* -------------------------------------------------------- reviews */}
       <section id="reviews" className="relative mx-auto max-w-7xl px-5 py-12">
         <HomeReviews />
@@ -557,6 +602,7 @@ export default function HomePage() {
               title: "دربارهٔ سفرینو",
               items: [
                 { label: "چرا سفرینو", href: "#why" },
+                { label: "هوش سفرینو", href: "#ai" },
                 { label: "نظرات مسافران", href: "#reviews" },
                 { label: "پرسش‌های متداول", href: "#faq" },
                 { label: "پیشنهادهای ویژه", href: "#deals" },

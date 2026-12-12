@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getProviderCache, providerStorageHealthy } from "../../../lib/provider-cache";
 import { freshnessOf, topDemand } from "../../../lib/freshness";
 import { TRANSPORT_FRESH_SECONDS } from "../../../lib/transport-search";
+import { aiKeyConfigured } from "../../../lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ export async function GET() {
   ]);
 
   const warmFreshness = freshnessOf("ticket", lastWarm || null);
-  const openRouter = Boolean(process.env.OPENROUTER_API_KEY);
+  const openRouter = aiKeyConfigured();
   const upstash = Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
 
   return NextResponse.json(

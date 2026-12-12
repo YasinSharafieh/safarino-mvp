@@ -3,6 +3,7 @@ import { askJson, shortText } from "@/lib/ai-openrouter";
 import { AiBudgetError } from "@/lib/ai-budget";
 import { getProviderCache, setProviderCache } from "@/lib/provider-cache";
 import { acceptAdvice, adviceLocally, advicePrompt, type AdviceFacts, type AdviceOption } from "@/lib/ai-advice";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -74,7 +75,7 @@ export async function POST(request: NextRequest) {
   }
 
   const local = adviceLocally(facts, options);
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, advice: local });
   }
 

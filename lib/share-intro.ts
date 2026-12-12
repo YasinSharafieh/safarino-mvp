@@ -15,6 +15,7 @@
 import type { ShareTrip } from "./share";
 import { verifyAnswer } from "./ai-verify";
 import { shortText, askJson } from "./ai-openrouter";
+import { aiKeyConfigured } from "./ai-key-server";
 
 const fa = new Intl.NumberFormat("fa-IR");
 
@@ -87,7 +88,7 @@ export function acceptIntro(raw: unknown, trip: ShareTrip): { intro: string; sou
 
 /** Best effort: never throws, never blocks a share. */
 export async function writeIntro(trip: ShareTrip): Promise<{ intro: string; source: "local" | "ai" }> {
-  if (!process.env.OPENROUTER_API_KEY) return { intro: localIntro(trip), source: "local" };
+  if (!aiKeyConfigured()) return { intro: localIntro(trip), source: "local" };
   try {
     const raw = await askJson({
       task: "write",

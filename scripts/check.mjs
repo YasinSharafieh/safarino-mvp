@@ -16,7 +16,7 @@ import { spawnSync } from "node:child_process";
 
 const FULL = process.argv.includes("--full");
 const fast = [
-  "test-round54", "test-round53", "test-round52", "test-round51", "test-round50",
+  "test-round56", "test-round55", "test-round54", "test-round53", "test-round52", "test-round51", "test-round50",
   "test-round49", "test-transport", "test-accommodation", "test-budget",
   "test-itinerary", "test-plan", "test-coverage", "test-start-flow",
   "test-snapshot-store", "test-site", "test-share", "test-offline", "audit-interactions",

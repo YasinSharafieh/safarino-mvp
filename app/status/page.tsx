@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, BadgeCheck, Clock3, Database, Layers, RefreshCw, ShieldCheck } from "lucide-react";
+import { ArrowLeft, BadgeCheck, Clock3, Database, Layers, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
+import AiKeySettings from "@/components/AiKeySettings";
+import { TASK_LABEL, modelSpec, modelTable } from "@/lib/ai-models";
 
 /**
  * «وضعیت داده‌ها» — the page that answers the one question a traveller should
@@ -38,6 +40,7 @@ async function loadStatus(): Promise<StatusPayload | null> {
     const { getProviderCache, providerStorageHealthy } = await import("@/lib/provider-cache");
     const { topDemand, freshnessOf } = await import("@/lib/freshness");
     const { TRANSPORT_FRESH_SECONDS } = await import("@/lib/transport-search");
+    const { aiKeyConfigured } = await import("@/lib/ai-key-server");
     const [storage, lastWarm, demand] = await Promise.all([
       providerStorageHealthy(),
       getProviderCache<string>("safarino:warm-lock"),
@@ -64,7 +67,7 @@ async function loadStatus(): Promise<StatusPayload | null> {
       },
       health: {
         providerStorage: storage,
-        ai: process.env.OPENROUTER_API_KEY ? "configured" : "off",
+        ai: aiKeyConfigured() ? "configured" : "off",
         cache: process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN ? "configured" : "off",
       },
     };
@@ -78,6 +81,9 @@ const fa = (value: number) => new Intl.NumberFormat("fa-IR").format(value);
 export default async function StatusPage() {
   const status = await loadStatus();
   const sources = status ? Object.entries(status.sources) : [];
+  // Built from the one table the code actually obeys, so this section can never
+  // drift from reality: add a task and it appears here on its own.
+  const models = modelTable().map((row) => ({ ...row, why: modelSpec(row.model)?.goodAt || "" }));
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-10 sm:px-6">
@@ -161,6 +167,37 @@ export default async function StatusPage() {
             {status ? (status.health.ai === "configured" ? "فعال" : "خاموش") : "—"}
           </p>
         </div>
+      </section>
+
+      <section className="glass mt-5 overflow-hidden">
+        <div className="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+          <Sparkles className="h-4 w-4 text-cyan-300" />
+          <b className="text-[12px] font-black text-white">هر بخش، کدام مدل — و چرا همان</b>
+        </div>
+        <p className="px-4 pt-3 text-[10px] leading-6 text-slate-400">
+          این جدول خودکار از <span dir="ltr" className="font-mono text-[9px] text-slate-300">lib/ai-models.ts</span> ساخته می‌شود — همان فایلی
+          که کد به آن عمل می‌کند. پس هیچ‌وقت از واقعیتِ کد جدا نمی‌شود.
+        </p>
+        <div className="divide-y divide-white/5">
+          {models.map((row) => (
+            <div key={row.task} className="px-4 py-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <b className="text-[11.5px] text-white">{TASK_LABEL[row.task]}</b>
+                <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 text-[9px] font-bold text-cyan-100">
+                  {row.label}
+                </span>
+              </div>
+              <p className="mt-1 text-[10px] leading-6 text-slate-400">{row.why}</p>
+              <span className="text-[9px] text-slate-500">
+                سقف خروجی: {fa(row.maxTokens)} توکن{row.vision ? " · تصویرپذیر" : ""}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="mt-5">
+        <AiKeySettings />
       </section>
 
       <Link href="/" className="btn-primary mt-6 !px-5 !py-2.5 text-[11px]">

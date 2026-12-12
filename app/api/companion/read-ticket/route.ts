@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readTicketImage } from "@/lib/ai-vision";
 import { AiBudgetError } from "@/lib/ai-budget";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
   if (dataUrl.length > MAX_DATA_URL) {
     return NextResponse.json({ success: false, error: "تصویر بزرگ است؛ یک عکس سبک‌تر یا اسکرین‌شات بفرست." }, { status: 413 });
   }
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: false, error: "خواندن تصویر نیاز به کلید هوش مصنوعی دارد." }, { status: 503 });
   }
 

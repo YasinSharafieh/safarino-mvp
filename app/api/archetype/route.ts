@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { askJson, shortText } from "@/lib/ai-openrouter";
 import { AiBudgetError } from "@/lib/ai-budget";
 import { getProviderCache, setProviderCache } from "@/lib/provider-cache";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 import { localArchetypeNote, readArchetype, type ArchetypeInput } from "@/lib/archetype";
 
 export const runtime = "nodejs";
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
 
   const archetype = readArchetype(input);
   const fallback = localArchetypeNote(archetype, input);
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, archetype, note: fallback, source: "local" });
   }
 

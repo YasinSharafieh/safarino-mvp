@@ -9,6 +9,7 @@ import {
 import { drawQuestions, type QuizAnswers, type QuizQuestion } from "../../../../lib/start-flow";
 import { chainFor } from "@/lib/ai-models";
 import { askJson } from "@/lib/ai-openrouter";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -135,8 +136,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true, analysis: fallback, note: "پاسخ کافی نبود؛ نتیجه با موتور داخلی ساخته شد." });
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, analysis: fallback });
   }
 

@@ -6,6 +6,7 @@ import {
   settleAiBudget,
   usageCostMicros,
 } from "../../../lib/ai-budget";
+import { resolveAiKey, usingUserKey } from "../../../lib/ai-key-server";
 import {
   assembleItinerary,
   sanitizePois,
@@ -229,9 +230,9 @@ function normalizePlan(raw: unknown, input: TravelInput) {
   };
 }
 
-async function requestModel(model: string, input: TravelInput, apiKey: string) {
+async function requestModel(model: string, input: TravelInput, apiKey: string, chargeOwner: boolean) {
   const prompt = jsonPrompt(input);
-  const reservation = await reserveAiBudget(model, prompt, MAX_OUTPUT_TOKENS);
+  const reservation = chargeOwner ? await reserveAiBudget(model, prompt, MAX_OUTPUT_TOKENS) : null;
   let actualMicros = 0;
 
   try {
@@ -273,7 +274,7 @@ async function requestModel(model: string, input: TravelInput, apiKey: string) {
       costMicros: actualMicros,
     };
   } finally {
-    await settleAiBudget(reservation, actualMicros);
+    if (reservation) await settleAiBudget(reservation, actualMicros);
   }
 }
 
@@ -292,10 +293,10 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = resolveAiKey();
   if (!apiKey) {
     return NextResponse.json(
-      { success: false, error: "OPENROUTER_API_KEY روی سرور تنظیم نشده است." },
+      { success: false, error: "کلید هوش مصنوعی تنظیم نشده است." },
       { status: 503 },
     );
   }
@@ -305,7 +306,7 @@ export async function POST(request: NextRequest) {
 
   for (const model of models) {
     try {
-      const result = await requestModel(model, input, apiKey);
+      const result = await requestModel(model, input, apiKey, !usingUserKey());
       return NextResponse.json({
         success: true,
         plan: result.plan,

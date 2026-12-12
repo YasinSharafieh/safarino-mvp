@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { askJson } from "@/lib/ai-openrouter";
 import { AiBudgetError } from "@/lib/ai-budget";
 import { getProviderCache, setProviderCache } from "@/lib/provider-cache";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 import { curatePackages, packagePrompt, sanitizePackageAnswer, shelfSummary, type CuratorInput } from "@/lib/package-curator";
 import type { TripPackage } from "@/lib/trip-packages";
 
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
 
   const local = curatePackages(safe, input);
   const summary = shelfSummary(local, input);
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, items: local, summary, source: "local" });
   }
 

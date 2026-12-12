@@ -9,6 +9,7 @@ import {
 import { getProviderCache, setProviderCache } from "../../../../lib/provider-cache";
 import { chainFor } from "@/lib/ai-models";
 import { askJson } from "@/lib/ai-openrouter";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -125,9 +126,8 @@ export async function POST(request: NextRequest) {
     source: "local",
   });
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
   const bank = topUp([], WANTED, seen);
-  if (!apiKey) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, questions: bank, source: "local", note: "بدون سرویس هوش مصنوعی، سؤال‌ها از بانک داخلی انتخاب شدند." });
   }
 

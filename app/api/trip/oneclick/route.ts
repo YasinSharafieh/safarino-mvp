@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { askJson, shortText } from "@/lib/ai-openrouter";
 import { AiBudgetError } from "@/lib/ai-budget";
 import { acceptProposal, candidateCities, destinationPrompt, localProposal, parseTripSentence } from "@/lib/one-click";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,7 +34,7 @@ export async function POST(request: NextRequest) {
   const fallbackOrigin = shortText(body.origin, 30);
   const local = localProposal(parsed, fallbackOrigin);
 
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, parsed, plan: local, note: "بدون هوش مصنوعی هم جمله‌ات خوانده شد." });
   }
 

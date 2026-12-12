@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { askJson, shortText } from "@/lib/ai-openrouter";
 import { AiBudgetError } from "@/lib/ai-budget";
 import { getProviderCache, setProviderCache } from "@/lib/provider-cache";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 import { mergeVoiceFields, parseVoiceTrip, type VoiceTrip } from "@/lib/voice-parse";
 
 export const runtime = "nodejs";
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
   const cacheKey = `safarino:voice:v1:${encodeURIComponent(transcript).slice(0, 300)}`;
 
   // A sentence that already filled the form needs no model at all.
-  if (local.confidence >= 0.8 || !process.env.OPENROUTER_API_KEY) {
+  if (local.confidence >= 0.8 || !aiKeyConfigured()) {
     return NextResponse.json(
       {
         success: true,

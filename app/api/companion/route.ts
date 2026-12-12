@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { askJson, shortText } from "@/lib/ai-openrouter";
 import { AiBudgetError } from "@/lib/ai-budget";
 import { getProviderCache, setProviderCache } from "@/lib/provider-cache";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 import { companionPrompt, companionTips, type CompanionContext } from "@/lib/companion";
 
 export const runtime = "nodejs";
@@ -78,7 +79,7 @@ export async function POST(request: NextRequest) {
   if (!tip) {
     return NextResponse.json({ success: false, error: "این موضوع دیگر مطرح نیست؛ وضعیت سفر عوض شده." }, { status: 409 });
   }
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, text: tip.body, source: "local" });
   }
 

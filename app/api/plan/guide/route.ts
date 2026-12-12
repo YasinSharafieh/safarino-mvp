@@ -3,6 +3,7 @@ import { AiBudgetError } from "@/lib/ai-budget";
 import { getProviderCache, setProviderCache } from "@/lib/provider-cache";
 import { guidePrompt, localGuides, sanitizeGuide, type DayGuide, type GuideDayInput, type GuideInput } from "@/lib/plan-ai";
 import { askJson } from "@/lib/ai-openrouter";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -94,8 +95,7 @@ export async function POST(request: NextRequest) {
   }
 
   const fallback = localGuides(input);
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, ...fallback, note: "کلید هوش مصنوعی تنظیم نشده؛ راهنمای ساده نوشته شد." });
   }
 

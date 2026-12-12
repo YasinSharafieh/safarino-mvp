@@ -10,6 +10,7 @@
 import { siteUrl } from "./site";
 import { reserveAiBudget, settleAiBudget, usageCostMicros } from "./ai-budget";
 import { chainFor, modelSpec, type AiTask } from "./ai-models";
+import { resolveAiKey, usingUserKey } from "./ai-key-server";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
@@ -44,8 +45,11 @@ export function extractJson(content: string): unknown {
 
 /** Throws when neither the primary nor the fallback model answered. */
 export async function askJson(options: AskJsonOptions): Promise<unknown> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = resolveAiKey();
   if (!apiKey) throw new Error("OPENROUTER_API_KEY is not configured");
+  // کلید خودِ مسافر را صاحب پروژه هزینه نمی‌کند، پس گارد بودجهٔ او را دور می‌زنیم
+  // (و به Redis هم نیازی نیست). با کلید سرور، همان گارد قبلی برقرار است.
+  const chargeOwner = !usingUserKey();
   const chain = chainFor(options.task || "chat");
   const maxTokens = Math.min(options.maxTokens ?? chain.maxTokens, chain.maxTokens);
   const temperature = options.temperature ?? chain.temperature;
@@ -56,7 +60,7 @@ export async function askJson(options: AskJsonOptions): Promise<unknown> {
   let lastError: unknown = null;
 
   for (const model of attemptModels) {
-    const reservation = await reserveAiBudget(model, options.prompt, maxTokens);
+    const reservation = chargeOwner ? await reserveAiBudget(model, options.prompt, maxTokens) : null;
     let actual = 0;
     try {
       const response = await fetch(OPENROUTER_URL, {
@@ -98,7 +102,7 @@ export async function askJson(options: AskJsonOptions): Promise<unknown> {
     } catch (error) {
       lastError = error;
     } finally {
-      await settleAiBudget(reservation, actual);
+      if (reservation) await settleAiBudget(reservation, actual);
     }
   }
   throw lastError instanceof Error ? lastError : new Error("AI request failed");

@@ -9,6 +9,7 @@ import {
   type CurateInput,
 } from "@/lib/plan-ai";
 import { askJson } from "@/lib/ai-openrouter";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -112,8 +113,7 @@ export async function POST(request: NextRequest) {
   }
 
   const fallback: Curation = localCuration(input);
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, ...fallback, note: "کلید هوش مصنوعی تنظیم نشده؛ چیدمان محلی انجام شد." });
   }
 

@@ -13,14 +13,10 @@
  *   3. `reviewAnswer` compares the two. A number that is not in the truth set is
  *      a fabrication, and the sentence is rejected whole rather than patched.
  *
- * `reviewWithModel` is the second, optional pass: a cheap model reads the
- * sentence and the evidence and answers one question — «is everything in this
- * sentence supported?» — so an invented *claim* (not just an invented number)
- * can be caught too. It costs a fraction of a cent and only runs on the final
- * answer, never in a loop.
+ * The second, optional pass — a cheap model reading the finished sentence — lives
+ * in `ai-review.ts` (`reviewWithModel`) so that this file stays *pure* and can be
+ * imported from client components without dragging in server-only modules.
  */
-
-import { askJson, shortText } from "./ai-openrouter";
 
 const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
@@ -143,43 +139,4 @@ export function verifyNames(text: string, allowedNames: string[]): VerifyResult 
     invented: [],
     reason: unknown.length ? `نام «${unknown[0]}» در گزینه‌های واقعی نبود.` : "نام‌ها با گزینه‌های واقعی می‌خوانند.",
   };
-}
-
-/**
- * The model's own review, on the finished answer only. It is asked one narrow
- * question and must answer with a JSON object, so a broken answer is dropped
- * rather than published.
- */
-export async function reviewWithModel(input: {
-  answer: string;
-  evidence: string;
-  question?: string;
-}): Promise<{ ok: boolean; reason: string; source: "model" | "skipped" }> {
-  if (!process.env.OPENROUTER_API_KEY) return { ok: true, reason: "بازبینی مدل خاموش است.", source: "skipped" };
-  try {
-    const raw = await askJson({
-      task: "review",
-      title: "Safarino Self Check",
-      system:
-        "تو بازبین سفرینو هستی. فقط یک کار داری: بررسی کن که آیا هر جملهٔ پاسخ با داده‌های داده‌شده پشتیبانی می‌شود. هر عدد، نام، ساعت یا ادعایی که در داده‌ها نیست «پشتیبانی‌نشده» است. سخت‌گیر باش اما لازم نیست پاسخ را قشنگ‌تر کنی. فقط JSON معتبر بنویس.",
-      prompt: `داده‌های واقعی:
-${input.evidence.slice(0, 2_400)}
-
-${input.question ? `سؤال کاربر: ${input.question}\n` : ""}پاسخ پیشنهادی:
-${input.answer.slice(0, 1_200)}
-
-فرمت پاسخ: {"ok": true|false, "reason": "در یک جملهٔ کوتاه فارسی بگو چرا"}
-اگر پاسخ هیچ عدد یا نام تازه‌ای ندارد و با داده‌ها نمی‌خواند، ok را false بگذار.`,
-      maxTokens: 140,
-      temperature: 0.1,
-    });
-    const body = (raw || {}) as Record<string, unknown>;
-    return {
-      ok: body.ok !== false,
-      reason: shortText(body.reason, 200) || (body.ok === false ? "بازبین ایراد گرفت." : "بازبین تأیید کرد."),
-      source: "model",
-    };
-  } catch {
-    return { ok: true, reason: "بازبین در دسترس نبود؛ بررسی عددی انجام شد.", source: "skipped" };
-  }
 }

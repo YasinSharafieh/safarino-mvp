@@ -8,6 +8,7 @@
  */
 
 import { askJson } from "./ai-openrouter";
+import { aiKeyConfigured } from "./ai-key-server";
 import { acceptCaption, captionFacts, captionVariants, type CaptionInput } from "./story-caption";
 
 function text(value: unknown, limit: number): string {
@@ -69,7 +70,7 @@ ${facts.totalToman ? `هزینهٔ برنامه: ${facts.totalToman} تومان`
 /** Best effort: never blocks the page, never throws. */
 export async function writeCaption(input: CaptionInput): Promise<{ caption: string; source: "local" | "ai" }> {
   const local = captionVariants(input)[1].text;
-  if (!process.env.OPENROUTER_API_KEY) return { caption: local, source: "local" };
+  if (!aiKeyConfigured()) return { caption: local, source: "local" };
   try {
     const raw = await askJson({
       task: "write",

@@ -4,6 +4,7 @@ import { AiBudgetError } from "@/lib/ai-budget";
 import { getProviderCache, setProviderCache } from "@/lib/provider-cache";
 import { answerLocally, keepOnlyRealNumbers, questionTopic, type AskFacts } from "@/lib/companion-ask";
 import { runCompanionAgent, type AgentFacts } from "@/lib/ai-agent";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
   }
 
   const local = answerLocally(question, facts);
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, answer: local, source: "local", steps: [], note: "پاسخ از حساب‌های خودِ سفر تو ساخته شد." });
   }
 

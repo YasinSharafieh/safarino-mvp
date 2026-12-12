@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { askJson, shortText } from "@/lib/ai-openrouter";
 import { AiBudgetError } from "@/lib/ai-budget";
 import { acceptVerdict, cityFacts, compareLocally, comparePrompt } from "@/lib/city-compare";
+import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export async function POST(request: NextRequest) {
   const local = compareLocally(a, b, { moods, budgetToman, travellers, days });
   const table = { a, b, verdict: local, travellers, days, budgetToman, moods };
 
-  if (!process.env.OPENROUTER_API_KEY) {
+  if (!aiKeyConfigured()) {
     return NextResponse.json({ success: true, ...table, note: "بدون هوش مصنوعی هم جدول و تصمیم از اعداد واقعی ساخته شد." });
   }
 
