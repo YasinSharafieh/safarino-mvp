@@ -8,8 +8,8 @@
 | | |
 |---|---|
 | تگ | `restore-round55` |
-| کامیت | `82e7b6e` |
-| درخت (tree) | `61bf42d529c0a64a79e24b2827d5852dbde9b560` |
+| کامیت | `1483fce` |
+| درخت (tree) | `56320c73108ad8f76f6ff61b01d5156cb7d052a0` |
 | فایل‌های ردیابی‌شده | ۳۸۶ |
 | مخزن | <https://github.com/YasinSharafieh/safarino-mvp> |
 
@@ -38,7 +38,7 @@ npm run build                       # «Compiled successfully»
 
 ```bash
 git fetch --tags
-git rev-parse restore-round55^{tree}    # باید 61bf42d5… باشد
+git rev-parse restore-round55^{tree}    # باید 56320c73… باشد
 ```
 
 همین عدد درخت در آزمایش بازسازی از گیت‌هاب به‌دست آمد؛ یعنی ۳۸۶ فایل، بایت‌به‌بایت.
@@ -61,7 +61,7 @@ git rev-parse restore-round55^{tree}    # باید 61bf42d5… باشد
 
 1. `backups/safarino-round55.bundle` — کل تاریخچه در یک فایل ۵.۱ مگابایتی
    (`git clone safarino-round55.bundle`).
-2. Vercel → Deployments → دیپلوی `82e7b6e` → **Promote**: همان سایت، همان لحظه.
+2. Vercel → Deployments → دیپلوی `1483fce` → **Promote**: همان سایت، همان لحظه.
 
 ## بعد از بازسازی، اگر خواستی روی `main` ادامه بدهی
 
