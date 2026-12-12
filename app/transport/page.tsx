@@ -52,6 +52,7 @@ import {
   type LegBook,
   type LegSelection,
 } from "@/lib/transport-legs";
+import SceneBanner from "@/components/visual/SceneBanner";
 import SiteHeader from "@/components/SiteHeader";
 import NextStepBar from "@/components/NextStepBar";
 
@@ -776,8 +777,17 @@ function TransportPageContent() {
         />
 
         <div className="mx-auto max-w-6xl pb-16 pt-8">
+          {/* ------------------------------------------------ the journey's own picture */}
+          <div className="mb-4" data-reveal="">
+            <SceneBanner
+              scene="hero"
+              eyebrow={<><Sparkles className="h-3.5 w-3.5" /> مرحلهٔ دوم: حمل‌ونقل</>}
+              title={travelData.destination ? `${travelData.origin || "مبدأ"} به ${travelData.destination}` : "راهِ رسیدن، انتخاب توست"}
+              subtitle="قطار، اتوبوس، هواپیما یا ماشین خودت — بلیت واقعی با قیمت و ساعت، و رفت و برگشت کاملاً جدا از هم."
+            />
+          </div>
           {/* ------------------------------------------------ trip summary */}
-          <section className="glass overflow-hidden p-4 sm:p-5">
+          <section className="glass panel-edge overflow-hidden p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="flex w-full flex-wrap items-center gap-2 text-lg font-black text-white sm:w-auto sm:text-xl">

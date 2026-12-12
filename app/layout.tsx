@@ -6,6 +6,8 @@ import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import TripCompanion from "@/components/TripCompanion";
 import TripStatus from "@/components/TripStatus";
 import InsideNavigationWatcher from "@/components/InsideNavigationWatcher";
+import Reveal from "@/components/visual/Reveal";
+import ScrollProgress from "@/components/visual/ScrollProgress";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -83,7 +85,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="min-h-screen bg-night-900 text-slate-100 antialiased">
+        {/* If the script never runs, nothing stays invisible. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1 !important;transform:none !important}`}</style>
+        </noscript>
         <ServiceWorkerRegistrar />
+        <ScrollProgress />
+        <Reveal />
         <TravelProvider>
           {/* Distinguishes «رفرش» from «رفتن به صفحهٔ دیگر» — one place, one listener. */}
           <InsideNavigationWatcher />

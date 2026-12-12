@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Compass, MapPin, Sparkles, Wand2 } from "lucide-react";
+import SceneBanner from "@/components/visual/SceneBanner";
 import SiteHeader from "@/components/SiteHeader";
 import VoiceTripButton from "@/components/VoiceTripButton";
 import ResumeTripPrompt from "@/components/ResumeTripPrompt";
@@ -35,9 +36,19 @@ export default function StartPage() {
         <ResumeTripPrompt />
       </div>
 
-      <section className="mx-auto mt-10 max-w-4xl text-center">
-        <h1 className="text-2xl font-black leading-tight text-white sm:text-4xl">سفرت را از کجا شروع کنیم؟</h1>
-        <p className="mx-auto mt-3 max-w-xl text-[12px] leading-7 text-slate-400">
+      <section className="mx-auto mt-8 max-w-4xl" data-reveal="">
+        <SceneBanner
+          scene="road"
+          eyebrow={<><Sparkles className="h-3.5 w-3.5" /> قدم اول</>}
+          title="سفرت را از کجا شروع کنیم؟"
+          subtitle="یک جمله بگو، یا مسیر را انتخاب کن — هر دو راه به همان دفترچهٔ سفر می‌رسند."
+        />
+      </section>
+
+      {/* The banner above carries the question itself; a second copy of the
+          same sentence right underneath it only pushed the real form down. */}
+      <section className="mx-auto mt-4 max-w-4xl px-1">
+        <p className="text-[12px] leading-7 text-slate-400">
           اگر می‌دانی کجا می‌روی، مسیر را بگو تا وسیلهٔ سفر و اقامتگاه را با هم بچینیم. اگر هنوز مطمئن نیستی،
           چند سؤال کوتاه می‌پرسیم و بر اساس سلیقه‌ات شهر پیشنهاد می‌دهیم.
         </p>

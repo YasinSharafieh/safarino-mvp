@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, Compass, MapPin, Sparkles, Users } from "lucid
 import { DISCOVER_CITIES, DISCOVER_MOODS } from "@/lib/discover";
 import { siteUrl } from "@/lib/site";
 import DiscoverGrid from "@/components/DiscoverGrid";
+import SceneBanner from "@/components/visual/SceneBanner";
 import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
@@ -54,7 +55,16 @@ export default function DiscoverPage() {
 
       <SiteHeader />
 
-      <section className="mx-auto mt-8 max-w-6xl text-center">
+      <div className="mx-auto mt-6 max-w-6xl" data-reveal="">
+        <SceneBanner
+          scene="bazaar"
+          eyebrow={<><Sparkles className="h-3.5 w-3.5" /> کشف مقصد</>}
+          title="کجا برویم؟"
+          subtitle="برای هر شهر: دیدنی‌ها، هزینهٔ واقعی و حال‌وهوای همان‌جا — از منابع واقعی، بدون مکان ساختگی."
+        />
+      </div>
+
+      <section className="mx-auto mt-5 max-w-6xl text-center">
         <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
           <Sparkles className="h-3 w-3" />
           کشف مقصد

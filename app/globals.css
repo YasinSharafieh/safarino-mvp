@@ -415,3 +415,374 @@ body {
 [data-theme="light"] [class*="bg-rose-500"] * {
   color: #ffffff !important;
 }
+
+/* ==========================================================================
+   Visual layer v2 — «شب و شیشه»
+   --------------------------------------------------------------------------
+   Everything above this line builds the product; this line makes it feel
+   designed. The rules here are additive and sit at the end of the cascade so
+   one file lifts all fifteen pages at once: deeper glass, a real highlight on
+   every surface, a sheen that travels across the primary button, photographic
+   scenes, film grain, and motion that respects the traveller's settings.
+
+   Nothing here changes a layout, a colour token or a behaviour. If this block
+   were deleted, the site would look exactly as it did before.
+   ========================================================================== */
+
+:root {
+  --glass-hi: rgba(255, 255, 255, 0.07);
+  --glass-lo: rgba(255, 255, 255, 0.02);
+  --glass-line: rgba(255, 255, 255, 0.11);
+  --shadow-lift: 0 30px 70px -40px rgba(6, 2, 18, 0.95), 0 12px 30px -24px rgba(6, 2, 18, 0.9);
+  --shadow-hover: 0 36px 90px -42px rgba(120, 60, 255, 0.55), 0 18px 40px -26px rgba(255, 61, 127, 0.35);
+  --sheen: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.42) 45%, rgba(255, 255, 255, 0.06) 60%, transparent 78%);
+}
+
+[data-theme="light"] {
+  --glass-hi: rgba(255, 255, 255, 0.9);
+  --glass-lo: rgba(255, 255, 255, 0.55);
+  --glass-line: rgba(36, 26, 63, 0.1);
+  --shadow-lift: 0 26px 60px -40px rgba(52, 22, 92, 0.35), 0 10px 24px -20px rgba(52, 22, 92, 0.25);
+  --shadow-hover: 0 30px 70px -38px rgba(123, 52, 224, 0.4), 0 14px 32px -24px rgba(239, 31, 109, 0.25);
+}
+
+/* ------------------------------------------------------------- surfaces */
+
+.glass,
+.glass-soft {
+  position: relative;
+  box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 -1px 0 rgba(0, 0, 0, 0.18), var(--shadow-lift);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012));
+}
+
+[data-theme="light"] .glass,
+[data-theme="light"] .glass-soft {
+  box-shadow: inset 0 1px 0 #ffffff, 0 18px 40px -32px rgba(52, 22, 92, 0.3);
+}
+
+.glass-hover {
+  will-change: transform;
+}
+
+.glass-hover:hover {
+  box-shadow: inset 0 1px 0 var(--glass-hi), var(--shadow-hover);
+}
+
+/* A one-pixel gradient edge on the big panels — the detail that separates a
+   designed card from a translucent rectangle. Drawn as a mask so it can never
+   fall on top of the content inside. */
+.panel-edge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, rgba(196, 158, 255, 0.55), rgba(255, 255, 255, 0.06) 38%, rgba(255, 111, 152, 0.42));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.75;
+  transition: opacity 0.35s ease;
+}
+
+.panel-edge:hover::after {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 10px 30px -12px rgba(143, 86, 247, 0.75), 0 4px 12px -8px rgba(239, 31, 109, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  background-size: 160% 160%;
+  background-position: 0% 50%;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, background-position 0.6s ease, filter 0.25s ease;
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: -40% -60%;
+  background: var(--sheen);
+  transform: translateX(-120%) rotate(4deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.btn-primary:hover {
+  background-position: 100% 50%;
+  transform: translateY(-1px);
+  box-shadow: 0 16px 40px -14px rgba(169, 125, 255, 0.85), 0 6px 16px -8px rgba(255, 61, 127, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.btn-primary:hover::after {
+  opacity: 1;
+  animation: sheen-sweep 0.9s ease-out;
+}
+
+.btn-primary:active {
+  transform: translateY(0) scale(0.985);
+}
+
+@keyframes sheen-sweep {
+  from { transform: translateX(-120%) rotate(4deg); }
+  to { transform: translateX(120%) rotate(4deg); }
+}
+
+.btn-ghost {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.btn-ghost:hover {
+  transform: translateY(-1px);
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.field,
+select.field,
+select.field-sm {
+  box-shadow: inset 0 1px 2px rgba(6, 2, 18, 0.35);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.field:focus,
+.field:focus-visible {
+  box-shadow: 0 0 0 4px rgba(169, 125, 255, 0.16), inset 0 1px 2px rgba(6, 2, 18, 0.3);
+}
+
+/* Keyboard users get a ring that is actually visible on a dark page. */
+:where(a, button, [role="button"], input, select, textarea):focus-visible {
+  outline: 2px solid rgba(196, 158, 255, 0.85);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+/* ----------------------------------------------------------------- chips */
+
+.chip {
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+}
+
+/* --------------------------------------------------------------- headings */
+
+.section-title {
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.gradient-text {
+  position: relative;
+  background-size: 200% auto;
+  animation: gradient-drift 9s ease-in-out infinite;
+}
+
+@keyframes gradient-drift {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(196, 158, 255, 0.28);
+  background: linear-gradient(120deg, rgba(169, 125, 255, 0.16), rgba(255, 61, 127, 0.1));
+  padding: 0.35rem 0.85rem;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #e9dcff;
+}
+
+[data-theme="light"] .eyebrow {
+  color: #5b21b6;
+  border-color: rgba(123, 52, 224, 0.25);
+  background: linear-gradient(120deg, rgba(169, 125, 255, 0.16), rgba(255, 111, 152, 0.12));
+}
+
+/* ------------------------------------------------- photographic scenes */
+
+.scene {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 12rem;
+  background-color: #150c2b;
+}
+
+.scene img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transform: scale(1.02);
+  transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.6s ease;
+}
+
+.scene:hover img {
+  transform: scale(1.06);
+}
+
+/* The scrim is what makes white type readable on any photograph, in both
+   themes, without a second copy of the image. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(10, 5, 24, 0.94) 0%, rgba(10, 5, 24, 0.52) 42%, rgba(10, 5, 24, 0.12) 72%, rgba(10, 5, 24, 0.3) 100%),
+    radial-gradient(120% 90% at 80% 0%, rgba(143, 86, 247, 0.32), transparent 60%);
+  pointer-events: none;
+}
+
+/* The <picture> wrapper must stay absolute, otherwise it takes a row of the
+   flex column and the photograph collapses to zero height. */
+.scene > picture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+}
+
+.scene > *:not(picture) {
+  position: relative;
+  z-index: 1;
+}
+
+.scene-soft::after {
+  background: linear-gradient(to top, rgba(10, 5, 24, 0.88), rgba(10, 5, 24, 0.3) 60%, rgba(10, 5, 24, 0.1));
+}
+
+/* ------------------------------------------------------------- textures */
+
+/* Film grain. Two kilobytes instead of a 200-kilobyte texture file, and it is
+   what stops a dark gradient from looking like a flat plastic sheet. */
+.grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* A slow, living colour field behind a section. */
+.mesh {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  filter: blur(80px);
+  opacity: 0.75;
+  background:
+    radial-gradient(30% 40% at 18% 22%, rgba(143, 86, 247, 0.5), transparent 70%),
+    radial-gradient(28% 36% at 82% 18%, rgba(255, 61, 127, 0.38), transparent 70%),
+    radial-gradient(32% 40% at 62% 82%, rgba(255, 138, 31, 0.28), transparent 72%);
+  animation: mesh-drift 24s ease-in-out infinite alternate;
+}
+
+[data-theme="light"] .mesh {
+  opacity: 0.5;
+}
+
+@keyframes mesh-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-3%, 2%, 0) scale(1.06); }
+  100% { transform: translate3d(3%, -2%, 0) scale(1.02); }
+}
+
+/* --------------------------------------------------------------- motion */
+
+/* Reveal-on-scroll, driven by one small observer in components/visual/Reveal.
+   Uses no JavaScript animation frame, so a long results list stays at 60fps. */
+/* Only armed once the observer is actually running (`html.reveal-ready`), so a
+   page whose JavaScript failed — or a crawler reading the HTML — never hides
+   its own content behind an animation that will not happen. */
+.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+[data-reveal="in"] {
+  opacity: 1 !important;
+  transform: none !important;
+  transition-delay: 0ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] { opacity: 1; transform: none; transition: none; }
+  .mesh, .gradient-text, .btn-primary:hover::after, .aurora span { animation: none !important; }
+  html { scroll-behavior: auto; }
+  .scene img, .scene:hover img { transition: none; transform: none; }
+}
+
+/* --------------------------------------------------------- small details */
+
+/* Numbers on this site are money and dates; tabular digits stop them from
+   dancing when a price updates. */
+.tnum,
+[data-money] {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "ss02", "tnum";
+}
+
+/* A hairline that fades at both ends, instead of a hard full-width border. */
+.hairline {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--glass-line), transparent);
+}
+
+/* Step rail used by the phase pages. */
+.step-rail {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.step-dot {
+  height: 6px;
+  flex: 1 1 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.step-dot > i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #a97dff, #ff6f98);
+}
+
+/* Skeleton shimmer for anything still loading. */
+.shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.11), transparent);
+  animation: shimmer-run 1.4s linear infinite;
+}
+
+@keyframes shimmer-run {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

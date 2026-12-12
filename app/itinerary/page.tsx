@@ -45,6 +45,7 @@ import TripChecklist from "@/components/TripChecklist";
 import SmartPacking from "@/components/SmartPacking";
 import StoryExport from "@/components/StoryExport";
 import OfflineKeeper from "@/components/OfflineKeeper";
+import SceneBanner from "@/components/visual/SceneBanner";
 import SiteHeader from "@/components/SiteHeader";
 import TripReminders from "@/components/TripReminders";
 import OfflinePackCard from "@/components/OfflinePackCard";
@@ -525,8 +526,17 @@ function ItineraryContent() {
           />
         </div>
 
-        <section className="mx-auto mt-6 max-w-6xl">
-          <div className="glass p-5 sm:p-7">
+        <div className="mx-auto mt-6 max-w-6xl" data-reveal="">
+          <SceneBanner
+            scene="bazaar"
+            eyebrow={<><Sparkles className="h-3.5 w-3.5" /> مرحلهٔ برنامه</>}
+            title="از صبح تا شب، بدون اینکه دنبال چیزی بگردی"
+            subtitle="دیدنی‌های واقعی هر روز بر اساس نزدیکی چیده می‌شوند؛ تو فقط صبح را شروع می‌کنی."
+          />
+        </div>
+
+        <section className="mx-auto mt-5 max-w-6xl">
+          <div className="glass panel-edge p-5 sm:p-7">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">

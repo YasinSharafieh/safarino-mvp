@@ -38,6 +38,13 @@ export default function TravelSteps({
   const percent = Math.round((reached / 5) * 100);
   return (
     <nav aria-label="مراحل برنامه‌ریزی سفر" className="mx-auto mb-2 mt-8 w-full max-w-5xl print:hidden">
+      <div className="mb-2 step-rail px-1" aria-hidden>
+        {[1, 2, 3, 4, 5].map((id) => (
+          <span key={id} className="step-dot">
+            <i style={{ width: id <= reached ? "100%" : "0%" }} className="transition-all duration-700" />
+          </span>
+        ))}
+      </div>
       <div className="mb-1.5 flex items-center justify-between gap-3 px-1">
         <span className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-400">
           <Route className="h-3 w-3 text-cyan-300" />

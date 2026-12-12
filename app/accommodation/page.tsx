@@ -91,6 +91,7 @@ function savedStatus(value: Record<string, unknown> | null): Choice | null {
 }
 
 import SnapshotKeeper from "@/components/SnapshotKeeper";
+import SceneBanner from "@/components/visual/SceneBanner";
 import SiteHeader from "@/components/SiteHeader";
 import NextStepBar from "@/components/NextStepBar";
 import { bestStay } from "@/lib/budget-fit";
@@ -786,8 +787,16 @@ export default function AccommodationPage() {
         <SiteHeader />
         <TravelSteps current={3} done={pickedTransport ? [1, 2] : [1]} />
 
-        <div className="mx-auto max-w-7xl pb-16 pt-10 sm:pt-14">
-          <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="glass overflow-hidden p-5 shadow-card sm:p-7">
+        <div className="mx-auto max-w-7xl pb-16 pt-8 sm:pt-10">
+          <div className="mb-5" data-reveal="">
+            <SceneBanner
+              scene="stay"
+              eyebrow={<><Sparkles className="h-3.5 w-3.5" /> مرحلهٔ اقامتگاه</>}
+              title="شبی که برمی‌گردی، جایی برای برگشتن باشد"
+              subtitle="هتل، سوئیت و اقامتگاه سنتی از چند منبع، با قیمت شب و فاصله از مقصد — همه در یک فهرست."
+            />
+          </div>
+          <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="glass panel-edge overflow-hidden p-5 shadow-card sm:p-7">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_80%_0%,rgba(6,182,212,0.13),transparent_45%)]" />
             <div className="relative">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">

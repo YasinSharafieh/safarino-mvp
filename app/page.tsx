@@ -7,7 +7,7 @@ import ResumeTripPrompt from "@/components/ResumeTripPrompt";
 import HomeReviews from "@/components/HomeReviews";
 import { SITE_FACTS, homeStats } from "@/lib/site-facts";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -157,6 +157,17 @@ export default function HomePage() {
       {/* ---------------------------------------------------- background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_55%)]" />
+        {/* The hero photograph, pushed far back: it gives the violet sky a
+            horizon instead of leaving it a flat gradient. It sits under a heavy
+            scrim and is aria-hidden, so it is mood — never content. */}
+        <div aria-hidden className="absolute inset-x-0 top-0 h-[46rem] overflow-hidden opacity-[0.42] [mask-image:linear-gradient(to_bottom,#000_0%,#000_45%,transparent_92%)]">
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/scenes/hero-night-train-sm.jpg" />
+            <img src="/scenes/hero-night-train.jpg" alt="" className="h-full w-full object-cover object-[50%_38%] saturate-[0.85]" />
+          </picture>
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(169,125,255,0.22),transparent_60%)]" />
+        </div>
+        <div className="mesh" />
         <div className="absolute inset-0 grid-lines opacity-70" />
         <div className="aurora">
           <span className="h-[26rem] w-[26rem] -top-24 right-0 bg-teal-500/40 animate-float" />
@@ -236,7 +247,7 @@ export default function HomePage() {
             initial="hidden"
             animate="show"
             transition={{ duration: 0.5 }}
-            className="chip mx-auto border-cyan-400/25 bg-cyan-400/10 !text-cyan-200"
+            className="eyebrow mx-auto"
           >
             <Sparkles className="h-3.5 w-3.5" />
             برنامه‌ریز سفر ایران — از انتخاب شهر تا دفترچهٔ سفر
@@ -247,7 +258,7 @@ export default function HomePage() {
             initial="hidden"
             animate="show"
             transition={{ duration: 0.6, delay: 0.08 }}
-            className="mt-6 text-4xl font-black leading-[1.25] text-white sm:text-6xl"
+            className="mt-6 text-[2.1rem] font-black leading-[1.22] tracking-tight text-white drop-shadow-[0_6px_30px_rgba(10,5,24,0.75)] sm:text-6xl"
           >
             سفر بعدی‌ات را به <span className="gradient-text">سفرینو</span> بسپار
           </motion.h1>
@@ -271,9 +282,9 @@ export default function HomePage() {
           initial={{ opacity: 0, y: 34 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.24 }}
-          className="glass mx-auto mt-10 max-w-4xl overflow-hidden p-5 shadow-card sm:p-8"
+          className="glass panel-edge mx-auto mt-10 max-w-4xl overflow-hidden p-5 shadow-card sm:p-8"
         >
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(6,182,212,0.22),transparent_65%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(169,125,255,0.22),transparent_65%)]" />
           <div className="relative">
             <div className="flex flex-col items-center gap-4 text-center">
               <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-cyan-400 to-teal-600 text-slate-950 shadow-glow">
@@ -290,6 +301,14 @@ export default function HomePage() {
                 شروع برنامه‌ریزی سفر
                 <ArrowLeft className="h-4 w-4" />
               </a>
+
+              {/* Three promises, in the order a traveller cares about them —
+                  no sign-up, no payment here, and nothing invented. */}
+              <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[10.5px] font-bold text-slate-400">
+                <li className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-300" /> بدون ثبت‌نام</li>
+                <li className="flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5 text-turquoise-300" /> پرداخت در سفرینو نیست</li>
+                <li className="flex items-center gap-1.5"><BadgeCheck className="h-3.5 w-3.5 text-cyan-300" /> هر عدد با منبعش</li>
+              </ul>
 
 
               <div className="grid w-full gap-3 sm:grid-cols-2">
@@ -334,17 +353,15 @@ export default function HomePage() {
         {/* --------------------------------------------------- stats */}
         <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-3 sm:grid-cols-4">
           {STATS.map((stat, index) => (
-            <motion.div
+            <div
               key={stat.label}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: index * 0.08 }}
+              data-reveal=""
+              style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties}
               className="glass glass-hover p-4 text-center"
             >
-              <b className="block text-xl font-black text-white">{stat.value}</b>
+              <b className="block text-xl font-black text-white tnum">{stat.value}</b>
               <span className="mt-1 block text-[10.5px] leading-5 text-slate-400">{stat.label}</span>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
@@ -363,13 +380,11 @@ export default function HomePage() {
           {BENTO_CARDS.map((card, index) => {
             const Icon = card.icon;
             return (
-              <motion.article
+              <article
                 key={card.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ duration: 0.5, delay: index * 0.07 }}
-                className={"glass glass-hover group overflow-hidden p-6 " + card.span}
+                data-reveal=""
+                style={{ "--reveal-delay": `${index * 70}ms` } as CSSProperties}
+                className={"glass glass-hover panel-edge group overflow-hidden p-6 " + card.span}
               >
                 <div className={"pointer-events-none absolute inset-0 bg-gradient-to-bl " + card.tone + " opacity-0 transition duration-500 group-hover:opacity-100"} />
                 <div className="relative flex h-full flex-col">
@@ -390,10 +405,32 @@ export default function HomePage() {
                     </ul>
                   )}
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>
+      </section>
+
+      {/* --------------------------------------- a breath of the road */}
+      <section className="relative mx-auto max-w-7xl px-5 pb-4" data-reveal="">
+        <a href="/discover" className="scene grain group block min-h-[15rem] rounded-[28px] border border-white/10 sm:min-h-[19rem]">
+          <picture>
+            <source media="(max-width: 640px)" srcSet="/scenes/stay-courtyard-sm.jpg" />
+            <img src="/scenes/stay-courtyard.jpg" alt="حیاط یک اقامتگاه سنتی ایران در غروب" loading="lazy" decoding="async" />
+          </picture>
+          <div className="relative z-[2] flex h-full min-h-[15rem] flex-col justify-end p-6 sm:min-h-[19rem] sm:p-9">
+            <span className="eyebrow w-fit"><Sparkles className="h-3.5 w-3.5" /> کشف مقصد</span>
+            <h2 className="mt-3 max-w-xl text-xl font-black leading-tight text-white sm:text-3xl">
+              مقصد را نمی‌شناسی؟ با سلیقه‌ات انتخابش کن
+            </h2>
+            <p className="mt-2 max-w-md text-[11px] leading-6 text-white/80 sm:text-sm sm:leading-7">
+              {SITE_FACTS.citiesLabel} شهر ایران، هر کدام با هزینهٔ واقعی، دیدنی‌ها و حال‌وهوای خودش.
+            </p>
+            <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-[11px] font-extrabold text-white backdrop-blur transition group-hover:gap-2.5 group-hover:bg-white/20">
+              رفتن به کشف مقصد <ArrowLeft className="h-3.5 w-3.5" />
+            </span>
+          </div>
+        </a>
       </section>
 
       {/* ------------------------------------------------ live deals */}
@@ -418,8 +455,10 @@ export default function HomePage() {
                 {WHY_US.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <div key={item.title} className="glass-soft p-4">
-                      <Icon className="h-5 w-5 text-cyan-300" />
+                    <div key={item.title} data-reveal="" className="glass-soft group p-4 transition hover:border-cyan-300/30">
+                      <span className="grid h-9 w-9 place-items-center rounded-xl border border-white/10 bg-gradient-to-br from-cyan-400/20 to-teal-500/10 text-cyan-200 transition group-hover:scale-105">
+                        <Icon className="h-4 w-4" />
+                      </span>
                       <b className="mt-2.5 block text-[12.5px] font-bold text-white">{item.title}</b>
                       <p className="mt-1 text-[10.5px] leading-6 text-slate-400">{item.desc}</p>
                     </div>

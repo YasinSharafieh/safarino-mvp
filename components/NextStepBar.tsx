@@ -36,7 +36,10 @@ export default function NextStepBar({ summary, hint, href, ctaLabel, ready = tru
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 print:hidden"
     >
       <div className="pointer-events-auto mx-auto w-full max-w-6xl px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] sm:px-5">
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-cyan-400/25 bg-night-950/90 px-3 py-2.5 shadow-[0_-12px_40px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl sm:gap-3 sm:px-4">
+        <div className="relative flex flex-wrap items-center gap-2 overflow-hidden rounded-[20px] border border-white/12 bg-night-950/85 px-3 py-2.5 shadow-[0_-18px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-2xl sm:gap-3 sm:px-4">
+          {/* A hairline of colour along the top edge — the bar reads as one object
+              with the page instead of a black strip glued to the bottom. */}
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-cyan-300/60 to-transparent" />
           <span className="flex min-w-0 flex-1 items-center gap-2">
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
               <Check className="h-4 w-4" />
@@ -63,7 +66,7 @@ export default function NextStepBar({ summary, hint, href, ctaLabel, ready = tru
           {ready ? (
             <Link
               href={href}
-              className="order-2 inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-l from-cyan-400 via-sky-500 to-teal-500 px-3.5 py-2 text-[11px] font-extrabold text-white shadow-glow transition hover:brightness-110 sm:order-3 sm:px-5 sm:py-2.5 sm:text-xs"
+              className="btn-primary order-2 !rounded-xl !px-3.5 !py-2 !text-[11px] sm:order-3 sm:!px-5 sm:!py-2.5 sm:!text-xs"
             >
               {ctaLabel}
               <ArrowLeft className="h-3.5 w-3.5" />
