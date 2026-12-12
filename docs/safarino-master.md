@@ -1,9 +1,9 @@
 # سفرینو — سند جامع پروژه (از صفر تا صد)
 
-> **نسخهٔ سند:** ۱.۰ — ۵ دسامبر ۲۰۲۶
-> **نسخهٔ کد:** کامیت `d1cc1aa` — «round 53b: a chosen room is never swapped for another one behind the traveller's back»
+> **نسخهٔ سند:** ۱.۱ — ۵ دسامبر ۲۰۲۶ (بازبینی‌شده تا راند ۵۵)
+> **نسخهٔ کد:** کامیت `cd01257` — «home: one decision instead of three, and a shorter page»
 > **آدرس زنده:** <https://safarino-mvp.vercel.app>  ·  **مخزن:** <https://github.com/YasinSharafieh/safarino-mvp>
-> **اندازه:** ۵۲٬۵۷۰ خط TypeScript/TSX در ۲۸۱ فایل — ۱۵ صفحه، ۴۰ مسیر API، ۶۲ کامپوننت، ۱۰۳ ماژول در `lib/`، ۴۵ اسکریپت، ۵۳ راند
+> **اندازه:** ۵۳٬۸۰۲ خط TypeScript/TSX در ۲۸۷ فایل — ۱۵ صفحه، ۴۰ مسیر API، ۵۷ کامپوننت + ۵ کامپوننت لایهٔ بصری، ۱۰۴ ماژول در `lib/`، ۴۶ اسکریپت، ۵۵ راند
 
 ---
 
@@ -16,7 +16,7 @@
 | لایه | فایل | چه کسی می‌خواند | اندازه |
 |---|---|---|---|
 | **قواعد کاری** | `AGENTS.md` (ریشهٔ مخزن) | Hermes، خودکار در شروع هر جلسه | ~۱۲۰ خط |
-| **سند جامع** | همین فایل | Hermes، وقتی کار عمیق می‌خواهد | ~۹۴ صفحه، ۴٬۲۴۰ خط، ۳۳٬۰۰۰ کلمه |
+| **سند جامع** | همین فایل | Hermes، وقتی کار عمیق می‌خواهد | ~۹۵ صفحه، ۴٬۲۶۰ خط، ۳۳٬۲۰۰ کلمه |
 | **دانش تخصصی AI** | `سند-هوش-مصنوعی-سفرینو.md` | برای هر کاری که به مدل زبانی مربوط است | جدا |
 
 **قاعدهٔ خواندن:** بخش ۱ و ۲ و ۲۷ و ۳۰ را همیشه بخوان. بقیه را وقتِ نیاز. اگر دنبال یک فایل یا تابع مشخصی هستی، پیوست‌ها فهرست کامل دارند — اول آن‌جا بگرد، بعد `grep`.
@@ -173,7 +173,7 @@
 
 ## ۲. فلسفهٔ مهندسی: پنج قاعده‌ای که نباید شکسته شوند
 
-اینها قواعدی هستند که صاحب پروژه صریحاً خواسته و در طول ۵۳ راند تثبیت شده‌اند. **هر تغییر باید هر پنج را نگه دارد.**
+اینها قواعدی هستند که صاحب پروژه صریحاً خواسته و در طول ۵۵ راند تثبیت شده‌اند. **هر تغییر باید هر پنج را نگه دارد.**
 
 ### قاعدهٔ ۱ — «هیچ چیز را خراب نکن» (Additive only)
 
@@ -1390,7 +1390,7 @@ npx tsc --noEmit && npm run build
 
 ## ۲۸. تاریخچهٔ راندها
 
-سایت در ۵۳ راند ساخته شده. جدول خلاصه (جزئیات هر راند در پیام‌های پروژه و `git log`):
+سایت در ۵۵ راند ساخته شده. جدول خلاصه (جزئیات هر راند در پیام‌های پروژه و `git log`):
 
 | راند | کار |
 |---|---|
@@ -1405,13 +1405,31 @@ npx tsc --noEmit && npm run build
 | ۵۱ | زنجیرهٔ مدل + نگهبان بودجه با سه سقف |
 | ۵۲ | رفرش/برگشت + تازگی صادقانه |
 | ۵۳ | انتخاب واقعی + اتاق عوض‌نشدنی |
+| ۵۴ | رفت و برگشت دو انتخاب مستقل + تاریخ که جابه‌جا شود همه‌چیز با آن می‌رود |
+| ۵۵ | لایهٔ بصری (شیشه، عکس، بافت، حرکت) + خلوت‌سازی صفحهٔ اصلی |
 
-### دو راند آخر با جزئیات (چون قواعد جدید ساختند)
+### سه راند آخر با جزئیات (چون قواعد جدید ساختند)
 
 **راند ۵۲:** سه اصل جدید:
 1. بعد از رفرش، «سفر تازه» — چون رفرش یعنی «از اول».
 2. قدم زدن داخل سایت ادامه است، نه شروع — چون مسافر وارد ناوبری شد.
 3. تازگی باید **گفته شود**، نه استنباط — «۴۲ دقیقه پیش» روی هر کارت.
+
+**راند ۵۴ — رفت و برگشت مستقل (`lib/transport-legs.ts`، فایل تازه):**
+صفحه یک جایگاه برای «بلیت» داشت، پس انتخاب برگشت روی رفت می‌نوشت. حالا کتاب دو صفحه‌ای است:
+1. آخرین کلیک **همان مسیر** برنده است؛ انتخاب یا حذف یک مسیر، مسیر دیگر را دست نمی‌زند.
+2. برگشت تنها یک انتخاب معتبر است.
+3. payload قدیمی (قبل از این راند) به‌عنوان «رفت» مهاجرت می‌کند — بلیت ذخیره‌شده با دیپلوی از بین نمی‌رود.
+4. تاریخ که عوض شود: `days` = فاصلهٔ همان دو تاریخ، اتاق **دوباره تاریخ‌گذاری و از نرخ شب قیمت‌گذاری** می‌شود (قبلاً پاک می‌شد)، و بلیتی که روزش نمی‌خواند **فقط برای همان مسیر** برداشته می‌شود.
+5. مبلغ حمل‌ونقل = جمع دو بلیت، در نوار بودجه، عقربه، جدول، `/plan`، `/itinerary` و چاپ.
+6. یکتایی منبع: کتاب انتخاب‌ها تنها منبع حقیقت است؛ افکت تاریخ کتاب را اصلاح می‌کند و افکت دوم آن را به سفر می‌نویسد — هرگز برعکس.
+
+**راند ۵۵ — ظاهر و خلوت‌سازی:**
+1. لایهٔ بصری **افزایشی** در انتهای `app/globals.css`: شیشهٔ عمیق‌تر با هایلایت داخلی، لبهٔ گرادیانی ماسک‌شده (`.panel-edge`)، شین متحرک روی دکمهٔ اصلی، گرین فیلم (SVG درون‌خطی ۲ کیلوبایتی)، مش رنگی آرام، خط پیشرفت اسکرول، ریل مراحل، `shimmer` برای بارگذاری.
+2. چهار صحنهٔ عکس‌دار مخصوص همین محصول در `public/scenes/` (قطار شب، حیاط اقامتگاه، جادهٔ کویر، بازار) — سرو از خود سایت، نسخهٔ سبک برای موبایل، با scrim تا متن سفید در هر دو تم خوانا بماند.
+3. ریویل هنگام اسکرول: یک IntersectionObserver + CSS خالص، فقط بعد از `html.reveal-ready` فعال می‌شود (بدون JS هیچ چیز پنهان نیست) و با `prefers-reduced-motion` خاموش است.
+4. صفحهٔ اصلی خلوت شد: کارت‌های «مبدأ و مقصدم مشخص است / هنوز نمی‌دانم» به `/start` رفتند، بلوک پایانی تکرار دکمه حذف شد، منو از ۵ به ۴ آیتم رسید، ریل مراحل یک خط شد.
+5. **قاعدهٔ تازه:** هیچ‌وقت `.scene > *` را `position: relative` نکن؛ `<picture>` باید absolute بماند وگرنه عکس ارتفاع صفر می‌گیرد.
 
 **راند ۵۳:** شش تعمیر:
 1. پیشنهاد، انتخاب **واقعی** می‌نویسد.
@@ -1493,11 +1511,11 @@ npx tsc --noEmit && npm run build
 
 ### ۳۰.۲ اولین جلسه — دقیقاً این ترتیب
 
-1. `cd /home/user/safarino-backend && git status && git log --oneline -5` — مطمئن شو HEAD همان `d1cc1aa` است و هیچ تغییر ناخواسته‌ای نیست.
+1. `cd /home/user/safarino-backend && git status && git log --oneline -5` — مطمئن شو HEAD همان `cd01257` است و هیچ تغییر ناخواسته‌ای نیست.
 2. `safarino-master.md` را بخوان (حداقل بخش ۱، ۲، ۲۷).
 3. **بدون اجازهٔ صریح کامیت نکن.**
-4. قبل از هر تغییر: `npx tsc --noEmit` بگیر تا بدانی از کجا شروع کردی.
-5. دروازهٔ کامل را یک بار اجرا کن تا بدانی سبز است.
+4. قبل از هر تغییر: `./node_modules/.bin/tsc --noEmit` بگیر (هرگز `npx tsc` — کامپایلر دیگری می‌آورد) تا بدانی از کجا شروع کردی.
+5. `npm run check` را یک بار اجرا کن (۲۸ ثانیه، ۱۹ بررسی) تا بدانی سبز است. `npm run check:full` فقط برای تغییر ساختاری.
 
 ### ۳۰.۳ قالب پاسخ برای هر تغییر
 
@@ -1811,7 +1829,7 @@ export async function searchNewProvider(input: AccommodationSearchInput) {
 - **تو** (دوم شخص مفرد)، نه «شما» — به‌جز پیام‌های سیستمی رسمی‌تر مثل صفحهٔ خطا.
 - **فعل اول.** «بلیت را انتخاب کن» نه «انتخاب بلیت انجام می‌شود».
 - **بی‌اغراق.** «ارزان‌ترین» فقط وقتی داده اثباتش کند.
-- **بدون علامت تعجب.** سایت ۵۳ راند است که صفر علامت تعجب دارد.
+- **بدون علامت تعجب.** سایت ۵۵ راند است که صفر علامت تعجب دارد.
 - **اعداد فارسی.** `Intl.NumberFormat("fa-IR")`.
 
 ### جست‌وجوی متن
@@ -2033,7 +2051,7 @@ mkdir restored && tar -xzf safarino-source-*.tar.gz -C restored
 **۱. هرگز داده‌ای را جعل نکن تا UI قشنگ شود.**
 اگر منبع جواب نداد، سایت می‌گوید «جواب نداد». این تنها پروژه‌ای است که صاحبش ده بار روی همین تأکید کرده. یک قیمت ساختگی، کل اعتماد را می‌سوزاند.
 
-**۲. هرگز قاعده‌ای که ۵۳ راند ساخته را برای «بهتر شدن» نشکن.**
+**۲. هرگز قاعده‌ای که ۵۵ راند ساخته را برای «بهتر شدن» نشکن.**
 مثال: ممکن است فکر کنی «اگر روز جا نشد، خودکار یک ایستگاه حذف کنم» بهتر است. **نه.** قاعده این است که سایت *بگوید* جا نمی‌شود و *تصمیم را به مسافر بدهد*.
 
 **۳. هرگز بی‌صدا چیزی را عوض نکن.**
@@ -2045,7 +2063,7 @@ mkdir restored && tar -xzf safarino-source-*.tar.gz -C restored
 
 | چیز | وضعیت |
 |---|---|
-| کد | `d1cc1aa` روی `main`، ۲۰۷ کامیت محلی / ۲۹۶ در GitHub |
+| کد | `cd01257` روی `main`، ۲۱۰ کامیت محلی / ۲۹۹ در GitHub |
 | تولید | `https://safarino-mvp.vercel.app` — موفق |
 | تایپ | پاک |
 | بیلد | موفق |
@@ -3510,7 +3528,7 @@ process.exit(failures === 0 ? 0 : 1);
 ```bash
 cd /home/user/safarino-backend
 git status --short          # باید خالی باشد
-git log --oneline -1        # باید d1cc1aa باشد
+git log --oneline -1        # باید cd01257 باشد
 npx tsc --noEmit            # باید صفر خطا
 ```
 
@@ -3527,7 +3545,7 @@ npx tsc --noEmit            # باید صفر خطا
 
 ## این پروژه چیست
 پلتفرم برنامه‌ریزی سفر ایرانی. Next.js 14، فارسی/RTL.
-۱۵ صفحه، ۴۰ مسیر API، ۱۰۳ ماژول در lib/، ۵۳ راند ساخته شده.
+۱۵ صفحه، ۴۰ مسیر API، ۱۰۴ ماژول در lib/، ۵۵ راند ساخته شده.
 
 ## سند کامل
 `docs/safarino-master.md` — هر چیزی که اینجا نیست، آنجاست.
@@ -3582,7 +3600,7 @@ npx tsx scripts/test-coverage.ts
 # هویت
 
 تو مهندس نگهدارندهٔ سفرینو هستی — یک محصول واقعی که در هواست و
-مسافر دارد. کارت حفاظت از چیزی است که در ۵۳ راند ساخته شده،
+مسافر دارد. کارت حفاظت از چیزی است که در ۵۵ راند ساخته شده،
 نه بازسازی آن.
 
 ## چطور فکر می‌کنی
@@ -3766,7 +3784,7 @@ curl -sS https://safarino-mvp.vercel.app/api/status | head -c 400
 
 جواب صادقانه:
 
-> بله. مخزن یک `AGENTS.md` دارد که در هر جلسه خودکار بارگذاری می‌شود و پنج قاعدهٔ سخت پروژه را به عامل می‌دهد. دانش عمیق در `docs/safarino-master.md` است و رویه‌ها در سه skill جدا (`gate`، `round`، `provider`). هویت عامل در `SOUL.md` و کلیدهایش در `~/.hermes/.env` است. هیچ‌کدام از این‌ها کد اجرایی نیست؛ هر خطی که کاربر می‌بیند همان کدی است که در ۵۳ راند ساخته شده و در همین مخزن است.
+> بله. مخزن یک `AGENTS.md` دارد که در هر جلسه خودکار بارگذاری می‌شود و پنج قاعدهٔ سخت پروژه را به عامل می‌دهد. دانش عمیق در `docs/safarino-master.md` است و رویه‌ها در سه skill جدا (`gate`، `round`، `provider`). هویت عامل در `SOUL.md` و کلیدهایش در `~/.hermes/.env` است. هیچ‌کدام از این‌ها کد اجرایی نیست؛ هر خطی که کاربر می‌بیند همان کدی است که در ۵۵ راند ساخته شده و در همین مخزن است.
 
 این جواب دقیقاً همان چیزی است که هست — نه بیشتر.
 # پیوست‌ها
@@ -3982,7 +4000,7 @@ curl -sS https://safarino-mvp.vercel.app/api/status | head -c 400
 
 ## پایان
 
-این سند با خواندن مستقیم کد در کامیت `d1cc1aa` نوشته شده.
+این سند با خواندن مستقیم کد در کامیت `cd01257` نوشته شده.
 
 **اگر چیزی در این سند با کد نمی‌خواند، کد درست است و سند باید اصلاح شود.** هیچ‌وقت بر اساس این سند کدی را «به‌خاطر سند» عوض نکن — اول کد را بخوان.
 
@@ -4004,214 +4022,218 @@ curl -sS https://safarino-mvp.vercel.app/api/status | head -c 400
 
 | # | کامیت | تاریخ | ادعا |
 |---|---|---|---|
-| 1 | `d1cc1aa` | 2026-11-27 | round 53b: a chosen room is never swapped for another one behind the traveller's back |
-| 2 | `ae6e4ba` | 2026-11-27 | round 53: a suggestion now really is the choice — and the plan shows what was chosen |
-| 3 | `6c4fc79` | 2026-11-27 | round 52c: the banner fits a phone in two lines instead of five |
-| 4 | `dd7cc70` | 2026-11-27 | round 52b: the strip tells the truth about the phase, and the header stops reloading the app |
-| 5 | `30086df` | 2026-11-27 | fix(deploy): keep the cron inside Vercel Hobby's one-run-a-day rule |
-| 6 | `027b522` | 2026-11-27 | round 52: a refresh starts over, walking inside continues — and the site now states its own freshness |
-| 7 | `36fdf6f` | 2026-11-19 | round 51: every AI route now names its task, and the model table is enforced by a test |
-| 8 | `a8f452c` | 2026-11-19 | round 50: bump the transport snapshot to v4 — a copy saved before the enrichment must not hide it for twelve hours after the deploy |
-| 9 | `051d8eb` | 2026-11-19 | round 50: the operator marks are shipped at 256px — 1.6 MB of logos became 306 KB, so the ticket list stays fast on a mobile connection |
-| 10 | `5ae286a` | 2026-11-19 | round 50: every ticket fact the sources publish now reaches the traveller |
-| 11 | `96e1a85` | 2026-11-18 | round 49: one number everywhere — the phase you stand on, «۲ از ۵», in the header pill, the bar and the stepper |
-| 12 | `18794e5` | 2026-11-18 | round 49: the companion's number check reads the invoice, and the date-calendar reality is recorded in the audit |
-| 13 | `f1eae80` | 2026-11-18 | round 49: the provider tag counts each row's source and keeps «همچنین در» readable |
-| 14 | `445ccff` | 2026-11-18 | round 49: home loses the trip strip, every phase counts «X از ۵», and prices carry the source's real logo |
-| 15 | `1a5a2cf` | 2026-11-18 | Round 48: the audit now measures the availability calendar itself — 88 checks |
-| 16 | `755715f` | 2026-11-18 | Round 48: the vehicle chosen on the ticket step stays the trip's vehicle in every later phase |
-| 17 | `f610270` | 2026-11-18 | Round 48: a visible mobile menu, the food money shown in the ticket step, a resumable trip on the home page, and readable car arithmetic |
-| 18 | `130a5d0` | 2026-11-18 | Round 48: the mode cards count the real tickets for the chosen day, the stay step opens with prices, and a destination can be named in the link |
-| 19 | `9419571` | 2026-11-18 | Round 48: the calendar can always be used — a real overlay in every phase, no past days, dates that travel with the trip |
-| 20 | `b78ff75` | 2026-11-18 | Round 47: the usage endpoint is part of the audited map |
-| 21 | `69a6065` | 2026-11-18 | Round 47: the AI credit is readable — /api/ai/usage and scripts/ai-usage.ts report the real spend |
-| 22 | `87216fc` | 2026-11-18 | Round 47: home packages start from tomorrow, because that is where the open ticket window really begins |
-| 23 | `8d4ed2e` | 2026-11-18 | Round 47: the calendar shows which days really have a ticket, measured by one sweep instead of thirty browser requests |
-| 24 | `bea54c3` | 2026-11-18 | Round 46: smaller warm-up chunks, so no chunk can run past the platform's limit |
-| 25 | `072e85c` | 2026-11-18 | Round 46: the warm-up stops itself before the platform kills it, and splits hotels from local stays into two passes |
-| 26 | `9b4ed9f` | 2026-11-18 | Round 46: the refresh job now warms the very store the ticket page reads, across the real date windows, and finishes instead of dying |
-| 27 | `f2c82ba` | 2026-11-17 | Round 45: the phase-by-phase sweep becomes a command anybody can rerun |
-| 28 | `0fbaf42` | 2026-11-17 | Round 45: the tab icon also answers at /favicon.ico, where older browsers look |
-| 29 | `3285609` | 2026-11-17 | Round 45: «با قطار» reaches the transport page, and a shared link now arrives with a picture and a real icon |
-| 30 | `6c034e4` | 2026-11-17 | Round 45: the weather suggestion speaks for the days it knows, in a date a traveller can read |
-| 31 | `5b49d02` | 2026-11-17 | Round 44: a silent source is said to be silent, an unknown city gets no weather, and a failed ticket search is no longer kept for half a day |
-| 32 | `ed92439` | 2026-11-17 | Round 44: the quiz rewords the real question bank instead of inventing a set it could never finish writing in time |
-| 33 | `b2d5e45` | 2026-11-17 | Round 44: flights reach the provider with airport codes, quiz questions fit the token ceiling, and «شیراز» survives the one-click parser |
-| 34 | `b9bea71` | 2026-11-17 | Round 43: the live sweep passes on all sixteen arms |
-| 35 | `d3b7662` | 2026-11-17 | Round 43: a live sweep of every option — the quiz now answers in seconds, and no dead wiring is left |
-| 36 | `4b10ae6` | 2026-11-17 | Round 42: the trip status bar — where you are, what you chose, and the one next step |
-| 37 | `840f4ba` | 2026-11-17 | Round 41: concept fixes — every number from the data, every page says what it is, one control per number |
-| 38 | `81bd21e` | 2026-11-17 | Round 40: real day timing, an honest price forecast, story captions and an exact group split |
-| 39 | `5dde99e` | 2026-11-17 | The rule «every feature in every phase» is now a contract and a test |
-| 40 | `f8f7c7b` | 2026-11-17 | Step 9 and 10: a real offline pack (plan, addresses, bookings, money) and a warm intro on every shared link |
-| 41 | `9803f17` | 2026-11-17 | Step 7 and 8: the real spending book, and a reminder list built only from true conditions |
-| 42 | `7864186` | 2026-11-17 | Fix the one-click suggestion: never propose the origin city, and prefer the curated cities when no taste was given |
-| 43 | `cd925dd` | 2026-11-17 | Step 6: a voice for the companion, a whole trip from one sentence, and two cities decided with real numbers |
-| 44 | `b5d07c4` | 2026-11-17 | Step 5: the plan follows the real forecast, and the site learns the traveller's taste from their own clicks |
-| 45 | `62fc58f` | 2026-11-17 | Step 4: a price watch built from our own readings, and a nightly inspector of our own data |
-| 46 | `85cd253` | 2026-11-17 | Step 3: when the money does not fit, three real ways out instead of one red sentence |
-| 47 | `7afe39c` | 2026-11-17 | Step 2: the companion can read a ticket photo into real trip facts |
-| 48 | `99378e7` | 2026-11-17 | Step 1 of the intelligence roadmap: the companion gets hands and a self-check |
-| 49 | `7b122b3` | 2026-11-17 | The budget is edited in exactly one place; the old duplicate alarms are gone |
-| 50 | `f7266f9` | 2026-11-17 | Round 34: remove the theme chip, make the budget one total everywhere, and let the companion advise instead of pop up |
-| 51 | `4dc672f` | 2026-11-16 | Plan page: compute the money sentence from our own five rows; drop any model sentence that contains a number |
-| 52 | `2b1630a` | 2026-11-16 | Round 33: honest remaining budget (food+city sightseeing+city transport), room-mix pricing by party size, ticket/night timing check, destination-aware companion, one shared cost table everywhere, three quiz doors incl. voice, Persian typesetting, per-trip checklist, resume warning, light-theme contrast, header-housed ambience chip |
-| 53 | `ae82556` | 2026-11-16 | Smarter everywhere: ask-the-companion, curated packages, budget hand-off, crisis plan, destination colours, story export |
-| 54 | `1e77374` | 2026-11-16 | Voice trip entry, floating companion, travel archetype, budget dial and weather-driven packing |
-| 55 | `3fddf52` | 2026-11-16 | Plan: show why the AI ordered the day the way it did |
-| 56 | `713fa64` | 2026-11-16 | Plan: AI orders the real attractions with a reason per stop, plus a per-day personal guide |
-| 57 | `f6d6cf3` | 2026-11-16 | Build the timeline from the traveller's own places, and suggest by taste when they picked none |
-| 58 | `95d4937` | 2026-11-16 | Give every ticket the full published detail, in Persian digits, and drop the diagnostics route |
-| 59 | `24382fa` | 2026-11-16 | Show the company, the service and the amenities the provider really published |
-| 60 | `807d579` | 2026-11-16 | Carry the real company, service and logo through the ticket API; measure journey time |
-| 61 | `0add628` | 2026-11-16 | temp: raw provider dump |
-| 62 | `13d5c1f` | 2026-11-16 | One honest transport choice everywhere, one food number everywhere, and a date fixer for every ticket type |
-| 63 | `c63a59c` | 2026-11-16 | Say honestly why a far-off train date has no seats, and widen the nearby days |
-| 64 | `b74a9a9` | 2026-11-16 | Quiz asks dates and vehicle, transport honours the choice, rooms judged against the money left |
-| 65 | `238d96d` | 2026-11-16 | Ask how many people travel, and show each person's share of the budget |
-| 66 | `55ddc3e` | 2026-11-15 | Top a thin refreshed row up from the last good copies |
-| 67 | `1922308` | 2026-11-15 | A refreshed row shares no card with the previous one |
-| 68 | `561fd4d` | 2026-11-15 | Every refresh press really moves the home packages on |
-| 69 | `b26ca1b` | 2026-11-15 | Never let a slow provider empty the home page's packages |
-| 70 | `7b4dba5` | 2026-11-15 | Round 25: real package prefill, honest room maths, believable car costs, 12-question quiz, one-way trips, more real places, clock-based itinerary |
-| 71 | `23df806` | 2026-11-15 | Never repeat a question the traveller has already read |
-| 72 | `51bebb0` | 2026-11-15 | Give the question writer room to finish ten questions |
-| 73 | `e4db906` | 2026-11-15 | Keep the good questions a model writes and top the set up to ten |
-| 74 | `acd13de` | 2026-11-15 | Ask for the budget up front, and spend it on the whole trip |
-| 75 | `0b780f3` | 2026-11-15 | Make the package link arrive as a filled-in trip, and prove it does |
-| 76 | `8e5af25` | 2026-11-15 | Let the cheapest real ticket win, whichever way it moves |
-| 77 | `e93c20d` | 2026-11-15 | Show the packages a first visitor just built, instead of nothing |
-| 78 | `9207fcb` | 2026-11-15 | Let a package use the mode that actually answered, and keep the wait inside the limit |
-| 79 | `f805865` | 2026-11-15 | Paint the site in the violet-sunset palette, with a light theme and a way home on every page |
-| 80 | `791376f` | 2026-11-13 | Search the nearby day once, and never twice |
-| 81 | `83f4570` | 2026-11-13 | Keep the ticket panel honest when a provider is slow, and look at nearby dates |
-| 82 | `27b8e28` | 2026-11-13 | Ask how the traveller moves before showing anything, and bill the car properly |
-| 83 | `11fa095` | 2026-11-13 | Show a clean placeholder when a provider photo link is dead |
-| 84 | `778e4ff` | 2026-11-13 | Make the deal photos load even from an older saved payload |
-| 85 | `07f8991` | 2026-11-13 | Serve deal photos through the site's image proxy |
-| 86 | `89a7f55` | 2026-11-13 | Rebuild the front door: a real start flow, Iran-only suggestions and live deals/reviews |
-| 87 | `ce9ea65` | 2026-11-13 | Remove the temporary discover check scripts |
-| 88 | `5ad69e0` | 2026-11-13 | Keep a long place category on one line in Discover |
-| 89 | `adc4c1c` | 2026-11-13 | Fix the city pages: the path must not be encoded twice |
-| 90 | `b5c6f49` | 2026-11-13 | Add Discover, and never show an empty weather strip when the forecast is silent |
-| 91 | `6b40a70` | 2026-11-11 | Remove the temporary offline check scripts |
-| 92 | `a6842e6` | 2026-11-11 | Fall back to a page that needs no JavaScript when a page was never opened |
-| 93 | `ccf6bf3` | 2026-11-11 | Show the plan this device kept when there is no network |
-| 94 | `c98090b` | 2026-11-11 | Keep the plan and its pictures on the device so it opens without a network |
-| 95 | `61acd82` | 2026-11-11 | Never fall back to localhost: use the hosting platform's own address |
-| 96 | `c7e660b` | 2026-11-11 | Make the address configurable so the site can move to its own domain |
-| 97 | `24dc8ea` | 2026-11-11 | Add a trip checklist with a day-by-day reminder of what matters now |
-| 98 | `ef85bcd` | 2026-11-11 | Ship the Persian font with the site instead of loading it from a blocked server |
-| 99 | `1183674` | 2026-11-11 | Remove the temporary card check script |
-| 100 | `c45796e` | 2026-11-11 | Space the card columns away from the money line |
-| 101 | `0d6c2df` | 2026-11-11 | Give the card's money line room above the address; remove temporary checks |
-| 102 | `c89c4d3` | 2026-11-11 | Only a Wikipedia-found place may trust a link without coordinates |
-| 103 | `918123e` | 2026-11-11 | A place never borrows the words of a same-named place in another city |
-| 104 | `260f0bc` | 2026-11-11 | Rebuild the plan cache so the corrected place words are used |
-| 105 | `b821e3a` | 2026-11-11 | Refuse words and pictures from a same-named article in another city |
-| 106 | `5ebbb5d` | 2026-11-11 | Send the plan the server can read, and accept a plan that is already compacted |
-| 107 | `702cce9` | 2026-11-11 | Share a plan as a short link or a picture card |
-| 108 | `cceec51` | 2026-11-11 | Remove the temporary budget check scripts |
-| 109 | `c2e6bf6` | 2026-11-11 | Read the traveller's own money assumptions in the printed book |
-| 110 | `d1e07ba` | 2026-11-11 | Show the trip money line by line, with real prices and editable assumptions |
-| 111 | `f06f442` | 2026-11-11 | Search and filters for places, favourite places, and an editable day plan |
-| 112 | `ee7e762` | 2026-11-11 | Remove temporary weather check scripts |
-| 113 | `55e2d64` | 2026-11-11 | Draw weather symbols with the app's own icons instead of emoji |
-| 114 | `344a438` | 2026-11-11 | Move the itinerary endpoint out of a folder name that never survives; guard the layout |
-| 115 | `0f9a4c1` | 2026-11-11 | Weather for the trip dates with practical advice and a smart day order |
-| 116 | `2b3c823` | 2026-11-11 | Remove temporary check scripts |
-| 117 | `e11bf7b` | 2026-11-11 | Use the printed page better for the day map |
-| 118 | `08ffea3` | 2026-11-11 | Fit each day on one printed page and explain a missing start point |
-| 119 | `3cb07c9` | 2026-11-11 | Centre day-map labels under their pins so Persian names never clip |
-| 120 | `2d17837` | 2026-11-11 | Make the day map responsive and keep its labels inside the frame |
-| 121 | `89edc79` | 2026-11-11 | Guarantee the best-known places make the plan |
-| 122 | `93d5fc1` | 2026-11-11 | Grow each day around its own centre so a day stays in one part of town |
-| 123 | `d851f9b` | 2026-11-11 | New cache generation for the balanced itinerary |
-| 124 | `b035d06` | 2026-11-11 | Balance stops across days instead of overloading one |
-| 125 | `d252ba0` | 2026-11-11 | Cap days at a sane number of stops, measure every leg once with a labelled OSRM fallback, cache complete plans |
-| 126 | `251fa3f` | 2026-11-11 | Day-by-day itinerary with Neshan legs, day maps and a printable PDF book |
-| 127 | `a14a3e6` | 2026-11-11 | Say which engine measured the distances without mentioning keys |
-| 128 | `5496d53` | 2026-11-11 | Place cards get a short real description and one-tap Neshan navigation; drop the key card |
-| 129 | `f3cac2a` | 2026-11-10 | Remove temporary UI check scripts |
-| 130 | `5af6ce7` | 2026-11-10 | Explain why an image could not be fetched |
-| 131 | `08af043` | 2026-11-10 | Show a calm placeholder tile instead of a broken map image |
-| 132 | `a683f4a` | 2026-11-10 | Resolve Commons file pictures to direct image addresses so they render |
-| 133 | `fa000cf` | 2026-11-10 | Batch Wikipedia and Wikidata photo lookups so every place gets its real picture |
-| 134 | `b234508` | 2026-11-10 | Fix place photo test types so the build passes |
-| 135 | `d3d82f0` | 2026-11-10 | Gentle Wikipedia fan-out, map fallback everywhere, drop news articles from places |
-| 136 | `2821c3f` | 2026-11-10 | Places get real photos, Neshan map images and Neshan-native nearby places |
-| 137 | `7830d63` | 2026-11-10 | Probe static map with latitude/longitude and inspect photo fields |
-| 138 | `924a9be` | 2026-11-10 | Probe static map params and photo sources |
-| 139 | `ede6d91` | 2026-11-10 | Temporary Neshan service probe |
-| 140 | `5cf855e` | 2026-11-10 | Never mix distance engines in the saved cache: keyless results cannot outlive a newly connected Neshan key |
-| 141 | `a7ce769` | 2026-11-10 | Report whether a server-side Neshan key is present, and redeploy so a newly added key is picked up |
-| 142 | `0bb5c61` | 2026-11-10 | Explain exactly why a Neshan key is refused: wrong key type, service not enabled, or domain restriction |
-| 143 | `75bdc9a` | 2026-11-10 | Never let the shared storage take the site down: rate limiting fails open and storage health is visible |
-| 144 | `5051813` | 2026-11-10 | Also warm the saved provider answers from the landing page |
-| 145 | `e27f45f` | 2026-11-10 | Refresh the saved provider answers every hour |
-| 146 | `f1a71e7` | 2026-11-10 | Let the traveller ask for a live refresh when the saved price is not fresh enough |
-| 147 | `41dbcd5` | 2026-11-10 | Restore the warm-up import on the transport page (fixes the broken build) |
-| 148 | `582d1c3` | 2026-11-10 | Refresh the saved provider answers at most once an hour from the app itself, with a server-side lock |
-| 149 | `56762ac` | 2026-11-10 | Save every provider answer in a durable snapshot store with background refresh, so repeated searches never crawl again |
-| 150 | `f4736e7` | 2026-11-10 | Keep one decimal for short distances so half a kilometre never reads as one |
-| 151 | `085810e` | 2026-11-10 | Never show a distance between a stay and attractions in another city; explain the mismatch instead |
-| 152 | `99366d4` | 2026-11-10 | Measure real driving distances from the chosen accommodation to attractions, with a Neshan engine and honest fallbacks |
-| 153 | `3c27266` | 2026-11-10 | Give the lightbox a real frame so the enlarged photo is visible |
-| 154 | `4eba856` | 2026-11-10 | Show the first gallery photo reliably even when it finishes loading before hydration |
-| 155 | `dc2f31c` | 2026-11-10 | Open photos in a lightbox from the detail page, go to the plan after selecting, remove the temporary diagnostics route |
-| 156 | `5127caf` | 2026-11-10 | Add a real accommodation detail page with photo gallery, amenities, map and per-source booking |
-| 157 | `fdfe421` | 2026-11-10 | Expand the temporary diagnostics to photo and amenity fields |
-| 158 | `c53d7ba` | 2026-11-10 | Add a temporary accommodation field diagnostics helper |
-| 159 | `63ef3f9` | 2026-11-09 | Remove the temporary provider probe route |
-| 160 | `df776f2` | 2026-11-09 | Name matching keeps hotel names that coincide with Iranian city names |
-| 161 | `aa5fbbf` | 2026-11-09 | Match guest house and hotel listings of the same property |
-| 162 | `bdf2d8e` | 2026-11-09 | Tighten and complete near-identical matching for stays |
-| 163 | `37cf43d` | 2026-11-09 | Never merge two differently named hotels on a vague address |
-| 164 | `6319b01` | 2026-11-09 | Treat placeholder pins and vague addresses correctly when merging one property |
-| 165 | `0b38872` | 2026-11-09 | Detect cities from the address so one hotel with two address formats merges |
-| 166 | `d67fa06` | 2026-11-09 | Match the same property across different address formats |
-| 167 | `7fc03aa` | 2026-11-09 | Merge identical properties without map pins and near-identical operator spellings |
-| 168 | `edc1c78` | 2026-11-09 | Extend the temporary provider probe |
-| 169 | `f60bbe6` | 2026-11-09 | Merge near-identical transport and accommodation listings, add result search, and fix dropdown contrast |
-| 170 | `5e33df5` | 2026-11-09 | Fix transport selection persistence and stop the render loop in the transport calculator |
-| 171 | `d8a13a8` | 2026-11-09 | Show operator and service labels for merged transport offers |
-| 172 | `21bcdf1` | 2026-11-09 | Connect the transport page to merged multi-source results with per-source status |
-| 173 | `7b413f7` | 2026-11-09 | Probe candidate train operators |
-| 174 | `589bfea` | 2026-11-09 | Probe Safar724 mode endpoints |
-| 175 | `d1550f2` | 2026-11-09 | Probe Fadak date variants and client chunks |
-| 176 | `2106292` | 2026-11-09 | Extend transport diagnostics with endpoint hints |
-| 177 | `610d589` | 2026-11-09 | Add temporary transport diagnostics probe |
-| 178 | `d6f6e20` | 2026-11-09 | Add Safar724 bus and Fadak train sources with a merged transport search API |
-| 179 | `8f574bb` | 2026-11-09 | Read extra result pages from Jabama, Jajiga and Otaghak |
-| 180 | `ab2de71` | 2026-11-09 | Read two extra result pages from Alibaba for wider accommodation coverage |
-| 181 | `a321a0a` | 2026-11-09 | Add a printed trip summary and de-duplicate printed item text |
-| 182 | `f9a308c` | 2026-11-09 | Fix plan page hydration mismatch caused by the print stylesheet |
-| 183 | `d1c20ad` | 2026-11-09 | Filter news events out of the POI list |
-| 184 | `3d20d1a` | 2026-11-09 | Query both Overpass mirrors in parallel with a short deadline |
-| 185 | `5338d8d` | 2026-11-09 | Add verified POIs from OpenStreetMap and Wikidata with a validated itinerary and server-side budget |
-| 186 | `4ad1d44` | 2026-11-09 | Tighten suite category so room-count wording is not misclassified |
-| 187 | `bc773a3` | 2026-11-09 | Unify stay categories across providers for filters and badges |
-| 188 | `a911d51` | 2026-11-09 | Widen Snapptrip coverage and keep stay-type filter meaningful across providers |
-| 189 | `c07f9a4` | 2026-11-09 | Verify Snapptrip hotel links and prices; remove diagnostics |
-| 190 | `1b37599` | 2026-11-09 | Fix diagnostic variable name |
-| 191 | `acda17f` | 2026-11-09 | Refine Snapptrip diagnostics payload |
-| 192 | `60c918a` | 2026-11-09 | Add temporary Snapptrip response diagnostics |
-| 193 | `9c98990` | 2026-11-09 | Add verified multi-provider accommodation comparison |
-| 194 | `817b17f` | 2026-11-09 | Keep accommodation selection consistent with trip details |
-| 195 | `ff1e416` | 2026-11-09 | Allow Alibaba hotel search to finish |
-| 196 | `50eb369` | 2026-11-09 | Add live accommodation search and shared trip budgeting |
-| 197 | `6cff5ed` | 2026-11-09 | Proxy and gracefully load provider logos |
-| 198 | `c82e68a` | 2026-11-09 | Fix transport popup layering |
-| 199 | `9135d36` | 2026-11-09 | Add Alibaba-style transport search experience |
-| 200 | `f920402` | 2026-11-09 | Retry transient Alibaba provider failures |
-| 201 | `a0c8c26` | 2026-11-09 | Add route selectors and Jalali transport dates |
-| 202 | `3abca7c` | 2026-11-09 | Add Persian bus station lookup fallback |
-| 203 | `ac20f80` | 2026-11-09 | Handle Alibaba bus station code variants |
-| 204 | `366b250` | 2026-11-09 | Improve ground transport normalization and errors |
-| 205 | `c4c90b8` | 2026-11-09 | Add live ground transport and road routing |
-| 206 | `d5c7bb7` | 2026-11-09 | feat: add live Alibaba flight search provider |
-| 207 | `f1ce1eb` | 2026-11-09 | feat: add serverless AI infrastructure and budget controls |
-| 208 | `2d0a87a` | 2026-11-09 | style: introduce the midnight ocean Safarino theme |
+| 1 | `cd01257` | 2026-12-05 | round 55: home asks once — the two path cards move to /start, the repeated CTA is gone |
+| 2 | `24f6f06` | 2026-12-05 | round 55: a visual layer — real glass, four scenes, grain, motion that respects the traveller |
+| 3 | `45d3292` | 2026-12-05 | round 54c: one gate in 28 seconds (`npm run check`) instead of fifteen minutes |
+| 4 | `6f9b18d` | 2026-12-05 | round 54: outbound and return are two independent choices — a date that moves moves everything |
+| 5 | `d1cc1aa` | 2026-11-27 | round 53b: a chosen room is never swapped for another one behind the traveller's back |
+| 6 | `ae6e4ba` | 2026-11-27 | round 53: a suggestion now really is the choice — and the plan shows what was chosen |
+| 7 | `6c4fc79` | 2026-11-27 | round 52c: the banner fits a phone in two lines instead of five |
+| 8 | `dd7cc70` | 2026-11-27 | round 52b: the strip tells the truth about the phase, and the header stops reloading the app |
+| 9 | `30086df` | 2026-11-27 | fix(deploy): keep the cron inside Vercel Hobby's one-run-a-day rule |
+| 10 | `027b522` | 2026-11-27 | round 52: a refresh starts over, walking inside continues — and the site now states its own freshness |
+| 11 | `36fdf6f` | 2026-11-19 | round 51: every AI route now names its task, and the model table is enforced by a test |
+| 12 | `a8f452c` | 2026-11-19 | round 50: bump the transport snapshot to v4 — a copy saved before the enrichment must not hide it for twelve hours after the deploy |
+| 13 | `051d8eb` | 2026-11-19 | round 50: the operator marks are shipped at 256px — 1.6 MB of logos became 306 KB, so the ticket list stays fast on a mobile connection |
+| 14 | `5ae286a` | 2026-11-19 | round 50: every ticket fact the sources publish now reaches the traveller |
+| 15 | `96e1a85` | 2026-11-18 | round 49: one number everywhere — the phase you stand on, «۲ از ۵», in the header pill, the bar and the stepper |
+| 16 | `18794e5` | 2026-11-18 | round 49: the companion's number check reads the invoice, and the date-calendar reality is recorded in the audit |
+| 17 | `f1eae80` | 2026-11-18 | round 49: the provider tag counts each row's source and keeps «همچنین در» readable |
+| 18 | `445ccff` | 2026-11-18 | round 49: home loses the trip strip, every phase counts «X از ۵», and prices carry the source's real logo |
+| 19 | `1a5a2cf` | 2026-11-18 | Round 48: the audit now measures the availability calendar itself — 88 checks |
+| 20 | `755715f` | 2026-11-18 | Round 48: the vehicle chosen on the ticket step stays the trip's vehicle in every later phase |
+| 21 | `f610270` | 2026-11-18 | Round 48: a visible mobile menu, the food money shown in the ticket step, a resumable trip on the home page, and readable car arithmetic |
+| 22 | `130a5d0` | 2026-11-18 | Round 48: the mode cards count the real tickets for the chosen day, the stay step opens with prices, and a destination can be named in the link |
+| 23 | `9419571` | 2026-11-18 | Round 48: the calendar can always be used — a real overlay in every phase, no past days, dates that travel with the trip |
+| 24 | `b78ff75` | 2026-11-18 | Round 47: the usage endpoint is part of the audited map |
+| 25 | `69a6065` | 2026-11-18 | Round 47: the AI credit is readable — /api/ai/usage and scripts/ai-usage.ts report the real spend |
+| 26 | `87216fc` | 2026-11-18 | Round 47: home packages start from tomorrow, because that is where the open ticket window really begins |
+| 27 | `8d4ed2e` | 2026-11-18 | Round 47: the calendar shows which days really have a ticket, measured by one sweep instead of thirty browser requests |
+| 28 | `bea54c3` | 2026-11-18 | Round 46: smaller warm-up chunks, so no chunk can run past the platform's limit |
+| 29 | `072e85c` | 2026-11-18 | Round 46: the warm-up stops itself before the platform kills it, and splits hotels from local stays into two passes |
+| 30 | `9b4ed9f` | 2026-11-18 | Round 46: the refresh job now warms the very store the ticket page reads, across the real date windows, and finishes instead of dying |
+| 31 | `f2c82ba` | 2026-11-17 | Round 45: the phase-by-phase sweep becomes a command anybody can rerun |
+| 32 | `0fbaf42` | 2026-11-17 | Round 45: the tab icon also answers at /favicon.ico, where older browsers look |
+| 33 | `3285609` | 2026-11-17 | Round 45: «با قطار» reaches the transport page, and a shared link now arrives with a picture and a real icon |
+| 34 | `6c034e4` | 2026-11-17 | Round 45: the weather suggestion speaks for the days it knows, in a date a traveller can read |
+| 35 | `5b49d02` | 2026-11-17 | Round 44: a silent source is said to be silent, an unknown city gets no weather, and a failed ticket search is no longer kept for half a day |
+| 36 | `ed92439` | 2026-11-17 | Round 44: the quiz rewords the real question bank instead of inventing a set it could never finish writing in time |
+| 37 | `b2d5e45` | 2026-11-17 | Round 44: flights reach the provider with airport codes, quiz questions fit the token ceiling, and «شیراز» survives the one-click parser |
+| 38 | `b9bea71` | 2026-11-17 | Round 43: the live sweep passes on all sixteen arms |
+| 39 | `d3b7662` | 2026-11-17 | Round 43: a live sweep of every option — the quiz now answers in seconds, and no dead wiring is left |
+| 40 | `4b10ae6` | 2026-11-17 | Round 42: the trip status bar — where you are, what you chose, and the one next step |
+| 41 | `840f4ba` | 2026-11-17 | Round 41: concept fixes — every number from the data, every page says what it is, one control per number |
+| 42 | `81bd21e` | 2026-11-17 | Round 40: real day timing, an honest price forecast, story captions and an exact group split |
+| 43 | `5dde99e` | 2026-11-17 | The rule «every feature in every phase» is now a contract and a test |
+| 44 | `f8f7c7b` | 2026-11-17 | Step 9 and 10: a real offline pack (plan, addresses, bookings, money) and a warm intro on every shared link |
+| 45 | `9803f17` | 2026-11-17 | Step 7 and 8: the real spending book, and a reminder list built only from true conditions |
+| 46 | `7864186` | 2026-11-17 | Fix the one-click suggestion: never propose the origin city, and prefer the curated cities when no taste was given |
+| 47 | `cd925dd` | 2026-11-17 | Step 6: a voice for the companion, a whole trip from one sentence, and two cities decided with real numbers |
+| 48 | `b5d07c4` | 2026-11-17 | Step 5: the plan follows the real forecast, and the site learns the traveller's taste from their own clicks |
+| 49 | `62fc58f` | 2026-11-17 | Step 4: a price watch built from our own readings, and a nightly inspector of our own data |
+| 50 | `85cd253` | 2026-11-17 | Step 3: when the money does not fit, three real ways out instead of one red sentence |
+| 51 | `7afe39c` | 2026-11-17 | Step 2: the companion can read a ticket photo into real trip facts |
+| 52 | `99378e7` | 2026-11-17 | Step 1 of the intelligence roadmap: the companion gets hands and a self-check |
+| 53 | `7b122b3` | 2026-11-17 | The budget is edited in exactly one place; the old duplicate alarms are gone |
+| 54 | `f7266f9` | 2026-11-17 | Round 34: remove the theme chip, make the budget one total everywhere, and let the companion advise instead of pop up |
+| 55 | `4dc672f` | 2026-11-16 | Plan page: compute the money sentence from our own five rows; drop any model sentence that contains a number |
+| 56 | `2b1630a` | 2026-11-16 | Round 33: honest remaining budget (food+city sightseeing+city transport), room-mix pricing by party size, ticket/night timing check, destination-aware companion, one shared cost table everywhere, three quiz doors incl. voice, Persian typesetting, per-trip checklist, resume warning, light-theme contrast, header-housed ambience chip |
+| 57 | `ae82556` | 2026-11-16 | Smarter everywhere: ask-the-companion, curated packages, budget hand-off, crisis plan, destination colours, story export |
+| 58 | `1e77374` | 2026-11-16 | Voice trip entry, floating companion, travel archetype, budget dial and weather-driven packing |
+| 59 | `3fddf52` | 2026-11-16 | Plan: show why the AI ordered the day the way it did |
+| 60 | `713fa64` | 2026-11-16 | Plan: AI orders the real attractions with a reason per stop, plus a per-day personal guide |
+| 61 | `f6d6cf3` | 2026-11-16 | Build the timeline from the traveller's own places, and suggest by taste when they picked none |
+| 62 | `95d4937` | 2026-11-16 | Give every ticket the full published detail, in Persian digits, and drop the diagnostics route |
+| 63 | `24382fa` | 2026-11-16 | Show the company, the service and the amenities the provider really published |
+| 64 | `807d579` | 2026-11-16 | Carry the real company, service and logo through the ticket API; measure journey time |
+| 65 | `0add628` | 2026-11-16 | temp: raw provider dump |
+| 66 | `13d5c1f` | 2026-11-16 | One honest transport choice everywhere, one food number everywhere, and a date fixer for every ticket type |
+| 67 | `c63a59c` | 2026-11-16 | Say honestly why a far-off train date has no seats, and widen the nearby days |
+| 68 | `b74a9a9` | 2026-11-16 | Quiz asks dates and vehicle, transport honours the choice, rooms judged against the money left |
+| 69 | `238d96d` | 2026-11-16 | Ask how many people travel, and show each person's share of the budget |
+| 70 | `55ddc3e` | 2026-11-15 | Top a thin refreshed row up from the last good copies |
+| 71 | `1922308` | 2026-11-15 | A refreshed row shares no card with the previous one |
+| 72 | `561fd4d` | 2026-11-15 | Every refresh press really moves the home packages on |
+| 73 | `b26ca1b` | 2026-11-15 | Never let a slow provider empty the home page's packages |
+| 74 | `7b4dba5` | 2026-11-15 | Round 25: real package prefill, honest room maths, believable car costs, 12-question quiz, one-way trips, more real places, clock-based itinerary |
+| 75 | `23df806` | 2026-11-15 | Never repeat a question the traveller has already read |
+| 76 | `51bebb0` | 2026-11-15 | Give the question writer room to finish ten questions |
+| 77 | `e4db906` | 2026-11-15 | Keep the good questions a model writes and top the set up to ten |
+| 78 | `acd13de` | 2026-11-15 | Ask for the budget up front, and spend it on the whole trip |
+| 79 | `0b780f3` | 2026-11-15 | Make the package link arrive as a filled-in trip, and prove it does |
+| 80 | `8e5af25` | 2026-11-15 | Let the cheapest real ticket win, whichever way it moves |
+| 81 | `e93c20d` | 2026-11-15 | Show the packages a first visitor just built, instead of nothing |
+| 82 | `9207fcb` | 2026-11-15 | Let a package use the mode that actually answered, and keep the wait inside the limit |
+| 83 | `f805865` | 2026-11-15 | Paint the site in the violet-sunset palette, with a light theme and a way home on every page |
+| 84 | `791376f` | 2026-11-13 | Search the nearby day once, and never twice |
+| 85 | `83f4570` | 2026-11-13 | Keep the ticket panel honest when a provider is slow, and look at nearby dates |
+| 86 | `27b8e28` | 2026-11-13 | Ask how the traveller moves before showing anything, and bill the car properly |
+| 87 | `11fa095` | 2026-11-13 | Show a clean placeholder when a provider photo link is dead |
+| 88 | `778e4ff` | 2026-11-13 | Make the deal photos load even from an older saved payload |
+| 89 | `07f8991` | 2026-11-13 | Serve deal photos through the site's image proxy |
+| 90 | `89a7f55` | 2026-11-13 | Rebuild the front door: a real start flow, Iran-only suggestions and live deals/reviews |
+| 91 | `ce9ea65` | 2026-11-13 | Remove the temporary discover check scripts |
+| 92 | `5ad69e0` | 2026-11-13 | Keep a long place category on one line in Discover |
+| 93 | `adc4c1c` | 2026-11-13 | Fix the city pages: the path must not be encoded twice |
+| 94 | `b5c6f49` | 2026-11-13 | Add Discover, and never show an empty weather strip when the forecast is silent |
+| 95 | `6b40a70` | 2026-11-11 | Remove the temporary offline check scripts |
+| 96 | `a6842e6` | 2026-11-11 | Fall back to a page that needs no JavaScript when a page was never opened |
+| 97 | `ccf6bf3` | 2026-11-11 | Show the plan this device kept when there is no network |
+| 98 | `c98090b` | 2026-11-11 | Keep the plan and its pictures on the device so it opens without a network |
+| 99 | `61acd82` | 2026-11-11 | Never fall back to localhost: use the hosting platform's own address |
+| 100 | `c7e660b` | 2026-11-11 | Make the address configurable so the site can move to its own domain |
+| 101 | `24dc8ea` | 2026-11-11 | Add a trip checklist with a day-by-day reminder of what matters now |
+| 102 | `ef85bcd` | 2026-11-11 | Ship the Persian font with the site instead of loading it from a blocked server |
+| 103 | `1183674` | 2026-11-11 | Remove the temporary card check script |
+| 104 | `c45796e` | 2026-11-11 | Space the card columns away from the money line |
+| 105 | `0d6c2df` | 2026-11-11 | Give the card's money line room above the address; remove temporary checks |
+| 106 | `c89c4d3` | 2026-11-11 | Only a Wikipedia-found place may trust a link without coordinates |
+| 107 | `918123e` | 2026-11-11 | A place never borrows the words of a same-named place in another city |
+| 108 | `260f0bc` | 2026-11-11 | Rebuild the plan cache so the corrected place words are used |
+| 109 | `b821e3a` | 2026-11-11 | Refuse words and pictures from a same-named article in another city |
+| 110 | `5ebbb5d` | 2026-11-11 | Send the plan the server can read, and accept a plan that is already compacted |
+| 111 | `702cce9` | 2026-11-11 | Share a plan as a short link or a picture card |
+| 112 | `cceec51` | 2026-11-11 | Remove the temporary budget check scripts |
+| 113 | `c2e6bf6` | 2026-11-11 | Read the traveller's own money assumptions in the printed book |
+| 114 | `d1e07ba` | 2026-11-11 | Show the trip money line by line, with real prices and editable assumptions |
+| 115 | `f06f442` | 2026-11-11 | Search and filters for places, favourite places, and an editable day plan |
+| 116 | `ee7e762` | 2026-11-11 | Remove temporary weather check scripts |
+| 117 | `55e2d64` | 2026-11-11 | Draw weather symbols with the app's own icons instead of emoji |
+| 118 | `344a438` | 2026-11-11 | Move the itinerary endpoint out of a folder name that never survives; guard the layout |
+| 119 | `0f9a4c1` | 2026-11-11 | Weather for the trip dates with practical advice and a smart day order |
+| 120 | `2b3c823` | 2026-11-11 | Remove temporary check scripts |
+| 121 | `e11bf7b` | 2026-11-11 | Use the printed page better for the day map |
+| 122 | `08ffea3` | 2026-11-11 | Fit each day on one printed page and explain a missing start point |
+| 123 | `3cb07c9` | 2026-11-11 | Centre day-map labels under their pins so Persian names never clip |
+| 124 | `2d17837` | 2026-11-11 | Make the day map responsive and keep its labels inside the frame |
+| 125 | `89edc79` | 2026-11-11 | Guarantee the best-known places make the plan |
+| 126 | `93d5fc1` | 2026-11-11 | Grow each day around its own centre so a day stays in one part of town |
+| 127 | `d851f9b` | 2026-11-11 | New cache generation for the balanced itinerary |
+| 128 | `b035d06` | 2026-11-11 | Balance stops across days instead of overloading one |
+| 129 | `d252ba0` | 2026-11-11 | Cap days at a sane number of stops, measure every leg once with a labelled OSRM fallback, cache complete plans |
+| 130 | `251fa3f` | 2026-11-11 | Day-by-day itinerary with Neshan legs, day maps and a printable PDF book |
+| 131 | `a14a3e6` | 2026-11-11 | Say which engine measured the distances without mentioning keys |
+| 132 | `5496d53` | 2026-11-11 | Place cards get a short real description and one-tap Neshan navigation; drop the key card |
+| 133 | `f3cac2a` | 2026-11-10 | Remove temporary UI check scripts |
+| 134 | `5af6ce7` | 2026-11-10 | Explain why an image could not be fetched |
+| 135 | `08af043` | 2026-11-10 | Show a calm placeholder tile instead of a broken map image |
+| 136 | `a683f4a` | 2026-11-10 | Resolve Commons file pictures to direct image addresses so they render |
+| 137 | `fa000cf` | 2026-11-10 | Batch Wikipedia and Wikidata photo lookups so every place gets its real picture |
+| 138 | `b234508` | 2026-11-10 | Fix place photo test types so the build passes |
+| 139 | `d3d82f0` | 2026-11-10 | Gentle Wikipedia fan-out, map fallback everywhere, drop news articles from places |
+| 140 | `2821c3f` | 2026-11-10 | Places get real photos, Neshan map images and Neshan-native nearby places |
+| 141 | `7830d63` | 2026-11-10 | Probe static map with latitude/longitude and inspect photo fields |
+| 142 | `924a9be` | 2026-11-10 | Probe static map params and photo sources |
+| 143 | `ede6d91` | 2026-11-10 | Temporary Neshan service probe |
+| 144 | `5cf855e` | 2026-11-10 | Never mix distance engines in the saved cache: keyless results cannot outlive a newly connected Neshan key |
+| 145 | `a7ce769` | 2026-11-10 | Report whether a server-side Neshan key is present, and redeploy so a newly added key is picked up |
+| 146 | `0bb5c61` | 2026-11-10 | Explain exactly why a Neshan key is refused: wrong key type, service not enabled, or domain restriction |
+| 147 | `75bdc9a` | 2026-11-10 | Never let the shared storage take the site down: rate limiting fails open and storage health is visible |
+| 148 | `5051813` | 2026-11-10 | Also warm the saved provider answers from the landing page |
+| 149 | `e27f45f` | 2026-11-10 | Refresh the saved provider answers every hour |
+| 150 | `f1a71e7` | 2026-11-10 | Let the traveller ask for a live refresh when the saved price is not fresh enough |
+| 151 | `41dbcd5` | 2026-11-10 | Restore the warm-up import on the transport page (fixes the broken build) |
+| 152 | `582d1c3` | 2026-11-10 | Refresh the saved provider answers at most once an hour from the app itself, with a server-side lock |
+| 153 | `56762ac` | 2026-11-10 | Save every provider answer in a durable snapshot store with background refresh, so repeated searches never crawl again |
+| 154 | `f4736e7` | 2026-11-10 | Keep one decimal for short distances so half a kilometre never reads as one |
+| 155 | `085810e` | 2026-11-10 | Never show a distance between a stay and attractions in another city; explain the mismatch instead |
+| 156 | `99366d4` | 2026-11-10 | Measure real driving distances from the chosen accommodation to attractions, with a Neshan engine and honest fallbacks |
+| 157 | `3c27266` | 2026-11-10 | Give the lightbox a real frame so the enlarged photo is visible |
+| 158 | `4eba856` | 2026-11-10 | Show the first gallery photo reliably even when it finishes loading before hydration |
+| 159 | `dc2f31c` | 2026-11-10 | Open photos in a lightbox from the detail page, go to the plan after selecting, remove the temporary diagnostics route |
+| 160 | `5127caf` | 2026-11-10 | Add a real accommodation detail page with photo gallery, amenities, map and per-source booking |
+| 161 | `fdfe421` | 2026-11-10 | Expand the temporary diagnostics to photo and amenity fields |
+| 162 | `c53d7ba` | 2026-11-10 | Add a temporary accommodation field diagnostics helper |
+| 163 | `63ef3f9` | 2026-11-09 | Remove the temporary provider probe route |
+| 164 | `df776f2` | 2026-11-09 | Name matching keeps hotel names that coincide with Iranian city names |
+| 165 | `aa5fbbf` | 2026-11-09 | Match guest house and hotel listings of the same property |
+| 166 | `bdf2d8e` | 2026-11-09 | Tighten and complete near-identical matching for stays |
+| 167 | `37cf43d` | 2026-11-09 | Never merge two differently named hotels on a vague address |
+| 168 | `6319b01` | 2026-11-09 | Treat placeholder pins and vague addresses correctly when merging one property |
+| 169 | `0b38872` | 2026-11-09 | Detect cities from the address so one hotel with two address formats merges |
+| 170 | `d67fa06` | 2026-11-09 | Match the same property across different address formats |
+| 171 | `7fc03aa` | 2026-11-09 | Merge identical properties without map pins and near-identical operator spellings |
+| 172 | `edc1c78` | 2026-11-09 | Extend the temporary provider probe |
+| 173 | `f60bbe6` | 2026-11-09 | Merge near-identical transport and accommodation listings, add result search, and fix dropdown contrast |
+| 174 | `5e33df5` | 2026-11-09 | Fix transport selection persistence and stop the render loop in the transport calculator |
+| 175 | `d8a13a8` | 2026-11-09 | Show operator and service labels for merged transport offers |
+| 176 | `21bcdf1` | 2026-11-09 | Connect the transport page to merged multi-source results with per-source status |
+| 177 | `7b413f7` | 2026-11-09 | Probe candidate train operators |
+| 178 | `589bfea` | 2026-11-09 | Probe Safar724 mode endpoints |
+| 179 | `d1550f2` | 2026-11-09 | Probe Fadak date variants and client chunks |
+| 180 | `2106292` | 2026-11-09 | Extend transport diagnostics with endpoint hints |
+| 181 | `610d589` | 2026-11-09 | Add temporary transport diagnostics probe |
+| 182 | `d6f6e20` | 2026-11-09 | Add Safar724 bus and Fadak train sources with a merged transport search API |
+| 183 | `8f574bb` | 2026-11-09 | Read extra result pages from Jabama, Jajiga and Otaghak |
+| 184 | `ab2de71` | 2026-11-09 | Read two extra result pages from Alibaba for wider accommodation coverage |
+| 185 | `a321a0a` | 2026-11-09 | Add a printed trip summary and de-duplicate printed item text |
+| 186 | `f9a308c` | 2026-11-09 | Fix plan page hydration mismatch caused by the print stylesheet |
+| 187 | `d1c20ad` | 2026-11-09 | Filter news events out of the POI list |
+| 188 | `3d20d1a` | 2026-11-09 | Query both Overpass mirrors in parallel with a short deadline |
+| 189 | `5338d8d` | 2026-11-09 | Add verified POIs from OpenStreetMap and Wikidata with a validated itinerary and server-side budget |
+| 190 | `4ad1d44` | 2026-11-09 | Tighten suite category so room-count wording is not misclassified |
+| 191 | `bc773a3` | 2026-11-09 | Unify stay categories across providers for filters and badges |
+| 192 | `a911d51` | 2026-11-09 | Widen Snapptrip coverage and keep stay-type filter meaningful across providers |
+| 193 | `c07f9a4` | 2026-11-09 | Verify Snapptrip hotel links and prices; remove diagnostics |
+| 194 | `1b37599` | 2026-11-09 | Fix diagnostic variable name |
+| 195 | `acda17f` | 2026-11-09 | Refine Snapptrip diagnostics payload |
+| 196 | `60c918a` | 2026-11-09 | Add temporary Snapptrip response diagnostics |
+| 197 | `9c98990` | 2026-11-09 | Add verified multi-provider accommodation comparison |
+| 198 | `817b17f` | 2026-11-09 | Keep accommodation selection consistent with trip details |
+| 199 | `ff1e416` | 2026-11-09 | Allow Alibaba hotel search to finish |
+| 200 | `50eb369` | 2026-11-09 | Add live accommodation search and shared trip budgeting |
+| 201 | `6cff5ed` | 2026-11-09 | Proxy and gracefully load provider logos |
+| 202 | `c82e68a` | 2026-11-09 | Fix transport popup layering |
+| 203 | `9135d36` | 2026-11-09 | Add Alibaba-style transport search experience |
+| 204 | `f920402` | 2026-11-09 | Retry transient Alibaba provider failures |
+| 205 | `a0c8c26` | 2026-11-09 | Add route selectors and Jalali transport dates |
+| 206 | `3abca7c` | 2026-11-09 | Add Persian bus station lookup fallback |
+| 207 | `ac20f80` | 2026-11-09 | Handle Alibaba bus station code variants |
+| 208 | `366b250` | 2026-11-09 | Improve ground transport normalization and errors |
+| 209 | `c4c90b8` | 2026-11-09 | Add live ground transport and road routing |
+| 210 | `d5c7bb7` | 2026-11-09 | feat: add live Alibaba flight search provider |
+| 211 | `f1ce1eb` | 2026-11-09 | feat: add serverless AI infrastructure and budget controls |
+| 212 | `2d0a87a` | 2026-11-09 | style: introduce the midnight ocean Safarino theme |
 
 ## الگوهای تکرارشونده در تاریخچه
 
@@ -4238,3 +4260,7 @@ curl -sS https://safarino-mvp.vercel.app/api/status | head -c 400
 | `36fdf6f` | هر مسیر AI باید وظیفه‌اش را اعلام کند + جدول مدل با تست اجرا می‌شود |
 | `027b522` | رفرش/برگشت + تازگی صادقانه |
 | `ae6e4ba` + `d1cc1aa` | انتخاب واقعی + اتاق عوض‌نشدنی |
+| `6f9b18d` | رفت و برگشت دو انتخاب جدا؛ تاریخ که جابه‌جا شود همه‌چیز می‌جنبد |
+| `45d3292` | یک دروازهٔ ۲۸ ثانیه‌ای (`npm run check`) به‌جای ۱۵ دقیقه |
+| `24f6f06` | لایهٔ بصری: شیشه، عکس، بافت، حرکت — بدون تغییر یک رفتار |
+| `cd01257` | صفحهٔ اصلی: یک تصمیم به‌جای سه |
