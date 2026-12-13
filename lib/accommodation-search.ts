@@ -381,11 +381,21 @@ export function priceOffersForParty(offers: AccommodationOffer[], input: Accommo
   });
 }
 
+/**
+ * Why one source stayed quiet — said plainly, and without blaming the site.
+ *
+ * Each of these is a *source-specific* fact (not a price, not an outage claim):
+ * the traveller reads what happened to this one row, while the rest of the list
+ * from the other sources is already on screen.
+ */
 function providerError(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
-  if (message.includes("CITY_NOT_FOUND")) return "این مقصد در فهرست عمومی منبع پیدا نشد.";
-  if (message.includes("RATE_LIMIT") || message.includes("HTTP_429")) return "محدودیت موقت تعداد درخواست منبع؛ کمی بعد دوباره تلاش کنید.";
-  return "پاسخ معتبر از این منبع دریافت نشد؛ نتایج سایر منابع حفظ شده است.";
+  if (message.includes("CITY_NOT_FOUND")) return "این مقصد در فهرست عمومی منبع نیست.";
+  if (/RATE_LIMIT|HTTP_429/.test(message)) return "سهمیهٔ لحظه‌ای این منبع پر شده؛ چند لحظه بعد دوباره خوانده می‌شود.";
+  if (/TIMEOUT|TimeoutError|AbortError/i.test(message)) return "این منبع کندتر از حد پاسخ داد؛ دو بار دیگر هم خوانده شد و نیامد.";
+  if (/HTTP_40[13]/.test(message)) return "این منبع نرخ خواندن خودکار را بست؛ قیمت‌های بقیهٔ منابع معتبرند.";
+  if (/HTTP_5\d\d/.test(message)) return "این منبع در این لحظه خطای سمت خودش داد؛ بقیهٔ منابع جواب دادند.";
+  return "این منبع در این لحظه پاسخی نداد؛ نتایج بقیهٔ منابع سر جایشان است.";
 }
 
 export async function searchMultiProviderAccommodation(input: AccommodationSearchInput) {
