@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, CalendarDays, Compass, LoaderCircle, MapPin, Users, Wallet } from "lucide-react";
+import { ArrowLeft, ArrowRight, Bus, CalendarDays, Car, Compass, LoaderCircle, MapPin, Plane, TrainFront, Users, Wallet } from "lucide-react";
 import CityCombobox from "@/components/CityCombobox";
 import JalaliRangeCalendar from "@/components/JalaliRangeCalendar";
 import PassengerSelector from "@/components/PassengerSelector";
@@ -408,10 +408,10 @@ function StartCitiesContent() {
                 <span className="mr-1.5 text-[8.5px] text-slate-500">(اختیاری — همان تب در مرحلهٔ بلیت باز می‌شود)</span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {([
-                    { id: "plane", label: "هواپیما", icon: "✈️" },
-                    { id: "train", label: "قطار", icon: "🚆" },
-                    { id: "bus", label: "اتوبوس", icon: "🚌" },
-                    { id: "car", label: "ماشین شخصی", icon: "🚗" },
+                    { id: "plane", label: "هواپیما", Icon: Plane },
+                    { id: "train", label: "قطار", Icon: TrainFront },
+                    { id: "bus", label: "اتوبوس", Icon: Bus },
+                    { id: "car", label: "ماشین شخصی", Icon: Car },
                   ] as const).map((option) => (
                     <button
                       key={option.id}
@@ -424,7 +424,7 @@ function StartCitiesContent() {
                           : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
                       }`}
                     >
-                      <span className="ml-1" aria-hidden>{option.icon}</span>
+                      <option.Icon className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
                       {option.label}
                     </button>
                   ))}

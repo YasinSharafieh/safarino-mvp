@@ -3,24 +3,7 @@
 import { useAutoRefreshOnReturn } from "@/lib/use-auto-refresh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BedDouble,
-  Building2,
-  Check,
-  CircleAlert,
-  ExternalLink,
-  Hotel as HotelIcon,
-  House,
-  LoaderCircle,
-  MapPin,
-  RotateCcw,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  WalletCards,
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, Building2, Check, CircleAlert, ExternalLink, Hotel as HotelIcon, House, LoaderCircle, MapPin, RotateCcw, Search, SlidersHorizontal, Sparkles, Users, WalletCards } from "lucide-react";
 import TravelSteps from "@/components/TravelSteps";
 import AccommodationCard from "@/components/AccommodationCard";
 import ProviderBadge from "@/components/ProviderBadge";
@@ -867,7 +850,7 @@ export default function AccommodationPage() {
                 </div>
                 {robin ? (
                   <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-fuchsia-400/25 bg-fuchsia-400/[0.07] px-3 py-2">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-fuchsia-400/15 text-[11px]">🤝</span>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-fuchsia-400/15"><Users className="h-3.5 w-3.5 text-fuchsia-200" aria-hidden /></span>
                     <p className="min-w-0 flex-1 text-[10px] leading-6 text-fuchsia-100">{robin.text}</p>
                     <button
                       type="button"

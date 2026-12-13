@@ -254,13 +254,17 @@ const DAY_SLOTS = ["۰۸:۳۰", "۱۰:۳۰", "۱۲:۳۰", "۱۵:۰۰", "۱۷:۳�
  */
 
 /**
- * ✅ answered with places · ⚪ answered, nothing here · — did not answer.
- * A source that stayed silent must not look like a source that had nothing.
+ * «بی‌پاسخ» باید از «پاسخِ خالی» جدا دیده شود.
+ *
+ * This used to return ✅ / ⚪ — emoji inside a sentence of body text, which
+ * renders at a different weight and baseline from the Persian words around it
+ * and is the only emoji left on the site. It is now a word, coloured by state,
+ * so it sits in the same line as the source names.
  */
-function sourceMark(state: "ok" | "empty" | "failed" | undefined): string {
-  if (state === "ok") return "✅";
-  if (state === "empty") return "⚪";
-  return "—";
+function SourceMark({ state }: { state: "ok" | "empty" | "failed" | undefined }) {
+  if (state === "ok") return <span className="font-bold text-emerald-300">پاسخ داد</span>;
+  if (state === "empty") return <span className="font-bold text-turquoise-300">خالی بود</span>;
+  return <span className="font-bold text-rose-300">بی‌پاسخ</span>;
 }
 
 export default function PlanPage() {
@@ -1490,7 +1494,7 @@ export default function PlanPage() {
                 {poiLoading ? "در حال خواندن جاذبه‌ها از منابع عمومی…" : poiData?.note || "برای این مقصد جاذبهٔ تأییدشده‌ای پیدا نشد؛ هیچ جاذبهٔ ساختگی نمایش داده نمی‌شود."}
               </p>
             )}
-            {poiData && <p className="mt-3 text-[10px] leading-6 text-slate-500">{poiData.note} منابع: ویکی‌پدیا {sourceMark(poiData.sources.wikipedia)} · ویکی‌داده {sourceMark(poiData.sources.wikidata)} · OpenStreetMap {sourceMark(poiData.sources.openstreetmap)}</p>}
+            {poiData && <p className="mt-3 text-[10px] leading-6 text-slate-500">{poiData.note} منابع: ویکی‌پدیا <SourceMark state={poiData.sources.wikipedia} /> · ویکی‌داده <SourceMark state={poiData.sources.wikidata} /> · OpenStreetMap <SourceMark state={poiData.sources.openstreetmap} /></p>}
           </section>
 
           <div className="mt-6 flex flex-col items-center gap-3 print:hidden">
