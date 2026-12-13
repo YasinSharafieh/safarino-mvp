@@ -137,6 +137,8 @@ export default function AccommodationPage() {
    * in memory, so nothing is lost, only not painted.
    */
   const [visibleCount, setVisibleCount] = useState(12);
+  /* One silent retry per search — absorbs a hiccup, never loops. */
+  const stayRetried = useRef(false);
   const [city, setCity] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -529,7 +531,12 @@ export default function AccommodationPage() {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(selection)); } catch { /* Context still preserves it. */ }
   }
 
-  async function searchAccommodation(forceFresh = false) {
+  /**
+   * `forceFresh` is the traveller's «read it again»; `isRetry` marks the silent
+   * second attempt so a real dead end is never retried in a loop.
+   */
+  async function searchAccommodation(forceFresh = false, options?: { isRetry?: boolean }) {
+    if (!options?.isRetry) stayRetried.current = false;
     if (!city.trim()) {
       setError("مقصد اقامت را وارد کنید.");
       return;
@@ -665,14 +672,37 @@ export default function AccommodationPage() {
         }
       }
     } catch (caught) {
+      /*
+       * A dropped packet is not an answer.
+       *
+       * The six stay providers are reached across a path that loses connections;
+       * one failure used to empty the page and print «سرور پاسخگو نبود» on a
+       * city that had 200 rooms a second earlier. A transient failure now waits
+       * 900ms and asks once more by itself — the traveller only ever sees the
+       * *second* outcome, and only that one can be a real dead end.
+       */
+      const transient = caught instanceof Error && /fetch failed|NetworkError|TimeoutError|AbortError|Failed to fetch|سرور|پاسخ نداد|دیر رسید/i.test(`${caught.name} ${caught.message}`);
+      if (transient && !stayRetried.current) {
+        stayRetried.current = true;
+        setError("شبکه لرزید؛ دارد دوباره از منابع اقامت می‌خواند…");
+        setLoading(false);
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        void searchAccommodation(false, { isRetry: true });
+        return;
+      }
       setOffers([]);
       setGroups([]);
       setVisibleCount(12);
-    setVisibleCount(12);
       setFound(0);
       setOfferCount(0);
       setDeduplicatedCount(0);
-      setError(caught instanceof Error ? caught.message : "جستجوی اقامت انجام نشد");
+      setError(
+        transient
+          ? "منابع اقامت در این لحظه کند بودند و جواب ندادند. یک بار دیگر بزن؛ تاریخ و شهر درست است."
+          : caught instanceof Error
+            ? caught.message
+            : "جستجوی اقامت انجام نشد",
+      );
     } finally {
       setLoading(false);
     }

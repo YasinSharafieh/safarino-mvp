@@ -245,6 +245,8 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   const [nearbyLoading, setNearbyLoading] = useState(false);
   const autoSearched = useRef(false);
   const lastSearchedDate = useRef<string | null>(null);
+  /* One silent retry per search: enough to absorb a hiccup, never a loop. */
+  const retriedOnce = useRef(false);
 
   /**
    * A traveller who comes back to the tab gets a fresh list without pressing
@@ -261,7 +263,9 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   const destinationCity = resolveIranianCity(travelData.destination);
   const copy = MODE_COPY[mode];
 
-  const search = useCallback(async () => {
+  const search = useCallback(async (options?: { isRetry?: boolean }) => {
+    /* A traveller's own new search gets its own automatic retry. */
+    if (!options?.isRetry) retriedOnce.current = false;
     if (!originCity || !destinationCity || !travelData.departureDate) return;
     setLoading(true);
     setError("");
@@ -347,10 +351,24 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       setOffers([]);
       setReturnOffers([]);
       onCheapestChange(mode, null);
-      const timedOut = caught instanceof Error && (caught.name === "TimeoutError" || caught.name === "AbortError");
+      /*
+       * A slow answer used to end the search and ask the traveller to press the
+       * button again — the one moment where «the site looks broken» is decided.
+       * The route is now retried once by itself after a short wait, and only if
+       * that also fails does anything appear on screen. The wording never says
+       * the server is down: it says what happened and what is happening next.
+       */
+      const transient = caught instanceof Error && /TimeoutError|AbortError|fetch failed|NetworkError|سرور|پاسخ نداد|دیر رسید/.test(`${caught.name} ${caught.message}`);
+      if (transient && !retriedOnce.current) {
+        retriedOnce.current = true;
+        setError("شبکه لرزید؛ دارد دوباره از منابع می‌خواند…");
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        void search({ isRetry: true });
+        return;
+      }
       setError(
-        timedOut
-          ? "پاسخ منابع بلیت دیر رسید. یک بار دیگر «جست‌وجوی دوباره» را بزنید."
+        transient
+          ? "منابع بلیت در این لحظه کند بودند و جواب ندادند. یک بار دیگر بزن؛ مسیر و تاریخ درست است."
           : caught instanceof Error
             ? caught.message
             : "جست‌وجو انجام نشد",

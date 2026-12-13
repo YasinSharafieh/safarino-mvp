@@ -1,6 +1,7 @@
 import { alibabaCdnUrl } from "./alibaba-assets";
 import { cleanFacts, flagOn, pickText } from "./service-facts";
 import { resolveIranianCity, transportCityCode } from "./iran-cities";
+import { withRetry } from "./reliable-fetch";
 import { siteReference } from "./site";
 
 const API_ROOT = "https://ws.alibaba.ir/api";
@@ -93,42 +94,41 @@ export function alibabaBookingUrl(input: FlightSearchInput): string {
 }
 
 export async function alibabaRequest(path: string, init?: { body?: unknown }): Promise<unknown> {
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    try {
-      const response = await fetch(`${API_ROOT}/${path}`, {
-        method: init?.body ? "POST" : "GET",
-        headers: {
-          Accept: "application/json, text/plain, */*",
-          "Content-Type": "application/json",
-          Origin: SITE_ROOT,
-          Referer: `${SITE_ROOT}/`,
-          "User-Agent": siteReference(),
-        },
-        body: init?.body ? JSON.stringify(init.body) : undefined,
-        cache: "no-store",
-        signal: AbortSignal.timeout(12_000),
-      });
+  /*
+   * The ticket list is the one place a traveller judges the whole site, and it
+   * is served from `iad1` to a host inside Iran. The hand-rolled loop here
+   * retried three times but shared one 12-second ceiling, so a slow first
+   * attempt ate the budget of the next two and the list came back empty.
+   * It now uses the shared policy: each attempt gets its own slice, the waits
+   * grow, and only transient faults are asked again.
+   */
+  return withRetry((attemptTimeoutMs, signal) => onceAlibaba(path, init, attemptTimeoutMs, signal), {
+    policy: { attempts: 3, baseDelayMs: 250, totalMs: 26_000, attemptTimeoutMs: 12_000 },
+  });
+}
 
-      if (!response.ok) {
-        const retryable = response.status === 429 || response.status >= 500;
-        if (retryable && attempt < 2) {
-          await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
-          continue;
-        }
-        throw new Error(`ALIBABA_HTTP_${response.status}`);
-      }
-      const payload = await response.json();
-      if (payload?.success === false) throw new Error("ALIBABA_SEARCH_REJECTED");
-      return payload?.result ?? payload;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "";
-      const permanentHttpError = /^ALIBABA_HTTP_(?!429|5\d\d)/.test(message);
-      const rejected = message === "ALIBABA_SEARCH_REJECTED";
-      if (attempt >= 2 || permanentHttpError || rejected) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
-    }
+async function onceAlibaba(path: string, init: { body?: unknown } | undefined, timeoutMs: number, signal: AbortSignal): Promise<unknown> {
+  const response = await fetch(`${API_ROOT}/${path}`, {
+    method: init?.body ? "POST" : "GET",
+    headers: {
+      Accept: "application/json, text/plain, */*",
+      "Content-Type": "application/json",
+      Origin: SITE_ROOT,
+      Referer: `${SITE_ROOT}/`,
+      "User-Agent": siteReference(),
+    },
+    body: init?.body ? JSON.stringify(init.body) : undefined,
+    cache: "no-store",
+    signal,
+  });
+  if (!response.ok) {
+    const error = new Error(`ALIBABA_HTTP_${response.status}`) as Error & { status?: number };
+    error.status = response.status;
+    throw error;
   }
-  throw new Error("ALIBABA_REQUEST_FAILED");
+  const payload = await response.json();
+  if (payload?.success === false) throw new Error("ALIBABA_SEARCH_REJECTED");
+  return payload?.result ?? payload;
 }
 
 /**
@@ -227,10 +227,16 @@ export async function searchAlibabaFlights(rawInput: FlightSearchInput) {
   }
 
   let result: Record<string, unknown> = {};
-  for (let attempt = 0; attempt < 6; attempt += 1) {
+  let wait = 400;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
     result = (await alibabaRequest(`v1/flights/domestic/available/${requestId}`)) as Record<string, unknown>;
     if (result.isCompleted === true) break;
-    if (attempt < 5) await new Promise((resolve) => setTimeout(resolve, 1_500));
+    /* Rows in hand are better than waiting for the last one to finish. */
+    if (Array.isArray(result.departing) && result.departing.length > 0 && attempt >= 1) break;
+    if (attempt < 7) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      wait = Math.min(2_500, Math.round(wait * 1.6));
+    }
   }
 
   const normalizeRows = (rows: unknown) => (Array.isArray(rows) ? rows : [])

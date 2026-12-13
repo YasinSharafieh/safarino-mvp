@@ -56,12 +56,28 @@ function bookingUrl(input: FlightSearchInput, product: "train" | "bus"): string 
   return `https://www.alibaba.ir/${product}/${route.origin}-${route.destination}?${query.toString()}`;
 }
 
+/**
+ * «هنوز کامل نشده» با «نبود» یکی نیست.
+ *
+ * Alibaba accepts a search and then finishes it a few seconds later; polling
+ * gives up and the caller used to read an empty list. The waits now start
+ * shorter (the answer is usually ready in under a second) and grow, and the
+ * loop stops early the moment a result actually carries rows — so a slow poll
+ * costs nothing when it does not need to run, and an incomplete one is never
+ * mistaken for «no tickets».
+ */
 async function poll(path: string): Promise<Record<string, unknown>> {
   let result: Record<string, unknown> = {};
-  for (let attempt = 0; attempt < 6; attempt += 1) {
+  let wait = 400;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
     result = (await alibabaRequest(path)) as Record<string, unknown>;
     if (result.isCompleted === true) break;
-    if (attempt < 5) await new Promise((resolve) => setTimeout(resolve, 1_500));
+    const hasRows = Array.isArray(result.departing) ? result.departing.length > 0 : false;
+    if (hasRows && attempt >= 1) break;
+    if (attempt < 7) {
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      wait = Math.min(2_500, Math.round(wait * 1.6));
+    }
   }
   return result;
 }

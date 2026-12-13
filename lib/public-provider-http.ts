@@ -1,3 +1,4 @@
+import { withRetry, isTransientStatus } from "./reliable-fetch";
 const ALLOWED_HOSTS = new Set([
   "api.jajiga.com",
   "gw.jabama.com",
@@ -39,6 +40,18 @@ export function providerUrl(url: string, query: Record<string, QueryValue> = {})
 export async function publicProviderJson(url: string, request: PublicProviderRequest = {}): Promise<unknown> {
   const fullUrl = providerUrl(url, request.query);
   const timeoutMs = request.timeoutMs ?? 15_000;
+  /*
+   * Six stay providers are asked in parallel, every one of them across a path
+   * that drops packets. One attempt each meant any single drop published
+   * «پاسخ نداد» for that provider; the ask is now retried on transient faults
+   * only, inside a budget that keeps the whole search under its deadline.
+   */
+  return withRetry((attemptTimeout, signal) => onceProviderJson(fullUrl, request, Math.min(timeoutMs, attemptTimeout), signal), {
+    policy: { attempts: 3, baseDelayMs: 200, totalMs: timeoutMs + 6_000, attemptTimeoutMs: timeoutMs },
+  });
+}
+
+async function onceProviderJson(fullUrl: string, request: PublicProviderRequest, timeoutMs: number, signal: AbortSignal): Promise<unknown> {
   let response: Response;
   try {
     response = await fetch(fullUrl, {
@@ -52,7 +65,7 @@ export async function publicProviderJson(url: string, request: PublicProviderReq
       },
       body: request.body !== undefined ? JSON.stringify(request.body) : undefined,
       cache: "no-store",
-      signal: AbortSignal.timeout(timeoutMs),
+      signal,
     });
   } catch (error) {
     throw new PublicProviderError(error instanceof Error && error.name === "TimeoutError" ? "PROVIDER_TIMEOUT" : "PROVIDER_NETWORK_ERROR");
