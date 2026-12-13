@@ -147,6 +147,13 @@ export default function AccommodationPage() {
    */
   const autoSearched = useRef("");
   const [kind, setKind] = useState<AccommodationKind>("hotel");
+  /**
+   * One search can return 260 places, and before this every one of them was
+   * mounted at once: 1.8 MB of HTML and a scroll nobody finishes. Twelve cards
+   * are drawn first and the traveller asks for more — the rest of the list stays
+   * in memory, so nothing is lost, only not painted.
+   */
+  const [visibleCount, setVisibleCount] = useState(12);
   const [city, setCity] = useState("");
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -387,6 +394,7 @@ export default function AccommodationPage() {
           const matches = !saved.key || saved.key === key;
           if (matches) {
             setGroups(saved.groups);
+            setVisibleCount(12);
             setProviderStatuses(saved.providerStatuses || []);
             setFetchedAt(saved.fetchedAt || "");
             setOfferCount(Number(saved.offerCount) || saved.groups.flatMap((group) => group.offers).length);
@@ -423,6 +431,7 @@ export default function AccommodationPage() {
     setFallbackNote("");
     setOffers([]);
     setGroups([]);
+    setVisibleCount(12);
     setProviderStatuses([]);
     setFound(0);
     setOfferCount(0);
@@ -587,6 +596,7 @@ export default function AccommodationPage() {
             const altGroups = alt.groups || altOffers.map((offer) => ({ id: offer.id, matchReason: "single" as const, offers: [offer] }));
             setOffers(altOffers);
             setGroups(altGroups);
+            setVisibleCount(12);
             setProviderStatuses(alt.providerStatuses || []);
             setFound(Math.max(0, Number(alt.found) || 0));
             setOfferCount(Math.max(altOffers.length, Number(alt.offerCount) || 0));
@@ -608,6 +618,7 @@ export default function AccommodationPage() {
       setFallbackNote("");
       setOffers(nextOffers);
       setGroups(nextGroups);
+      setVisibleCount(12);
       setFound(Math.max(0, Number(data.found) || 0));
       setOfferCount(Math.max(nextOffers.length, Number(data.offerCount) || 0));
       setDeduplicatedCount(Math.max(0, Number(data.deduplicatedCount) || 0));
@@ -673,6 +684,8 @@ export default function AccommodationPage() {
     } catch (caught) {
       setOffers([]);
       setGroups([]);
+      setVisibleCount(12);
+    setVisibleCount(12);
       setFound(0);
       setOfferCount(0);
       setDeduplicatedCount(0);
@@ -721,6 +734,28 @@ export default function AccommodationPage() {
     });
     return filtered.sort((a, b) => compareOffers(sort)(a.offers[0], b.offers[0]));
   }, [amenity, beforeAccommodation, budgetOnly, groups, kind, maxTotalPrice, minRating, minStars, nameQuery, sort, stayType]);
+
+  /**
+   * Two providers can hand back the same place under slightly different
+   * spellings (an extra «ساختمان», a stray ZWNJ). The traveller saw the same
+   * guesthouse twice, so the list is folded by a normalised name *and* a
+   * normalised price: identical name at a different real price is a real
+   * different room, and must stay.
+   */
+  const uniqueGroups = useMemo(() => {
+    const seen = new Set<string>();
+    return filteredGroups.filter((group) => {
+      const offer = group.offers[0];
+      if (!offer) return true;
+      const key = `${normalizeSearchText(offer.name).replace(/[\u064B-\u0652]/g, "")}|${offer.priceTotalToman}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }, [filteredGroups]);
+
+  /** The slice actually painted; it grows when the traveller asks for more. */
+  const shownGroups = useMemo(() => uniqueGroups.slice(0, visibleCount), [uniqueGroups, visibleCount]);
 
   const recommendation = useMemo(() => {
     const offers = filteredGroups.flatMap((group) =>
@@ -1071,9 +1106,32 @@ export default function AccommodationPage() {
                     ) : null}
                     {loading ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="glass h-[29rem] animate-pulse p-5"><div className="h-52 rounded-2xl bg-white/5" /><div className="mt-5 h-5 w-2/3 rounded bg-white/5" /><div className="mt-3 h-4 w-1/2 rounded bg-white/5" /></div>)}</div> : filteredGroups.length ? (
                       <motion.div layout className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        <AnimatePresence mode="popLayout">{filteredGroups.map((group, index) => (
+                        <AnimatePresence mode="popLayout">{shownGroups.map((group, index) => (
                           <AccommodationCard key={group.id} group={group} index={index} nights={nights} selectedId={selectedId} recommendedId={recommendation.option?.id} recommendReason={recommendation.reason} people={Math.max(1, travelData.travelers + travelData.children)} onSelect={selectOffer} onClear={clearSelection} detailQuery={`?kind=${kind}&city=${encodeURIComponent(city)}&checkIn=${checkIn}&checkOut=${checkOut}&adults=${travelData.travelers}`} roomBudget={stayBudget.remaining} />
                         ))}</AnimatePresence>
+                        {uniqueGroups.length > shownGroups.length ? (
+                          <div className="glass col-span-full flex flex-wrap items-center justify-between gap-3 p-4">
+                            <p className="text-[11px] leading-6 text-slate-400">
+                              {formatNumber(shownGroups.length)} از {formatNumber(uniqueGroups.length)} اقامتگاه نشان داده شده — بقیه حذف نشده‌اند، فقط هنوز رسم نشده‌اند.
+                            </p>
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setVisibleCount((count) => count + 12)}
+                                className="rounded-xl border border-cyan-300/40 bg-cyan-400/15 px-4 py-2 text-[11px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25"
+                              >
+                                ۱۲ اقامتگاه بعدی
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setVisibleCount(uniqueGroups.length)}
+                                className="rounded-xl px-3 py-2 text-[11px] font-bold text-slate-400 transition hover:text-white"
+                              >
+                                همه را نشان بده
+                              </button>
+                            </div>
+                          </div>
+                        ) : null}
                       </motion.div>
                     ) : groups.length ? <div className="glass p-10 text-center"><SlidersHorizontal className="mx-auto h-8 w-8 text-slate-600" /><h3 className="mt-4 text-lg font-black text-white">اقامتگاهی با این فیلترها پیدا نشد</h3><p className="mt-2 text-xs text-slate-500">سقف قیمت یا فیلتر امتیاز را تغییر بده.</p><button type="button" onClick={resetFilters} className="btn-ghost mt-5 !py-2.5 text-xs"><RotateCcw className="h-4 w-4" />پاک‌کردن فیلترها</button></div> : !loading && fetchedAt && !error ? <div className="glass p-10 text-center"><Building2 className="mx-auto h-8 w-8 text-slate-600" /><h3 className="mt-4 text-lg font-black text-white">برای این تاریخ و مسافران گزینه‌ای با قیمت پیدا نشد</h3><p className="mt-2 text-xs leading-6 text-slate-500">تاریخ، نوع اقامت یا مقصد نزدیک را تغییر بده؛ سفرینو قیمت جایگزین نمی‌سازد.</p></div> : <div className="glass p-10 text-center"><BedDouble className="mx-auto h-10 w-10 text-cyan-300/50" /><h3 className="mt-4 text-lg font-black text-white">هتل، ویلا یا سوئیت واقعی پیدا کن</h3><p className="mx-auto mt-2 max-w-md text-xs leading-7 text-slate-500">مقصد و تاریخ از مراحل قبل آمده است؛ قیمت‌ها به‌صورت خودکار از منابع زنده خوانده می‌شود.</p></div>}
                   </section>

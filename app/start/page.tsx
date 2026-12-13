@@ -39,6 +39,7 @@ export default function StartPage() {
       <section className="mx-auto mt-8 max-w-4xl" data-reveal="">
         <SceneBanner
           scene="road"
+          as="h1"
           eyebrow={<><Sparkles className="h-3.5 w-3.5" /> قدم اول</>}
           title="سفرت را از کجا شروع کنیم؟"
           subtitle="یک جمله بگو، یا مسیر را انتخاب کن — هر دو راه به همان دفترچهٔ سفر می‌رسند."
