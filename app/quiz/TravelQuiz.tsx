@@ -57,7 +57,6 @@ import SiteHeader from "@/components/SiteHeader";
 import ArchetypeCard from "@/components/ArchetypeCard";
 import {
   describeTrip,
-  drawQuestions,
   preferredModeFromText,
   preferredTransportMode,
   scoreAnswers,
@@ -66,6 +65,7 @@ import {
   type QuizAnswers,
   type QuizQuestion,
 } from "@/lib/start-flow";
+import { drawQuizSet } from "@/lib/quiz-sets";
 import { findCity } from "@/lib/discover";
 import type { AiAnalysis } from "@/lib/quiz-ai";
 
@@ -132,15 +132,17 @@ export default function TravelQuiz() {
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
   /**
-   * Ten questions, written for this attempt.
+   * Ten questions, one whole curated set.
    *
-   * The model writes a fresh set each time; the local bank is the fallback, so
-   * the traveller always gets ten questions even when the model is unavailable.
-   * Prompts already seen are sent along so the next set is not the same one.
+   * Twenty sets live in the bank; every attempt draws one at random (never the
+   * same as the last). The model may reword the prompts, but the options, the
+   * weights and the plain-language reads stay the ones Safarino wrote.
    */
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [questionSource, setQuestionSource] = useState<"ai" | "local" | "">("");
-  const seenPrompts = useRef<string[]>([]);
+  /** The set drawn this round, shown above the questions and sent to the API. */
+  const [setInfo, setSetInfo] = useState<{ id: string; title: string; intro: string } | null>(null);
+  const currentSetId = useRef<string>("");
   /** Once the traveller has tapped an answer, the set on screen must not change. */
   const touched = useRef(false);
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
@@ -150,10 +152,12 @@ export default function TravelQuiz() {
     if (!ready) return;
     let cancelled = false;
     touched.current = false;
-    // The budget is asked as a number at the end, so it is not asked twice.
-    const local = drawQuestions(Math.random, 14).filter((question) => !question.key.startsWith("budget")).slice(0, 12);
-    setQuestions(local);
-    seenPrompts.current = [...seenPrompts.current, ...local.map((question) => question.prompt)].slice(-40);
+    // One whole set out of twenty, never the same one twice in a row. Its ten
+    // questions, options, weights and plain-language reads are shown as written.
+    const drawn = drawQuizSet(Math.random, currentSetId.current);
+    currentSetId.current = drawn.id;
+    setSetInfo({ id: drawn.id, title: drawn.title, intro: drawn.intro });
+    setQuestions(drawn.questions);
     setQuestionSource("local");
     setAnswers({});
     setStep(0);
@@ -163,19 +167,18 @@ export default function TravelQuiz() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: AbortSignal.timeout(20_000),
-      body: JSON.stringify({ origin: travelData.origin || "", travellers: people, seen: seenPrompts.current, token: `${Date.now()}-${round}` }),
+      body: JSON.stringify({ setId: drawn.id, origin: travelData.origin || "", travellers: people, token: `${Date.now()}-${round}` }),
     })
       .then((response) => response.json())
       .then((data: { success?: boolean; questions?: QuizQuestion[]; source?: "ai" | "local" }) => {
         if (cancelled || touched.current) return;
-        const fresh = (Array.isArray(data.questions) ? data.questions : []).filter((question) => !question.key.startsWith("budget"));
+        const fresh = Array.isArray(data.questions) ? data.questions : [];
         if (fresh.length < 10) return;
         setQuestions(fresh);
         setQuestionSource(data.source || "local");
-        seenPrompts.current = [...seenPrompts.current, ...fresh.map((question) => question.prompt)].slice(-40);
       })
       .catch(() => {
-        // The local set is already on screen; nothing to report.
+        // The curated set is already on screen; nothing to report.
       });
     return () => {
       cancelled = true;
@@ -183,7 +186,7 @@ export default function TravelQuiz() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, round]);
 
-  const totalQuestions = questions.length || 12;
+  const totalQuestions = questions.length || 10;
   /** The index of the closing budget step, right after the last question. */
   const moneyStep = questions.length;
   const [step, setStep] = useState(0);
@@ -396,6 +399,7 @@ export default function TravelQuiz() {
   const runAnalysis = useCallback(() => {
     setAnalysing(true);
     const payload = {
+      setId: currentSetId.current,
       origin: travelData.origin || "",
       travellers: peopleCount,
       days,
@@ -503,7 +507,7 @@ export default function TravelQuiz() {
               سفر بعدی‌ات <span className="gradient-text">چه حالی</span> دارد؟
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-[11.5px] leading-7 text-slate-400 sm:text-sm">
-              دوازده سؤال کوتاه — هر بار سؤال‌های تازه — و در پایان بودجه، تعداد نفرات، تاریخ رفت و برگشت و طول سفر؛ تا شهر مناسب را در ایران پیدا کنیم.
+              ده سؤال کوتاه — هر دور یکی از بیست مجموعهٔ سفرینو، به‌صورت تصادفی — و در پایان بودجه، تعداد نفرات، تاریخ رفت و برگشت و طول سفر؛ تا شهر مناسب را در ایران پیدا کنیم.
             </p>
             {questionSource === "ai" ? (
               <p className="mt-2 text-[9.5px] text-emerald-300/80">سؤال‌های این دور مخصوص همین سفر نوشته شدند؛ دور بعدی سؤال‌های دیگری دارد.</p>
@@ -516,7 +520,7 @@ export default function TravelQuiz() {
               {
                 id: "quiz" as const,
                 title: "چند سؤال کوتاه",
-                subtitle: "۱۲ سؤال تازه، هر بار متفاوت",
+                subtitle: "۱۰ سؤال تازه، هر دور یک مجموعهٔ متفاوت",
                 icon: <Sparkles className="h-3.5 w-3.5" />,
                 active: "bg-cyan-400/20 text-cyan-100 shadow-glow",
               },
@@ -869,6 +873,15 @@ export default function TravelQuiz() {
                   exit={{ opacity: 0, x: direction * -30 }}
                   transition={{ duration: 0.25 }}
                 >
+                  {setInfo ? (
+                    <div className="mb-3 text-center">
+                      <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+                        <ListChecks className="h-3 w-3" />
+                        {setInfo.title}
+                      </span>
+                      <p className="mx-auto mt-1.5 max-w-lg text-[9.5px] leading-6 text-slate-500">{setInfo.intro}</p>
+                    </div>
+                  ) : null}
                   <div className="text-center">
                     <h2 className="text-lg font-extrabold leading-8 text-white sm:text-xl">{question.prompt}</h2>
                     <p className="mt-1.5 text-[11px] leading-6 text-slate-400">{question.aside}</p>
@@ -907,6 +920,11 @@ export default function TravelQuiz() {
                             <b className="block text-[12px] font-bold leading-6 text-white">{option.label}</b>
                             {option.hint ? (
                               <span className="mt-0.5 block text-[10px] text-slate-500">{option.hint}</span>
+                            ) : null}
+                            {isSelected && option.reveals ? (
+                              <span className="mt-1.5 block rounded-lg border border-cyan-300/20 bg-cyan-300/[0.07] px-2 py-1 text-[9.5px] leading-5 text-cyan-100">
+                                {option.reveals}
+                              </span>
                             ) : null}
                           </span>
                           <span

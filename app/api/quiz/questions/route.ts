@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { AiBudgetError } from "../../../../lib/ai-budget";
-import {
-  applyRewrites,
-  rewritePrompt,
-  drawQuestions,
-  type AiQuestion,
-} from "../../../../lib/quiz-ai";
+import { applyRewrites, rewritePrompt, type AiQuestion } from "../../../../lib/quiz-ai";
+import { drawQuizSet, findQuizSet } from "../../../../lib/quiz-sets";
 import { getProviderCache, setProviderCache } from "../../../../lib/provider-cache";
 import { chainFor } from "@/lib/ai-models";
 import { askJson } from "@/lib/ai-openrouter";
@@ -16,45 +12,18 @@ export const dynamic = "force-dynamic";
 
 /**
  * A written set is reused for a while, so the traveller after this one gets the
- * same fresh wording with no wait — and the $10 budget is not spent rewording
- * the same twelve subjects for every visitor.
+ * same fresh wording with no wait — and the budget is not spent rewording the
+ * same ten questions for every visitor.
  */
 const SET_TTL_SECONDS = 3 * 60 * 60;
 
-/**
- * How many questions a traveller is asked. Ten is the floor; twelve gives room
- * for the budget, the party, the transport, the climate and the taste to all be
- * asked properly, and the budget is asked again — with a real number — right
- * before the result.
- */
-const WANTED = 12;
-
-/** Fills a short model-written set from the local bank, never repeating one. */
-function topUp(written: AiQuestion[], wanted: number, seen: string[] = []): AiQuestion[] {
-  const out = written.slice(0, wanted);
-  const keys = new Set(out.map((question) => question.key));
-  const prompts = new Set([...out.map((question) => question.prompt), ...seen]);
-  if (out.length >= wanted) return out;
-  // Two passes: first only questions the traveller has never seen, then (if the
-  // pool is smaller than ten) the rest, so the count is always ten.
-  for (const avoidSeen of [true, false]) {
-    for (const candidate of drawQuestions(Math.random, 24)) {
-      if (out.length >= wanted) break;
-      if (keys.has(candidate.key)) continue;
-      if (prompts.has(candidate.prompt)) continue;
-      if (avoidSeen && seen.includes(candidate.prompt)) continue;
-      out.push(candidate);
-      keys.add(candidate.key);
-      prompts.add(candidate.prompt);
-    }
-  }
-  return out;
-}
+/** Every curated set has exactly ten four-choice questions. */
+const WANTED = 10;
 
 /**
- * How long a traveller may wait for written questions before the real question
- * bank answers instead. Nine seconds covers one small model call; the sweep on
- * the live site measured ۴۳ seconds before any limit existed.
+ * How long a traveller may wait for the fresh wording before the curated set
+ * answers exactly as written. Nine seconds covers one small model call; the
+ * sweep on the live site measured ۴۳ seconds before any limit existed.
  */
 const DEADLINE_MS = 9_000;
 
@@ -78,11 +47,11 @@ function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
 /**
  * «لحن تازه برای سؤال‌های واقعی» — one short call.
  *
- * The model does not invent questions any more: it is handed the twelve real
- * ones and asked to say each differently. That answer is a handful of short
- * sentences, so it arrives in a couple of seconds instead of the twenty-plus a
- * full set with weights took — and the options, the weights and the scoring
- * stay exactly the ones Safarino can stand behind.
+ * The model never invents a question: it is handed the ten real ones of the set
+ * the traveller is on and asked to say each differently. That answer is a
+ * handful of short sentences, so it arrives in a couple of seconds instead of
+ * the twenty-plus a full set with weights took — and the options, the weights,
+ * the reveals and the scoring stay exactly the ones Safarino can stand behind.
  */
 async function reword(base: AiQuestion[], origin: string, travellers: number, timeoutMs: number): Promise<AiQuestion[]> {
   const parsed = await askJson({
@@ -102,11 +71,12 @@ async function reword(base: AiQuestion[], origin: string, travellers: number, ti
 }
 
 /**
- * Ten fresh questions for the «where should I go?» door.
+ * One curated questionnaire for the «where should I go?» door.
  *
- * Every attempt is a new set: the client sends the prompts it has already seen,
- * and the local pool is shuffled as the fallback — so the traveller never
- * answers the same questionnaire twice, with or without the model available.
+ * The client draws one of the twenty sets at random and sends its `setId`; the
+ * route answers with that exact set — the same ten questions, options, weights
+ * and plain-language reads — optionally with the prompts freshly worded. When
+ * the model is unavailable or the budget is out, the set is returned as written.
  */
 export async function POST(request: NextRequest) {
   let body: Record<string, unknown> = {};
@@ -118,27 +88,26 @@ export async function POST(request: NextRequest) {
 
   const origin = typeof body.origin === "string" ? body.origin.slice(0, 60) : "";
   const travellers = Math.min(9, Math.max(1, Math.round(Number(body.travellers) || 1)));
-  const seen = Array.isArray(body.seen) ? body.seen.filter((item): item is string => typeof item === "string").slice(0, 40) : [];
-  const token = typeof body.token === "string" ? body.token.slice(0, 40) : String(Date.now());
+  const setId = typeof body.setId === "string" ? body.setId.slice(0, 40) : "";
+  // The client always sends the set it just drew; a missing id falls back to a
+  // fresh random set so the endpoint is still useful on its own.
+  const set = findQuizSet(setId) ?? drawQuizSet();
+  const bank = set.questions.slice(0, WANTED);
 
-  const fallback = (): { questions: AiQuestion[]; source: "local" } => ({
-    questions: topUp([], WANTED, seen),
-    source: "local",
-  });
+  const local = { success: true, questions: bank, source: "local" as const, setId: set.id };
 
-  const bank = topUp([], WANTED, seen);
   if (!aiKeyConfigured()) {
-    return NextResponse.json({ success: true, questions: bank, source: "local", note: "بدون سرویس هوش مصنوعی، سؤال‌ها از بانک داخلی انتخاب شدند." });
+    return NextResponse.json({ ...local, note: "بدون سرویس هوش مصنوعی، همین مجموعهٔ منتخب سفرینو نمایش داده شد." });
   }
 
-  // Keyed by the route a traveller is on, not by their token: everybody flying
-  // out of the same city with the same party sees the same freshly worded set
-  // for a few hours, which is what keeps the wait and the budget down.
-  const cacheKey = `safarino:quiz-set:v4:${origin.replace(/\s+/g, "-") || "any"}:${travellers}`;
+  // Keyed by the set and the route a traveller is on, not by their token: two
+  // visitors on the same route share one freshly worded set for a few hours,
+  // which is what keeps the wait and the budget down.
+  const cacheKey = `safarino:quiz-set:v5:${set.id}:${origin.replace(/\s+/g, "-") || "any"}:${travellers}`;
   const cached = await getProviderCache<{ questions: AiQuestion[] }>(cacheKey);
   const cachedQuestions = Array.isArray(cached?.questions) ? cached!.questions : [];
   if (cachedQuestions.length >= WANTED) {
-    return NextResponse.json({ success: true, questions: cachedQuestions, source: "ai", cached: true });
+    return NextResponse.json({ ...local, questions: cachedQuestions, source: "ai", cached: true });
   }
 
   const startedAt = Date.now();
@@ -148,7 +117,7 @@ export async function POST(request: NextRequest) {
     if (!changed) throw new Error("Nothing was reworded");
     await setProviderCache(cacheKey, { questions }, SET_TTL_SECONDS);
     return NextResponse.json({
-      success: true,
+      ...local,
       questions,
       source: "ai",
       meta: { model: chainFor("quiz").models[0], reworded: changed, generatedAt: new Date().toISOString(), ms: Date.now() - startedAt },
@@ -156,19 +125,15 @@ export async function POST(request: NextRequest) {
   } catch (caught) {
     if (caught instanceof AiBudgetError) {
       return NextResponse.json({
-        success: true,
-        questions: bank,
-        source: "local",
-        note: "سهم هوش مصنوعی این ماه تمام شده؛ سؤال‌ها از بانک داخلی سفرینو انتخاب شدند و همهٔ گزینه‌ها واقعی‌اند.",
+        ...local,
+        note: "سهم هوش مصنوعی این ماه تمام شده؛ همین مجموعهٔ منتخب سفرینو نمایش داده شد و همهٔ گزینه‌ها واقعی‌اند.",
       });
     }
     return NextResponse.json({
-      success: true,
-      questions: bank,
-      source: "local",
+      ...local,
       note:
         caught instanceof Error && caught.message === "QUIZ_DEADLINE"
-          ? "سؤال‌ها دیر آماده می‌شدند؛ برای اینکه معطل نمانی، از بانک سؤال خود سفرینو انتخاب شدند."
+          ? "لحن تازه دیر آماده می‌شد؛ برای اینکه معطل نمانی، همین مجموعهٔ منتخب سفرینو نمایش داده شد."
           : undefined,
     });
   }

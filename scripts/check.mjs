@@ -18,7 +18,7 @@ const FULL = process.argv.includes("--full");
 const fast = [
   "test-round56", "test-round55", "test-round54", "test-round53", "test-round52", "test-round51", "test-round50",
   "test-round49", "test-transport", "test-accommodation", "test-budget",
-  "test-itinerary", "test-plan", "test-coverage", "test-start-flow",
+  "test-itinerary", "test-plan", "test-coverage", "test-start-flow", "test-quiz-sets",
   "test-snapshot-store", "test-site", "test-share", "test-offline", "audit-interactions",
 ];
 const slow = ["test-round45", "test-round44", "test-round43", "test-round42", "test-round41",

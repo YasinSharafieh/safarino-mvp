@@ -71,11 +71,15 @@ export function sanitizeQuestions(raw: unknown, limit = 10): AiQuestion[] {
       }
       const dailyToman = Number(item.dailyToman);
       const days = Number(item.days);
+      const reveals = text(item.reveals, 220);
       return {
         id,
         label,
         weights,
         hint: text(item.hint, 40) || undefined,
+        // The plain-language read of the choice travels with the option; the
+        // reword pass never touches it, so what the traveller is told stays true.
+        ...(reveals ? { reveals } : {}),
         ...(Number.isFinite(dailyToman) && dailyToman > 0 ? { dailyToman: Math.round(dailyToman) } : {}),
         ...(Number.isFinite(days) && days >= 1 && days <= 10 ? { days: Math.round(days) } : {}),
       };

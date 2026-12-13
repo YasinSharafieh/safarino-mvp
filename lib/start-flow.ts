@@ -95,6 +95,13 @@ export type QuizOption = {
   days?: number;
   /** A short, friendly line under the option. */
   hint?: string;
+  /**
+   * What this choice tells us about the traveller, in one plain sentence.
+   *
+   * It is written by hand in the curated bank and shown back on the result
+   * screen, so the suggestion never looks like magic: «این انتخاب چه می‌گوید».
+   */
+  reveals?: string;
 };
 
 export type QuizQuestion = {

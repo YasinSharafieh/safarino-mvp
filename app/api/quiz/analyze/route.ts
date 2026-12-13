@@ -6,7 +6,8 @@ import {
   sanitizeAnalysis,
   type AiAnalysis,
 } from "../../../../lib/quiz-ai";
-import { drawQuestions, type QuizAnswers, type QuizQuestion } from "../../../../lib/start-flow";
+import { QUIZ_SETS, findQuizSet } from "../../../../lib/quiz-sets";
+import type { QuizAnswers, QuizQuestion } from "../../../../lib/start-flow";
 import { chainFor } from "@/lib/ai-models";
 import { askJson } from "@/lib/ai-openrouter";
 import { aiKeyConfigured } from "@/lib/ai-key-server";
@@ -28,11 +29,20 @@ function extractJson(content: string): unknown {
   }
 }
 
-/** Rebuilds the question list the client answered, from the local bank only. */
-function questionsFromClient(raw: unknown): QuizQuestion[] {
-  const bank = [...drawQuestions(Math.random, 20), ...drawQuestions(() => 0.5, 20)];
+/**
+ * Rebuilds the question list the client answered, from the curated sets.
+ *
+ * The client sends the `setId` it drew, so the weights and the options come
+ * back exactly as the traveller saw them. Without an id, every set is searched
+ * by key — the same engine that ranked the cities can still read the answers.
+ */
+function questionsFromClient(raw: unknown, setId: string): QuizQuestion[] {
+  const set = findQuizSet(setId);
+  const sources = set ? [set] : QUIZ_SETS;
   const byKey = new Map<string, QuizQuestion>();
-  for (const question of bank) if (!byKey.has(question.key)) byKey.set(question.key, question);
+  for (const source of sources) {
+    for (const question of source.questions) if (!byKey.has(question.key)) byKey.set(question.key, question);
+  }
   const out: QuizQuestion[] = [];
   if (!Array.isArray(raw)) return out;
   for (const entry of raw) {
@@ -119,7 +129,8 @@ export async function POST(request: NextRequest) {
   const budgetRaw = Number(body.budgetMillions);
   const budgetMillions = Number.isFinite(budgetRaw) && budgetRaw > 0 ? Math.round(budgetRaw) : null;
   const freeText = typeof body.freeText === "string" ? body.freeText.slice(0, 400) : "";
-  const questions = questionsFromClient(body.questions);
+  const setId = typeof body.setId === "string" ? body.setId.slice(0, 40) : "";
+  const questions = questionsFromClient(body.questions, setId);
   const answers: QuizAnswers =
     body.answers && typeof body.answers === "object"
       ? Object.fromEntries(
