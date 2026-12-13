@@ -133,7 +133,7 @@ export default function AccommodationCard({
               return (
                 <div className={`mt-1.5 block rounded-lg border px-2 py-1.5 text-[9.5px] leading-5 ${tone}`} data-fit={fit.tone}>
                   <b className="block font-black">{fit.label}</b>
-                  <span className="mt-0.5 block opacity-80">{fit.foodNote}</span>
+                  <span className="mt-0.5 block opacity-80">{fit.foodShort}</span>
                   {meals.label ? <span className="mt-0.5 block opacity-80">{meals.label}؛ همین در حساب غذا لحاظ شد.</span> : null}
                 </div>
               );

@@ -220,7 +220,7 @@ export function roomAffordability(input: {
   nights: number;
   breakfastIncluded?: boolean;
   fullBoardIncluded?: boolean;
-}): { fits: boolean; tone: "fits" | "tight" | "over"; label: string; foodNote: string; headroom: number } {
+}): { fits: boolean; tone: "fits" | "tight" | "over"; label: string; foodNote: string; foodShort: string; headroom: number } {
   const nights = Math.max(1, Math.round(input.nights || 1));
   const travellers = Math.max(1, Math.round(input.travellers || 1));
   const savings =
@@ -230,6 +230,15 @@ export function roomAffordability(input: {
   const ratio = input.roomBudget > 0 ? input.roomTotal / input.roomBudget : 2;
   const dailyFood = new Intl.NumberFormat("fa-IR").format(DAILY_FOOD_TOMAN);
   const breakfast = new Intl.NumberFormat("fa-IR").format(DAILY_BREAKFAST_TOMAN);
+  /**
+   * The card prints one line, not a paragraph.
+   *
+   * Every card carried the same full sentence — on a page of ten rooms, the
+   * same twenty-word explanation of food was printed ten times, which is the
+   * 「more text, less reading」 shape the owner asked to lose. The short form
+   * says the money; the long one stays available to the panel that has room.
+   */
+  const foodShort = `غذا ${toman(food)} · ${dailyFood} تومان هر نفر/روز`;
   const foodNote = input.fullBoardIncluded
     ? `غذای هر نفر هر روز ${dailyFood} تومان حساب شد و چون غذا در قیمت اقامتگاه هست، نصفش کم شد (${toman(food)} برای ${travellers} نفر و ${nights} شب).`
     : input.breakfastIncluded
@@ -241,6 +250,7 @@ export function roomAffordability(input: {
       tone: "fits",
       headroom,
       foodNote,
+      foodShort,
       label: `مناسب بودجه‌ات است: ${toman(headroom)} هم بعد از این اقامت و پول غذا باقی می‌ماند.`,
     };
   }
@@ -250,6 +260,7 @@ export function roomAffordability(input: {
       tone: "tight",
       headroom,
       foodNote,
+      foodShort,
       label: `جای مانور زیادی نمی‌مانَد: بعد از این اقامت فقط ${toman(headroom)} برای بقیهٔ سفر می‌ماند.`,
     };
   }
@@ -258,6 +269,7 @@ export function roomAffordability(input: {
     tone: "over",
     headroom,
     foodNote,
+    foodShort,
     label: `${toman(Math.abs(headroom))} بیشتر از پولی است که بعد از بلیت و پول غذا می‌ماند.`,
   };
 }
