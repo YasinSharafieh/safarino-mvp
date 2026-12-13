@@ -31,7 +31,7 @@ const WAYS = [
 
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-[70vh] w-full max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
+    <main id="main" className="mx-auto flex min-h-[70vh] w-full max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
       <span className="grid h-16 w-16 place-items-center rounded-3xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-200">
         <LifeBuoy className="h-7 w-7" />
       </span>

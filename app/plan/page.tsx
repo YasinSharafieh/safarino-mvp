@@ -998,7 +998,7 @@ export default function PlanPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main dir="rtl" className="relative min-h-screen overflow-hidden px-4 pb-32 pt-6 print:bg-white print:p-0 print:text-black sm:px-6 lg:px-8">
+      <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 pb-32 pt-6 print:bg-white print:p-0 print:text-black sm:px-6 lg:px-8">
         <style>{`@page { size: A4; margin: 14mm 12mm; }
 @media print {
   body { background: white !important; color: black !important; }

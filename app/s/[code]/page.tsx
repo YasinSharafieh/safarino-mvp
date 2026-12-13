@@ -69,7 +69,7 @@ export default async function SharedPlanPage(props: PageProps) {
   const createdAt = trip.createdAt.slice(0, 10);
 
   return (
-    <main dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
+    <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />

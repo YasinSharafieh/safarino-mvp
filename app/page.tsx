@@ -166,7 +166,7 @@ export default function HomePage() {
   const [openFaq, setOpenFaq] = useState(0);
 
   return (
-    <main className="relative overflow-hidden">
+    <main id="main" className="relative overflow-hidden">
       <SnapshotKeeper />
       {/* ---------------------------------------------------- background */}
       <div className="pointer-events-none absolute inset-0 -z-10">

@@ -92,6 +92,17 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <ServiceWorkerRegistrar />
         <ScrollProgress />
         <Reveal />
+        {/*
+          A keyboard or screen-reader traveller lands on the header links first on
+          every one of the fifteen pages. This link is invisible until it is
+          focused, and jumps straight past the chrome to the page itself.
+        */}
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:right-3 focus:top-3 focus:z-[100] focus:rounded-xl focus:bg-cyan-400 focus:px-4 focus:py-2 focus:text-sm focus:font-black focus:text-slate-950"
+        >
+          رفتن به محتوای اصلی
+        </a>
         <TravelProvider>
           {/* Distinguishes «رفرش» from «رفتن به صفحهٔ دیگر» — one place, one listener. */}
           <InsideNavigationWatcher />

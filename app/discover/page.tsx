@@ -13,8 +13,15 @@ export const metadata: Metadata = {
     "شهرهای پیشنهادی سفرینو برای سفر در ایران: مشهد، اصفهان، شیراز، یزد، کیش، قشم و بیشتر — با جاذبه‌های واقعی، فصل مناسب و تعداد روز پیشنهادی.",
   alternates: { canonical: "/discover" },
   openGraph: {
+    url: "/discover",
     title: "کشف مقصدها · سفرینو",
     description: "کجا برویم؟ شهرها را ببینید، جاذبه‌های واقعی‌شان را بخوانید و برنامهٔ سفر بسازید.",
+    // بدون این، زیرشاخهٔ openGraph در Next کل تصویر و نشانی و نوعِ سطح ریشه را
+    // دور می‌ریخت: لینکِ اشتراک‌گذاری همین صفحه بدون کارت تصویری می‌رفت.
+    type: "website",
+    locale: "fa_IR",
+    siteName: "سفرینو",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "سفرینو — کشف مقصدهای ایران" }],
   },
 };
 
@@ -41,7 +48,7 @@ export default function DiscoverPage() {
   };
 
   return (
-    <main dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
+    <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />
