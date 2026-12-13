@@ -151,7 +151,21 @@ export default function OneClickTrip({ className = "" }: { className?: string })
         ))}
       </div>
 
-      {error ? <p className="mt-2 text-[10px] text-rose-200">{error}</p> : null}
+      {error ? (
+        <div className="mt-2 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] p-2.5">
+          <p className="text-[10px] leading-5 text-rose-200">{error}</p>
+          {/*
+            When the site's own daily AI quota is used up, the traveller was
+            simply refused with no way forward — the key entry lived on another
+            page nobody had been sent to. The way out is now right here.
+          */}
+          {/ظرفیت|سقف|بودجه|کلید/i.test(error) ? (
+            <a href="/status#ai-key" className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-extrabold text-cyan-200 underline decoration-cyan-400/40 underline-offset-4 hover:text-cyan-100">
+              کلید هوش مصنوعی خودت را بگذار و همین حالا ادامه بده
+            </a>
+          ) : null}
+        </div>
+      ) : null}
 
       <AnimatePresence>
         {plan ? (

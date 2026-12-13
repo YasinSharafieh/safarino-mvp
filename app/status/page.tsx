@@ -196,7 +196,7 @@ export default async function StatusPage() {
         </div>
       </section>
 
-      <section className="mt-5">
+      <section className="mt-5 scroll-mt-24" id="ai-key">
         <AiKeySettings />
       </section>
 

@@ -1164,13 +1164,13 @@ export default function AccommodationPage() {
             secondary={{ label: "بدون اقامتگاه ادامه بده", onClick: () => chooseStatus("skipped") }}
           />
 
-          <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="glass relative mt-10 overflow-hidden p-6 text-center sm:p-9">
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_100%,rgba(6,182,212,0.18),transparent_60%)]" />
-            <div className="relative"><span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200"><Sparkles className="h-3.5 w-3.5" />حمل‌ونقل و اقامت در یک وضعیت مشترک</span><h2 className="mt-4 text-2xl font-black text-white">آماده برای برنامهٔ نهایی سفر</h2><p className="mx-auto mt-3 max-w-xl text-xs leading-7 text-slate-400">انتخاب اقامت یا ردکردن این مرحله ذخیره می‌شود و هزینهٔ واقعی آن به برنامه و بودجهٔ مرحلهٔ بعد منتقل خواهد شد.</p>
-              {choice ? <a href="/plan" className="btn-primary mx-auto mt-7 w-full max-w-xl !px-8 !py-4 text-sm shadow-glow sm:text-base"><Sparkles className="h-5 w-5" />ادامه به برنامهٔ سفر<ArrowLeft className="h-5 w-5" /></a> : <p className="mx-auto mt-7 max-w-xl rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-6 text-slate-400">برای ادامه، یک اقامتگاه انتخاب کن یا یکی از گزینه‌های «از قبل رزرو کردم» و «بدون اقامتگاه» را ثبت کن.</p>}
-              {selected && <p className="mt-4 text-[11px] text-emerald-300">{String(selected.name)} · {formatToman(Number(selected.cost) || 0)}</p>}
-            </div>
-          </motion.section>
+          {/*
+            This page used to close with the *same* offer three times over: the
+            NextStepBar above, then a big card that repeated it, then a paragraph
+            that repeated the card. A traveller scrolling to the end read one
+            sentence three times. The bar is the only one that is interactive, so
+            it is the only one that stayed.
+          */}
         </div>
       </main>
     </MotionConfig>

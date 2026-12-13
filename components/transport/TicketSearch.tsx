@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { faText } from "@/lib/persian-text";
 import { motion } from "framer-motion";
 import CompanionAdvice from "@/components/CompanionAdvice";
 import PriceWatch, { type PriceTrendView } from "@/components/PriceWatch";
@@ -291,12 +292,20 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
           (offer.title || "").trim() ||
           (raw.operator || "").trim() ||
           (mode === "plane" ? "پرواز" : mode === "train" ? "قطار" : "اتوبوس");
-        const service = (offer.subtitle || raw.serviceLabel || "").trim();
+        /*
+         * The operator's own text arrives in Arabic letters («اتوبوسي», «كوير»).
+         * Every other Persian string on the site goes through faText; this one
+         * did not, so the fare list was the only place on the product with
+         * Arabic spelling. It is typeset here, at the single boundary where the
+         * provider's words enter the page.
+         */
+        const service = faText((offer.subtitle || raw.serviceLabel || "").trim());
+        const operatorName = faText(operator);
         // The company stays the headline; the service (train number, cabin,
         // bus class) is kept as its own line so nothing is invented.
         return {
           ...offer,
-          title: operator,
+          title: operatorName,
           subtitle: service && service !== operator ? service : "",
           logoUrl: offer.logoUrl || null,
         };
