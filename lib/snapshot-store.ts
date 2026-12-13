@@ -83,7 +83,17 @@ export async function readWithRefresh<T>(
     return { snapshot: { value: fresh, storedAt: new Date().toISOString(), age: "fresh" }, source: "fresh-cache", refreshed: null };
   }
 
-  const stale = await readStaleSnapshot<T>(base);
+  const staleRaw = await readStaleSnapshot<T>(base);
+  /*
+   * A remembered *failure* is not a remembered answer.
+   *
+   * The stale copy exists so a traveller sees yesterday's prices instantly. If
+   * what was stored is itself «the provider did not answer», showing it would
+   * turn one bad minute into a dead route for as long as the copy lives — the
+   * exact complaint this round is about. Such a copy is ignored and the real
+   * crawl happens now, in front of the traveller.
+   */
+  const stale = staleRaw && options.worthKeeping && !options.worthKeeping(staleRaw.value) ? null : staleRaw;
   const refreshTask = async () => {
     try {
       const value = await refresh();

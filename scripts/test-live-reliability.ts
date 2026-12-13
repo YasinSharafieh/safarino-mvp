@@ -78,6 +78,8 @@ async function main() {
   check("alibaba goes through withRetry", alibaba.includes("withRetry("));
   check("every alibaba call now goes through the shared retry", alibaba.includes("onceAlibaba") && alibaba.includes("withRetry("));
 
+  const transport = read("lib/transport-search.ts");
+
   /* ── 6. the screens retry once, and never blame the server ────────────── */
   const tickets = read("components/transport/TicketSearch.tsx");
   check("ticket page retries by itself once", tickets.includes("retriedOnce"));
@@ -103,7 +105,8 @@ async function main() {
   const store = read("lib/snapshot-store.ts");
   check("the store can tell a good answer from a bad one", store.includes("worthKeeping"));
   check("a bad refresh is stored short, not long", store.includes("Math.min(120, options.ttlSeconds)"));
-  const transport = read("lib/transport-search.ts");
+  check("a remembered failure is never served as an answer", store.includes("worthKeeping(staleRaw.value)") || store.includes("!options.worthKeeping(staleRaw.value)"));
+  check("the ticket snapshot key changed so poisoned copies are gone", transport.includes('snapshotKey("transport-v5"'));
   check("the ticket search passes its own rule to the store", transport.includes("worthKeeping,"));
   check("alibaba gets a budget longer than its own poll loop", /totalMs: 45_000/.test(alibaba));
 

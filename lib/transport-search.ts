@@ -94,12 +94,16 @@ export async function ticketAvailability(
 
 export async function searchTransport(input: TransportSearchInput): Promise<{ payload: TransportSearchPayload; source: string; savedAt?: string }> {
   /**
-   * v4 throws away every copy saved before the ticket lists learned to carry the
+   * v5 throws away every copy — including the failures that v4 was allowed to
+   * store for twelve hours: those entries are what made a route look dead long
+   * after the provider had recovered.
+   *
+   * v4 threw away every copy saved before the ticket lists learned to carry the
    * operator's own facts. A snapshot is a payload, not a query: without this the
    * twelve-hour copy of an old-shape answer would keep the enrichment invisible
    * for hours after the deploy, on exactly the routes people look at most.
    */
-  const base = snapshotKey("transport-v4", {
+  const base = snapshotKey("transport-v5", {
     mode: input.mode,
     origin: input.origin,
     destination: input.destination,
