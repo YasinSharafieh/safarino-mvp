@@ -404,7 +404,17 @@ export async function searchMultiProviderAccommodation(input: AccommodationSearc
         status: "not_supported",
         count: 0,
         found: 0,
-        message: input.kind === "hotel" ? "در این مرحله برای جستجوی ویلا و اقامتگاه استفاده می‌شود." : "در این مرحله برای جستجوی هتل استفاده می‌شود.",
+        /*
+         * This row used to say «در این مرحله برای جستجوی ویلا و اقامتگاه استفاده
+         * می‌شود» — the same sentence on every hotel search, repeated for every
+         * provider that does not sell hotels, which read like an instruction and
+         * told the traveller nothing. It now says what is true: this source does
+         * not carry this kind of stay, and the sources that do are above it.
+         */
+        message:
+          input.kind === "hotel"
+            ? "این منبع هتل نمی‌فروشد؛ ویلا و اقامتگاه دارد."
+            : "این منبع اقامتگاه نمی‌فروشد؛ هتل دارد.",
       });
       continue;
     }
