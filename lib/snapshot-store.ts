@@ -63,7 +63,20 @@ export async function writeSnapshot<T>(base: string, value: T, ttlSeconds: numbe
 export async function readWithRefresh<T>(
   base: string,
   refresh: () => Promise<T | null>,
-  options: { ttlSeconds: number; keepSeconds?: number },
+  options: {
+    ttlSeconds: number;
+    keepSeconds?: number;
+    /**
+     * «آیا این پاسخ ارزش نگه‌داشتن دارد؟»
+     *
+     * Without this, a crawl that failed wrote its *failed* payload into the
+     * twelve-hour copy — and every traveller who came after read that stored
+     * failure as «just-fetched». A bad minute blanked the route for half a day.
+     * An answer that is only worth two minutes is stored for two minutes, and
+     * is never allowed to overwrite a good one in the long copy.
+     */
+    worthKeeping?: (value: T) => boolean;
+  },
 ): Promise<{ snapshot: Snapshot<T> | null; source: SnapshotSource; refreshed: (() => Promise<void>) | null }> {
   const fresh = await readFreshSnapshot<T>(base);
   if (fresh !== null) {
@@ -75,7 +88,13 @@ export async function readWithRefresh<T>(
     try {
       const value = await refresh();
       if (value !== null && value !== undefined) {
-        await writeSnapshot(base, value, options.ttlSeconds, options.keepSeconds);
+        const good = options.worthKeeping ? options.worthKeeping(value) : true;
+        await writeSnapshot(
+          base,
+          value,
+          good ? options.ttlSeconds : Math.min(120, options.ttlSeconds),
+          good ? options.keepSeconds : Math.min(600, options.keepSeconds ?? 600),
+        );
       }
     } catch {
       // A failed refresh must never remove the last good snapshot.

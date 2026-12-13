@@ -109,9 +109,13 @@ export async function searchTransport(input: TransportSearchInput): Promise<{ pa
     children: input.children,
     infants: input.infants,
   });
+  /* An empty or failed answer is never kept the way a good one is. */
+  const worthKeeping = (payload: TransportSearchPayload) =>
+    payload.offers.length > 0 && payload.providerStatuses.every((status) => status.status === "ok");
   const saved = await readWithRefresh<TransportSearchPayload>(base, async () => crawlTransport(input), {
     ttlSeconds: TRANSPORT_FRESH_SECONDS,
     keepSeconds: TRANSPORT_KEEP_SECONDS,
+    worthKeeping,
   });
   if (saved.snapshot) {
     if (saved.source === "stale-cache" && saved.refreshed) void saved.refreshed();
@@ -127,12 +131,12 @@ export async function searchTransport(input: TransportSearchInput): Promise<{ pa
    * blanked the ticket list for half a day, even after the provider recovered.
    * A poor answer is kept for ten minutes only, and asked again after that.
    */
-  const worthKeeping = live.offers.length > 0 && live.providerStatuses.every((status) => status.status === "ok");
+  const isGood = worthKeeping(live);
   await writeSnapshot(
     base,
     live,
-    worthKeeping ? TRANSPORT_FRESH_SECONDS : 120,
-    worthKeeping ? TRANSPORT_KEEP_SECONDS : 600,
+    isGood ? TRANSPORT_FRESH_SECONDS : 120,
+    isGood ? TRANSPORT_KEEP_SECONDS : 600,
   );
   return { payload: live, source: "live" };
 }

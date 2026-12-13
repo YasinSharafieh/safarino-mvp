@@ -98,6 +98,15 @@ async function main() {
   check("the stay page keeps its «saved copy» flag", stays.includes("fromSavedCopy"));
   check("the ticket route reports where an answer came from", read("app/api/providers/transport/search/route.ts").includes("fromStore"));
 
+
+  /* ── 9. a failed crawl is never stored as a twelve-hour answer ────────── */
+  const store = read("lib/snapshot-store.ts");
+  check("the store can tell a good answer from a bad one", store.includes("worthKeeping"));
+  check("a bad refresh is stored short, not long", store.includes("Math.min(120, options.ttlSeconds)"));
+  const transport = read("lib/transport-search.ts");
+  check("the ticket search passes its own rule to the store", transport.includes("worthKeeping,"));
+  check("alibaba gets a budget longer than its own poll loop", /totalMs: 45_000/.test(alibaba));
+
   if (failed) {
     console.log(`\n❌ ${failed} بررسی شکست خورد`);
     process.exit(1);

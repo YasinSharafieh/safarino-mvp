@@ -103,7 +103,7 @@ export async function alibabaRequest(path: string, init?: { body?: unknown }): P
    * grow, and only transient faults are asked again.
    */
   return withRetry((attemptTimeoutMs, signal) => onceAlibaba(path, init, attemptTimeoutMs, signal), {
-    policy: { attempts: 3, baseDelayMs: 250, totalMs: 26_000, attemptTimeoutMs: 12_000 },
+    policy: { attempts: 3, baseDelayMs: 250, totalMs: 45_000, attemptTimeoutMs: 18_000 },
   });
 }
 
