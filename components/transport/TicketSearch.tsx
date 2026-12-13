@@ -304,7 +304,6 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       const outbound = (data.offers || []).map(label);
       const returning = (data.returningOffers || []).map(label);
       setOffers(outbound);
-      listMode.current = mode;
       setReturnOffers(returning);
       setStatuses(data.providerStatuses || []);
       setDuplicates(data.duplicateCount || 0);
@@ -337,7 +336,6 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       }
     } catch (caught) {
       setOffers([]);
-      listMode.current = mode;
       setReturnOffers([]);
       onCheapestChange(mode, null);
       const timedOut = caught instanceof Error && (caught.name === "TimeoutError" || caught.name === "AbortError");
@@ -644,62 +642,16 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   }, [mode, ticketBudget.remaining, visible]);
 
   /**
-   * «بهترین انتخاب برای تو» must be a real chose, not a badge.
+   * The suggestion points; it never presses the button.
    *
-   * The list used to recommend a ticket with a green label while the trip kept
-   * whatever was stored before — so the site said «پیشنهاد من» about a row that
-   * was not in the itinerary, and a traveller who pressed «ادامه» carried a
-   * different (or no) ticket into the next five steps. Now the recommendation is
-   * written into the shared trip exactly once per search, and only when the
-   * traveller has not already picked something themselves for this very list.
+   * Safarino used to *write* its best-for-budget ticket into the shared trip the
+   * moment a list arrived, so a traveller who never touched a row still carried
+   * a ticket — often not the one they would have chosen, and sometimes with the
+   * two legs disagreeing with what was on screen. The rule now is the one the
+   * owner asked for: the AI may *point* at a row and price it against the money
+   * left, but only the traveller selects it — per leg, by pressing the button on
+   * that suggestion (or «انتخاب این بلیت» on any row). Nothing is chosen for them.
    */
-  const autoApplied = useRef<string>("");
-  /**
-   * The mode whose results are currently in `offers`.
-   *
-   * Switching from bus to plane re-renders this component with the old list still
-   * in state for one beat; without this stamp the automatic choice could pick a
-   * *bus* row while the plane panel was opening, and the trip would be marked
-   * «plane» with a bus ticket inside. The stamp makes that impossible: we only
-   * choose from a list we know belongs to the vehicle on screen.
-   */
-  const listMode = useRef<string>("");
-  useEffect(() => {
-    if (loading || error || !visible.length) return;
-    if (listMode.current !== mode) return;
-    const best = recommendation.option;
-    if (!best) return;
-    const offer = visible.find((row) => row.id === best.id);
-    if (!offer) return;
-    const thisLeg = activeLeg === "return" ? "return" : "outbound";
-    /**
-     * A leg the traveller has already answered is not overwritten by us — and
-     * that is checked for *this* leg only. The return leg being open must never
-     * stop the outbound suggestion, and an existing outbound pick must never
-     * block the return one: the two legs are independent decisions.
-     */
-    const alreadyPicked = selectedIds?.[thisLeg] || (thisLeg === "outbound" ? selectedId : undefined);
-    if (alreadyPicked && visible.some((row) => row.id === alreadyPicked)) return;
-    // One automatic choice per search (per leg) — after that the traveller is in charge.
-    const searchKey = `${mode}:${travelData.departureDate}:${travelData.returnDate}:${activeLeg}:${visible.length}:${best.id}`;
-    if (autoApplied.current === searchKey) return;
-    const total = totalFor(offer);
-    if (total === null) return;
-    autoApplied.current = searchKey;
-    onSelect({
-      mode,
-      total,
-      unitPrice: offer.priceToman,
-      leg: thisLeg,
-      offerId: offer.id,
-      offerTitle: thisLeg === "return" ? `برگشت · ${offer.title}` : offer.title,
-      provider: offer.provider || "alibaba",
-      providerLabel: PROVIDER_LABELS[offer.provider || "alibaba"],
-      bookingUrl: offer.bookingUrl,
-      fetchedAt: fetchedAt || undefined,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, error, visible, recommendation.option?.id, selectedId, selectedIds?.outbound, selectedIds?.return, mode, activeLeg, travelData.departureDate, travelData.returnDate]);
 
   const priceCeiling = useMemo(
     () => legOffers.reduce((max, offer) => Math.max(max, offer.priceToman), 0),
@@ -883,6 +835,12 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       {roundTrip && returnMissing && offers.length ? (
         <p className="border-b border-amber-400/20 bg-amber-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-amber-100">
           بلیت رفت انتخاب شده، ولی برگشت هنوز نه. رفت چیزی را از دست نداده — از تب «برگشت» یک بلیت برای تاریخ بازگشت انتخاب کن.
+        </p>
+      ) : null}
+
+      {!loading && (offers.length > 0 || returnOffers.length > 0) && !selectedIds?.outbound && !selectedIds?.return && !selectedId ? (
+        <p className="border-b border-cyan-400/20 bg-cyan-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-cyan-100">
+          هنوز هیچ بلیتی انتخاب نکرده‌ای. <b>رفت و برگشت دو انتخاب جدا هستند</b> — روی «انتخاب این بلیت» هر مسیر که خواستی بزن؛ اگر بلیت نمی‌خواهی، از دکمهٔ «این مرحله را رد کن» پایین صفحه بگذر.
         </p>
       ) : null}
 
@@ -1128,9 +1086,37 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         ) : null}
         {recommendation.option ? (
           <div className={`border-b p-3.5 ${recommendation.fits ? "border-emerald-400/20 bg-emerald-400/[0.05]" : "border-turquoise-400/25 bg-turquoise-400/[0.05]"}`}>
-            <p className="text-[10.5px] leading-6 text-slate-300">
-              <b className="text-emerald-200">پیشنهاد من: </b>
-              {recommendation.reason} برای بلیت‌ها حدود {money(Math.max(0, ticketBudget.remaining))} از بودجهٔ {money(ticketBudget.totalBudget)} در نظر گرفته شده؛ بقیهٔ بودجه صرف اقامت، غذا و بازدید می‌شود.
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <p className="min-w-[14rem] flex-1 text-[10.5px] leading-6 text-slate-300">
+                <b className="text-emerald-200">پیشنهاد هوش مصنوعی برای {activeLeg === "return" ? "برگشت" : "رفت"}: </b>
+                {recommendation.reason} برای بلیت‌ها حدود {money(Math.max(0, ticketBudget.remaining))} از بودجهٔ {money(ticketBudget.totalBudget)} در نظر گرفته شده؛ بقیهٔ بودجه صرف اقامت، غذا و بازدید می‌شود.
+              </p>
+              {(() => {
+                /**
+                 * The suggestion becomes a real choice only when the traveller
+                 * says yes — and only for the leg that is open. The button is the
+                 * whole point of this round: the AI advises, the traveller decides.
+                 */
+                const suggested = visible.find((row) => row.id === recommendation.option?.id);
+                if (!suggested) return null;
+                const already = (activeLeg === "return" ? selectedIds?.return : selectedIds?.outbound || selectedId) === suggested.id;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => choose(suggested)}
+                    aria-pressed={already}
+                    className={`shrink-0 rounded-xl px-3 py-2 text-[10.5px] font-extrabold transition ${
+                      already ? "bg-emerald-300 text-slate-950" : "border border-emerald-300/40 bg-emerald-400/15 text-emerald-100 hover:bg-emerald-400/25"
+                    }`}
+                  >
+                    {already ? <Check className="ml-1 inline h-3.5 w-3.5" /> : null}
+                    {already ? "انتخاب شد" : `همین را برای ${activeLeg === "return" ? "برگشت" : "رفت"} انتخاب کن`}
+                  </button>
+                );
+              })()}
+            </div>
+            <p className="mt-1.5 text-[9px] leading-5 text-slate-500">
+              هیچ بلیتی خودکار انتخاب نمی‌شود؛ رفت و برگشت هر کدام جداگانه با فشار تو ثبت می‌شوند.
             </p>
           </div>
         ) : null}

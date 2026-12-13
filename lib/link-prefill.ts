@@ -43,8 +43,15 @@ export type LinkPrefill = {
   roundTrip: boolean;
   /** The home-page package this link came from, if any. */
   packageId?: string;
-  /** The exact ticket and room the package was built from. */
+  /**
+   * The exact tickets and room the package was built from.
+   *
+   * The outbound and the return are two real fares read from the provider, and
+   * they travel as two parameters (`tkt` / `rt`): a round trip is two
+   * independent decisions, so neither leg can be reconstructed from the other.
+   */
   ticket?: PrefilledTicket;
+  returnTicket?: PrefilledTicket;
   stay?: PrefilledStay;
 };
 
@@ -136,6 +143,7 @@ export function parseTripLink(search: string): LinkPrefill | null {
 
   const packageId = str(params.get("pkg"), 40);
   const ticket = readTicket(params.get("tkt"));
+  const returnTicket = readTicket(params.get("rt"));
   const stay = readStay(params.get("stay"));
 
   if (!origin && !destination && !departureDate && !returnDate && !mode && !ticket) return null;
@@ -154,6 +162,7 @@ export function parseTripLink(search: string): LinkPrefill | null {
     ...(mode ? { mode } : {}),
     ...(packageId ? { packageId } : {}),
     ...(ticket ? { ticket } : {}),
+    ...(returnTicket ? { returnTicket } : {}),
     ...(stay ? { stay } : {}),
     roundTrip,
   };

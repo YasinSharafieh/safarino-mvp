@@ -141,21 +141,32 @@ function cheapest(offers: TransportOffer[]): TransportOffer | null {
  * The link that carries the *chosen* trip, not just the route.
  *
  * The ticket and the room the package was built from travel with the link, so
- * the next step opens with exactly that bus and that hotel already selected —
- * and the traveller can still change either of them.
+ * the day-plan step opens with exactly that bus, that return bus and that hotel
+ * already selected — and the traveller can still change any of them.
+ *
+ * Two fares, two parameters: a round trip is two independent decisions, so the
+ * outbound (`tkt`) and the return (`rt`) are sent as separate real tickets and
+ * never rebuilt one from the other.
  */
-function continueUrl(pkg: Omit<TripPackage, "continueUrl">): string {
-  const ticket = {
-    mode: pkg.ticket.mode,
-    operator: pkg.ticket.operator,
-    service: pkg.ticket.serviceLabel,
-    priceToman: pkg.ticket.priceToman,
-    provider: pkg.ticket.providerLabel,
-    providerLabel: pkg.ticket.providerLabel,
-    bookingUrl: pkg.ticket.bookingUrl,
-    departure: pkg.ticket.departure,
-    arrival: pkg.ticket.arrival,
+function prefillTicket(offer: TransportOffer, mode: TransportMode, providerLabel: string) {
+  return {
+    mode,
+    operator: offer.operator,
+    service: offer.serviceLabel,
+    priceToman: offer.priceToman,
+    provider: providerLabel,
+    providerLabel,
+    bookingUrl: offer.bookingUrl,
+    departure: offer.departure,
+    arrival: offer.arrival,
   };
+}
+
+function continueUrl(
+  pkg: Omit<TripPackage, "continueUrl">,
+  outboundTicket: ReturnType<typeof prefillTicket>,
+  returnTicket: ReturnType<typeof prefillTicket> | null,
+): string {
   const stay = {
     name: pkg.stay.name,
     typeLabel: pkg.stay.typeLabel,
@@ -169,7 +180,7 @@ function continueUrl(pkg: Omit<TripPackage, "continueUrl">): string {
     bookingUrl: pkg.stay.bookingUrl,
     nights: pkg.nights,
   };
-  const query = new URLSearchParams({
+  const params: Record<string, string> = {
     from: pkg.origin,
     to: pkg.destination,
     date: pkg.departureDate,
@@ -178,10 +189,16 @@ function continueUrl(pkg: Omit<TripPackage, "continueUrl">): string {
     adults: String(pkg.travellers),
     nights: String(pkg.nights),
     pkg: pkg.id,
-    tkt: JSON.stringify(ticket),
+    tkt: JSON.stringify(outboundTicket),
     stay: JSON.stringify(stay),
-  });
-  return `/transport?${query.toString()}`;
+  };
+  if (returnTicket) params.rt = JSON.stringify(returnTicket);
+  /**
+   * The package lands the traveller directly on «برنامهٔ روزها» — step ۴, the
+   * screen the owner asked for: the deal is already chosen, and the day plan
+   * opens ready to edit the ticket or the room from there.
+   */
+  return `/plan?${new URLSearchParams(params).toString()}`;
 }
 
 function withDeadline<T>(task: Promise<T>, ms: number): Promise<T | null> {
@@ -348,7 +365,15 @@ async function buildPackage(
       fetchedAt: new Date().toISOString(),
       fromStoredCopy: false,
     } satisfies Omit<TripPackage, "continueUrl">;
-    return { ...draft, continueUrl: continueUrl(draft) };
+    const linkMode = payload?.mode ?? entry.mode;
+    return {
+      ...draft,
+      continueUrl: continueUrl(
+        draft,
+        prefillTicket(outbound, linkMode, ticket.providerLabel),
+        inbound ? prefillTicket(inbound, linkMode, ticket.providerLabel) : null,
+      ),
+    };
   };
 
   // A saved package is served instantly. On a cold key the package is built

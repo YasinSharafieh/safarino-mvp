@@ -730,34 +730,14 @@ export default function AccommodationPage() {
   }, [filteredGroups, stayBudget.remaining]);
 
   /**
-   * «پیشنهاد من» is a real decision, recorded where the rest of the site reads it.
+   * «پیشنهاد من» یک اشاره است، نه یک اقدام.
    *
-   * It used to be a badge on a card: the list named a best room while the trip
-   * still said «اقامتگاه هنوز انتخاب نشده», so the next step opened with nothing
-   * and the price never reached the budget. The best room is now written into the
-   * shared trip once per list — never over a choice the traveller already made,
-   * and only while the recommendation is still inside the filtered list on screen.
+   * پیش از این، صفحهٔ اقامتگاه بهترین اتاق را خودش در سفر می‌نوشت؛ مسافری که
+   * هیچ کارتی را لمس نکرده بود هم اتاقی انتخاب‌شده داشت. قاعدهٔ این دور، همان
+   * چیزی است که صاحب محصول خواست: سایت فقط اشاره می‌کند و در برابر بودجهٔ
+   * باقی‌مانده قیمت می‌گذارد؛ انتخاب را خود مسافر با دکمهٔ همان پیشنهاد (یا
+   * هر کارت دیگر) انجام می‌دهد.
    */
-  const autoAppliedStay = useRef<string>("");
-  useEffect(() => {
-    if (loading || error || !filteredGroups.length || fromSavedCopy) return;
-    const best = recommendation.option;
-    if (!best) return;
-    const offer = filteredGroups.flatMap((group) => group.offers).find((row) => row.id === best.id);
-    if (!offer) return;
-    if (selectedId && filteredGroups.some((group) => group.offers.some((row) => row.id === selectedId))) return;
-    /**
-     * A room the traveller already chose — from a package, or from an earlier
-     * search — is a decision, even when this particular answer does not list it.
-     * Nothing automatic may replace it.
-     */
-    if (selectedId) return;
-    const key = `${kind}:${city}:${checkIn}:${checkOut}:${filteredGroups.length}:${best.id}`;
-    if (autoAppliedStay.current === key) return;
-    autoAppliedStay.current = key;
-    selectOffer(offer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, error, filteredGroups, recommendation.option?.id, selectedId, fromSavedCopy, kind, city, checkIn, checkOut]);
 
   function resetFilters() {
     setNameQuery("");
@@ -1062,10 +1042,31 @@ export default function AccommodationPage() {
                     ) : null}
                     {!loading && recommendation.option && filteredGroups.length ? (
                       <div className={`mb-5 rounded-2xl border p-4 ${recommendation.fits ? "border-emerald-400/25 bg-emerald-400/[0.06]" : "border-turquoise-400/30 bg-turquoise-400/[0.06]"}`}>
-                        <p className="flex items-center gap-2 text-xs font-black text-white"><Sparkles className="h-4 w-4 text-emerald-300" />بهترین انتخاب برای تو</p>
-                        <p className="mt-2 text-[11px] leading-6 text-slate-300">
-                          {recommendation.reason} بعد از حمل‌ونقل، حدود {formatToman(Math.max(0, stayBudget.remaining))} از بودجه برای اقامت مانده است؛ غذا و خرج روزانه از این عدد جدا حساب شده.
-                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="min-w-[14rem] flex-1">
+                            <p className="flex items-center gap-2 text-xs font-black text-white"><Sparkles className="h-4 w-4 text-emerald-300" />پیشنهاد هوش مصنوعی برای اقامت</p>
+                            <p className="mt-2 text-[11px] leading-6 text-slate-300">
+                              {recommendation.reason} بعد از حمل‌ونقل، حدود {formatToman(Math.max(0, stayBudget.remaining))} از بودجه برای اقامت مانده است؛ غذا و خرج روزانه از این عدد جدا حساب شده.
+                            </p>
+                          </div>
+                          {(() => {
+                            /** The suggestion is only advice; the traveller presses the button. */
+                            const suggested = filteredGroups.flatMap((group) => group.offers).find((row) => row.id === recommendation.option?.id);
+                            if (!suggested) return null;
+                            const already = selectedId === suggested.id;
+                            return (
+                              <button
+                                type="button"
+                                onClick={() => selectOffer(suggested)}
+                                aria-pressed={already}
+                                className={`shrink-0 rounded-xl px-3 py-2 text-[10.5px] font-extrabold transition ${already ? "bg-emerald-300 text-slate-950" : "border border-emerald-300/40 bg-emerald-400/15 text-emerald-100 hover:bg-emerald-400/25"}`}
+                              >
+                                {already ? "انتخاب شد" : "همین اقامتگاه را انتخاب کن"}
+                              </button>
+                            );
+                          })()}
+                        </div>
+                        <p className="mt-1.5 text-[9px] leading-5 text-slate-500">هیچ اقامتگاهی خودکار انتخاب نمی‌شود؛ انتخاب را خودت تأیید می‌کنی.</p>
                       </div>
                     ) : null}
                     {loading ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="glass h-[29rem] animate-pulse p-5"><div className="h-52 rounded-2xl bg-white/5" /><div className="mt-5 h-5 w-2/3 rounded bg-white/5" /><div className="mt-3 h-4 w-1/2 rounded bg-white/5" /></div>)}</div> : filteredGroups.length ? (

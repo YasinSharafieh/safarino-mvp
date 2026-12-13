@@ -55,6 +55,8 @@ import TimelineSchematic, { type SchematicStep } from "@/components/TimelineSche
 import { readPlanPlaces, togglePlanPlace, clearPlanPlaces, type PlanPlace } from "@/lib/plan-places";
 import { cityPoint } from "@/lib/iran-cities";
 import { chosenTransport, transportHeadline } from "@/lib/transport-selection";
+import { parseTripLink } from "@/lib/link-prefill";
+import { packageTravel } from "@/lib/package-apply";
 import { tripCostBreakdown, costTableFootnote } from "@/lib/trip-costs";
 import { ticketStayCheck } from "@/lib/ticket-timing";
 import TripCostTable from "@/components/TripCostTable";
@@ -303,6 +305,37 @@ export default function PlanPage() {
   useEffect(() => {
     setChosenPlaces(readPlanPlaces());
   }, []);
+
+  /**
+   * A «پیشنهاد ویژه» opens right here, already chosen.
+   *
+   * The owner asked that picking a suggested trip land on «برنامهٔ روزها» with
+   * the package's own tickets (outbound *and* return) and room already selected —
+   * editable from this page. The exact link is remembered as a whole, not a bare
+   * flag: a *different* package clicked later still applies, while a refresh of
+   * the same link never undoes the traveller's own edits.
+   */
+  useEffect(() => {
+    if (!isHydrated) return;
+    let applied = false;
+    try {
+      applied = window.sessionStorage.getItem("safarino-plan-link-v1") === window.location.search;
+    } catch {
+      applied = false;
+    }
+    if (applied) return;
+    const prefill = parseTripLink(window.location.search);
+    if (!prefill) return;
+    setTravelData((current) => {
+      const patch = packageTravel(prefill, current);
+      return patch ? { ...current, ...patch } : current;
+    });
+    try {
+      window.sessionStorage.setItem("safarino-plan-link-v1", window.location.search);
+    } catch {
+      // A blocked storage only means the link is applied again on refresh.
+    }
+  }, [isHydrated, setTravelData]);
 
   const chosenIds = useMemo(() => new Set(chosenPlaces.map((place) => place.id)), [chosenPlaces]);
 

@@ -19,6 +19,8 @@ import { readFileSync } from "node:fs";
 import { bestForBudget } from "../lib/budget-fit";
 import { chosenTransport, transportHeadline } from "../lib/transport-selection";
 import { tripStatus } from "../lib/trip-status";
+import { parseTripLink } from "../lib/link-prefill";
+import { packageTravel } from "../lib/package-apply";
 
 /* ── 1. A recommendation always names exactly one real option ─────────────── */
 
@@ -91,26 +93,38 @@ assert.equal(byName!.id, "jabama:998877");
 
 /* ── 5. The code itself keeps these three promises ────────────────────────── */
 
-const ticketSearch = readFileSync(new URL("../components/transport/TicketSearch.tsx", import.meta.url), "utf8");
-assert.match(ticketSearch, /autoApplied/, "پیشنهاد بلیت باید یک بار و واقعاً انتخاب شود");
 /**
- * Round 54 made the guard per leg instead of one shared id: the same promise,
- * checked for the outbound and the return separately — and now it can never be
- * satisfied by the *other* leg's choice by accident.
+ * Round 55 — «هوش مصنوعی اشاره می‌کند، مسافر انتخاب می‌کند».
+ *
+ * The owner's correction: «تو قسمت بلیط‌ها ما نباید خودمون برای کاربر پیش‌فرض
+ * انتخاب کنیم… گزینهٔ انتخاب با هوش مصنوعی را گذاشتیم اما خودمون نباید خودکار
+ * انتخاب کنیم.» So the promise flips. Instead of asserting that a suggestion is
+ * *applied* once, we now assert that it is *never* applied on its own: no
+ * `autoApplied`/`listMode` writer survives, and the suggestion is offered as a
+ * button the traveller presses — per leg, for رفت and برگشت separately.
  */
-assert.match(ticketSearch, /const alreadyPicked = selectedIds\?\.\[thisLeg\]/, "انتخاب خود مسافر هرگز با پیشنهاد بازنویسی نشود");
-assert.match(ticketSearch, /if \(alreadyPicked && visible\.some\(\(row\) => row\.id === alreadyPicked\)\) return;/, "و این بررسی برای هر مسیر جدا انجام شود");
-assert.match(ticketSearch, /listMode\.current !== mode/, "بلیت یک وسیله هرگز روی وسیلهٔ دیگر نوشته نشود");
+const ticketSearch = readFileSync(new URL("../components/transport/TicketSearch.tsx", import.meta.url), "utf8");
+assert.doesNotMatch(ticketSearch, /autoApplied/, "هیچ بلیتی نباید بدون فشار مسافر در سفر نوشته شود");
+assert.doesNotMatch(ticketSearch, /listMode\.current/, "نوشتن خودکار بلیت روی وسیله‌ها باید حذف شده باشد");
+assert.match(ticketSearch, /recommendation\.option/, "پیشنهاد باید همچنان یک گزینهٔ واقعی را نام ببرد");
+assert.match(ticketSearch, /همین را برای/, "پیشنهاد فقط به‌شکل دکمه‌ای برای رفت/برگشت ارائه شود، نه انتخابِ خودکار");
+assert.match(ticketSearch, /هیچ بلیتی خودکار انتخاب نمی‌شود/, "این قاعده باید در متن خود صفحه هم بازگو شود");
 
 const accommodationPage = readFileSync(new URL("../app/accommodation/page.tsx", import.meta.url), "utf8");
-assert.match(accommodationPage, /autoAppliedStay/, "پیشنهاد اقامتگاه باید یک بار و واقعاً انتخاب شود");
+assert.doesNotMatch(accommodationPage, /autoAppliedStay/, "هیچ اقامتگاهی نباید بدون فشار مسافر در سفر نوشته شود");
 assert.match(accommodationPage, /sameRoom/, "اتاقِ بسته باید با نامش به انتخاب واقعی تبدیل شود");
 assert.match(accommodationPage, /setSelectionMissing\(true\)/, "اتاقی که در این جست‌وجو نیامد پاک نشود، فقط گفته شود");
-assert.match(accommodationPage, /if \(selectedId\) return;/, "انتخاب خود مسافر هرگز با پیشنهاد خودکار عوض نشود");
+assert.match(accommodationPage, /همین اقامتگاه را انتخاب کن/, "پیشنهاد اقامتگاه فقط دکمه‌ای برای تأیید خود مسافر باشد");
+assert.match(accommodationPage, /هیچ اقامتگاهی خودکار انتخاب نمی‌شود/, "این قاعده باید در متن خود صفحه هم بازگو شود");
 
 const transportPage = readFileSync(new URL("../app/transport/page.tsx", import.meta.url), "utf8");
 assert.match(transportPage, /providerStatuses/, "شمارش بلیت باید وضعیت منابع را هم بخواند");
 assert.match(transportPage, /answered/, "«۰ بلیت» فقط وقتی گفته شود که همهٔ منابع واقعاً پاسخ داده باشند");
+/**
+ * A traveller who wants no ticket at all must never be trapped: انتخاب‌نکردن هم
+ * یک تصمیم است، پس مرحله باید «رد کردن» داشته باشد و نه فقط دکمهٔ قفل‌شده.
+ */
+assert.match(transportPage, /رد کردن بلیت و رفتن به اقامتگاه/, "رد کردن مرحلهٔ بلیت باید ممکن باشد، نه بن‌بست");
 
 const plan = readFileSync(new URL("../app/plan/page.tsx", import.meta.url), "utf8");
 assert.match(plan, /بلیت انتخاب‌شده برای این سفر/, "برنامهٔ سفر هم باید همان بلیت انتخاب‌شده را نشان دهد");
@@ -119,5 +133,106 @@ assert.match(plan, /chosenTransport\(transportDetails\)/, "و آن را از ه�
 const itinerary = readFileSync(new URL("../app/itinerary/page.tsx", import.meta.url), "utf8");
 assert.match(itinerary, /بلیت انتخاب‌شده برای این سفر/, "دفترچهٔ سفر باید همان بلیت انتخاب‌شده را نشان دهد");
 assert.match(itinerary, /chosenTransport/, "و آن را از همان منبع بخواند که بقیهٔ صفحه‌ها می‌خوانند");
+
+/* ── 6. A package link becomes a real, already-chosen trip ────────────────── */
+
+/**
+ * Round 55 — «پیشنهاد ویژه مستقیم برود به برنامهٔ روزها».
+ *
+ * The owner asked that pressing a suggested trip land on «برنامهٔ روزها» with
+ * the package's own outbound ticket, return ticket and room already selected —
+ * each leg from its *own* real fare. This section pins that promise end to end:
+ * the link carries two tickets, and the plan page turns them into one real trip.
+ */
+const packageSearch = `?${new URLSearchParams({
+  from: "تهران",
+  to: "کیش",
+  date: "2026-12-20",
+  return: "2026-12-24",
+  mode: "plane",
+  adults: "2",
+  nights: "4",
+  pkg: "tehran-kish-plane-2026-12-20",
+  tkt: JSON.stringify({
+    mode: "plane",
+    operator: "ماهان",
+    service: "پرواز ۴۵۲۰",
+    priceToman: 4_500_000,
+    provider: "alibaba",
+    providerLabel: "علی‌بابا",
+    bookingUrl: "https://www.alibaba.ir/flight-out",
+    departure: "2026-12-20T08:10:00",
+    arrival: "2026-12-20T10:05:00",
+  }),
+  rt: JSON.stringify({
+    mode: "plane",
+    operator: "ماهان",
+    service: "پرواز ۴۵۲۷",
+    priceToman: 4_200_000,
+    provider: "alibaba",
+    providerLabel: "علی‌بابا",
+    bookingUrl: "https://www.alibaba.ir/flight-back",
+    departure: "2026-12-24T19:10:00",
+    arrival: "2026-12-24T21:00:00",
+  }),
+  stay: JSON.stringify({
+    name: "هتل ترنج کیش",
+    typeLabel: "هتل",
+    location: "کیش",
+    provider: "jabama",
+    providerLabel: "جاباما",
+    photo: null,
+    rating: 8.4,
+    pricePerNightToman: 2_000_000,
+    priceTotalToman: 8_000_000,
+    bookingUrl: "https://jabama.com/toranj",
+    nights: 4,
+  }),
+}).toString()}`;
+
+const link = parseTripLink(packageSearch);
+assert.ok(link?.ticket, "بلیت رفت باید از لینک خوانده شود");
+assert.ok(link?.returnTicket, "بلیت برگشت باید جدا از لینک خوانده شود");
+assert.notEqual(link!.ticket!.bookingUrl, link!.returnTicket!.bookingUrl, "رفت و برگشت دو بلیت جدا هستند، نه یکی");
+
+const trip = {
+  origin: "تهران",
+  destination: "",
+  budget: 15,
+  days: 3,
+  departureDate: "",
+  returnDate: "",
+  travelers: 2,
+  children: 0,
+  infants: 0,
+  tripStyle: "",
+  quizResult: "",
+  quizStep: 0,
+  quizAnswers: {},
+  preferredMode: "",
+  tasteMoods: [],
+  transport: null,
+  accommodation: null,
+} as unknown as Parameters<typeof packageTravel>[1];
+
+const applied = packageTravel(link!, trip, { nowIso: "2026-12-13T00:00:00.000Z" });
+assert.ok(applied, "لینک بسته باید به یک سفر واقعی تبدیل شود");
+const appliedTransport = applied!.transport as {
+  outbound: { vehicleId: string; cost: number } | null;
+  return: { vehicleId: string; cost: number } | null;
+};
+assert.equal(appliedTransport.outbound?.cost, 9_000_000, "هزینهٔ رفت = نرخ واحد × مسافران");
+assert.ok(appliedTransport.return, "بلیت برگشت هم باید انتخاب‌شده باشد");
+assert.equal(appliedTransport.return!.cost, 8_400_000, "هزینهٔ برگشت از نرخ واقعی خودش می‌آید، نه از بلیت رفت");
+assert.equal((applied!.accommodation as { status?: string } | null)?.status, "selected", "اقامتگاه بسته باید انتخاب‌شده باشد");
+assert.equal(applied!.destination, "کیش");
+assert.equal(applied!.days, 5, "چهار شب یعنی پنج روز");
+
+const tripPackages = readFileSync(new URL("../lib/trip-packages.ts", import.meta.url), "utf8");
+assert.match(tripPackages, /return `\/plan\?/, "لینک بسته باید مستقیم به «برنامهٔ روزها» برود");
+assert.match(tripPackages, /params\.rt/, "بلیت برگشت باید جدا در لینک بسته سفر کند");
+
+const planPage = readFileSync(new URL("../app/plan/page.tsx", import.meta.url), "utf8");
+assert.match(planPage, /packageTravel/, "صفحهٔ برنامه باید بسته را به انتخاب واقعی و قابل‌ویرایش تبدیل کند");
 
 console.log("✅ round 53: هر پیشنهاد یا واقعاً انتخاب می‌شود یا ادعای انتخاب نمی‌کند");

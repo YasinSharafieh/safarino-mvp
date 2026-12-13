@@ -354,8 +354,29 @@ function TransportPageContent() {
         providerLabel: prefill.ticket.providerLabel,
         bookingUrl: prefill.ticket.bookingUrl,
         fetchedAt: new Date().toISOString(),
+        date: prefill.departureDate || "",
         details: { fromPackage: true, departure: prefill.ticket.departure, arrival: prefill.ticket.arrival },
       });
+      /**
+       * The return is a *separate* fare, not the outbound doubled. A package that
+       * carries a real return ticket writes it onto the return leg only, so a
+       * round trip opens with both tickets already chosen — never one fake one.
+       */
+      if (prefill.returnTicket) {
+        const back = prefill.returnTicket;
+        selectVehicle(back.mode, back.priceToman * travellers, {
+          leg: "return",
+          unitPrice: back.priceToman,
+          offerId: `pkg:${prefill.packageId || back.bookingUrl}:return`,
+          offerTitle: `${back.operator}${back.service ? ` · ${back.service}` : ""}`,
+          provider: back.provider,
+          providerLabel: back.providerLabel,
+          bookingUrl: back.bookingUrl,
+          fetchedAt: new Date().toISOString(),
+          date: prefill.returnDate || "",
+          details: { fromPackage: true, departure: back.departure, arrival: back.arrival },
+        });
+      }
       setPackageTicket(prefill.ticket);
       setMode(prefill.ticket.mode);
     } else if (prefill.mode) {
@@ -771,9 +792,19 @@ function TransportPageContent() {
               : "یک بلیت یا ماشین را انتخاب کن؛ بعد اقامتگاه."
           }
           ready={Boolean(activeSelection)}
-          blockedNote="برای ادامه، یکی از بلیت‌ها را انتخاب کن یا ماشین شخصی را حساب کن."
+          blockedNote="برای ادامه، یکی از بلیت‌ها (رفت یا برگشت) را انتخاب کن، ماشین شخصی را حساب کن، یا اگر بلیت نمی‌خواهی این مرحله را رد کن."
           href="/accommodation"
           ctaLabel="ادامه به اقامتگاه"
+          /**
+           * الگوى «رد کردن»: یک بلیت انتخاب‌نکردن هم یک تصمیم واقعی است، نه
+           * بن‌بست. تا پیش از این، دکمهٔ ادامه با انتخاب‌نکردن قفل می‌شد و
+           * مسافری که نمی‌خواست بلیت بگیرد در همین صفحه گیر می‌افتاد.
+           */
+          secondary={
+            activeSelection
+              ? undefined
+              : { label: "رد کردن بلیت و رفتن به اقامتگاه", onClick: () => window.location.assign("/accommodation") }
+          }
         />
 
         <div className="mx-auto max-w-6xl pb-16 pt-8">
