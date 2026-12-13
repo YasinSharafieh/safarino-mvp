@@ -186,6 +186,10 @@ export default function HomePage() {
               alt=""
               fetchPriority="high"
               decoding="async"
+              /* The photo sits inside a min-height box, but an unsized image still
+                 shifts the hero text on a slow connection; the size is fixed. */
+              width={1600}
+              height={900}
               className="h-full w-full object-cover object-[50%_38%] saturate-[0.85]"
             />
           </picture>
@@ -451,7 +455,7 @@ export default function HomePage() {
         <a href="/discover" className="scene grain group block min-h-[15rem] rounded-[28px] border border-white/10 sm:min-h-[19rem]">
           <picture>
             <source media="(max-width: 640px)" srcSet="/scenes/stay-courtyard-sm.jpg" />
-            <img src="/scenes/stay-courtyard.jpg" alt="حیاط یک اقامتگاه سنتی ایران در غروب" loading="lazy" decoding="async" />
+            <img src="/scenes/stay-courtyard.jpg" alt="حیاط یک اقامتگاه سنتی ایران در غروب" loading="lazy" decoding="async" width={1600} height={900} />
           </picture>
           <div className="relative z-[2] flex h-full min-h-[15rem] flex-col justify-end p-6 sm:min-h-[19rem] sm:p-9">
             <span className="eyebrow w-fit"><Sparkles className="h-3.5 w-3.5" /> کشف مقصد</span>

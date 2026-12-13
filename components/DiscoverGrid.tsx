@@ -110,6 +110,10 @@ export default function DiscoverGrid({ cities, moods }: { cities: CityCard[]; mo
                     src={mapUrl(city.name)}
                     alt={`نقشهٔ ${city.name}`}
                     loading="lazy"
+                    /* A fixed box before the tile arrives: 116 map tiles with no
+                       reserved height made the whole grid jump while it loaded. */
+                    width={640}
+                    height={320}
                     className="h-full w-full object-cover opacity-80 transition group-hover:scale-105 group-hover:opacity-100"
                   />
                   <span className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent" />
