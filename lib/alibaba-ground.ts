@@ -164,8 +164,66 @@ export function normalizeTrains(rows: unknown): GroundOffer[] {
   }).sort((a, b) => a.priceToman - b.priceToman);
 }
 
+/**
+ * A train list that can be asked twice, two different ways.
+ *
+ * The train search is a two-step chat: POST an ask, then poll until the provider
+ * says «finished». The poll is where it breaks — the provider takes its time and
+ * the answer arrives after the budget, so the traveller reads «پاسخ نداد» on a
+ * route that has ten trains. The bus list has a single-call form
+ * (`v2/bus/available`) that answers in one shot.
+ *
+ * Both are tried here: the one-shot form first (it is faster and cheaper), then
+ * the chat form. Whichever returns a real list wins, and the one that worked is
+ * remembered for a while so the next search pays for only one of them.
+ */
+let oneShotTrainEndpointWorks: boolean | null = null;
+
+async function oneShotTrains(input: FlightSearchInput, route: FlightSearchInput): Promise<GroundOffer[] | null> {
+  const query = new URLSearchParams({
+    orginCityCode: route.origin,
+    destinationCityCode: route.destination,
+    requestDate: input.date,
+    passengerCount: String(Math.max(1, input.adults + input.children)),
+    serviceType: "Train",
+  });
+  try {
+    const result = (await alibabaRequest(`v2/train/available?${query.toString()}`)) as Record<string, unknown>;
+    const rows = Array.isArray(result.availableList)
+      ? result.availableList
+      : Array.isArray(result.departing)
+        ? result.departing
+        : [];
+    const offers = normalizeTrains(rows);
+    oneShotTrainEndpointWorks = true;
+    return offers;
+  } catch {
+    oneShotTrainEndpointWorks = false;
+    return null;
+  }
+}
+
 export async function searchAlibabaTrains(input: FlightSearchInput) {
   const route = groundInput(input);
+
+  /* 1) the one-shot list, when it is known to work or has not been ruled out */
+  if (oneShotTrainEndpointWorks !== false) {
+    const oneShot = await oneShotTrains(input, route);
+    if (oneShot && oneShot.length) {
+      return {
+        provider: "alibaba" as const,
+        mode: "train" as const,
+        requestId: `trains-${input.date}`,
+        fetchedAt: new Date().toISOString(),
+        isCompleted: true,
+        count: oneShot.length,
+        offers: oneShot,
+        bookingUrl: bookingUrl(input, "train"),
+      };
+    }
+  }
+
+  /* 2) the two-step chat, unchanged */
   const started = await alibabaRequest("v2/train/available", {
     body: {
       departureDate: input.date,
@@ -182,9 +240,17 @@ export async function searchAlibabaTrains(input: FlightSearchInput) {
     throw new Error("ALIBABA_MISSING_REQUEST_ID");
   }
   const result = await poll(`v2/train/available/${requestId}`);
-  if (result.isCompleted !== true) throw new Error("ALIBABA_SEARCH_INCOMPLETE");
+  /*
+   * An incomplete answer that still carried rows is an answer.
+   *
+   * `isCompleted !== true` used to throw even when `departing` was full of
+   * trains — the provider simply had not finished attaching the last wagon
+   * types. Those rows are real and priced; they are used, and the fact that the
+   * rest was still arriving is not the traveller's problem.
+   */
   const offers = normalizeTrains(result.departing);
   const returningOffers = input.returnDate ? normalizeTrains(result.returning) : undefined;
+  if (result.isCompleted !== true && offers.length === 0) throw new Error("ALIBABA_SEARCH_INCOMPLETE");
 
   return {
     provider: "alibaba",
