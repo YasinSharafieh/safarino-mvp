@@ -28,6 +28,19 @@ export function sourceLogo(id: string | null | undefined) {
   return (id && SOURCE_LOGOS[id]) || null;
 }
 
+/**
+ * Every source, in one list — the same marks the flow's badges use.
+ *
+ * The home page shows a trust strip of the sites the prices come from. If that
+ * strip were written by hand it would drift from the code the moment a provider
+ * is added or renamed, and the front page would proudly show a company the
+ * product no longer reads. So it renders this list, which is built from the one
+ * map above: the front page and the receipts can never disagree.
+ */
+export const SOURCE_LIST: { id: string; src: string; label: string }[] = Object.entries(SOURCE_LOGOS).map(
+  ([id, item]) => ({ id, ...item }),
+);
+
 export default function SourceLogo({
   id,
   size = 20,

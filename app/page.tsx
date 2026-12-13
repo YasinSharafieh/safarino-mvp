@@ -3,6 +3,8 @@
 import SnapshotKeeper from "@/components/SnapshotKeeper";
 import ThemeToggle from "@/components/ThemeToggle";
 import ResumeTripPrompt from "@/components/ResumeTripPrompt";
+import SourceLogo, { SOURCE_LIST } from "@/components/SourceLogo";
+import InViewMount from "@/components/visual/InViewMount";
 import { SITE_FACTS, homeStats } from "@/lib/site-facts";
 
 import { useState, type CSSProperties } from "react";
@@ -149,6 +151,14 @@ const FAQ = [
   },
 ];
 
+/**
+ * The cities a first-time visitor most often has in mind, as a one-press
+ * shortcut into the flow. It is a shortcut, not a ranking: every one of these
+ * links straight to the same city picker the rest of the site uses, and the
+ * «کشف مقصد» link beside it is offered to anyone whose city is not here.
+ */
+const POPULAR_DESTINATIONS = ["مشهد", "کیش", "اصفهان", "شیراز", "تبریز", "رشت", "یزد", "قشم"];
+
 /* --------------------------------------------------------------- page */
 
 export default function HomePage() {
@@ -167,7 +177,17 @@ export default function HomePage() {
         <div aria-hidden className="absolute inset-x-0 top-0 h-[46rem] overflow-hidden opacity-[0.42] [mask-image:linear-gradient(to_bottom,#000_0%,#000_45%,transparent_92%)]">
           <picture>
             <source media="(max-width: 640px)" srcSet="/scenes/hero-night-train-sm.jpg" />
-            <img src="/scenes/hero-night-train.jpg" alt="" className="h-full w-full object-cover object-[50%_38%] saturate-[0.85]" />
+            {/* The hero photograph is the largest thing on the first screen, so
+                the browser is told to fetch it first and decode it off the main
+                thread — the difference between a hero that is already there and
+                one that fades in behind the text. */}
+            <img
+              src="/scenes/hero-night-train.jpg"
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              className="h-full w-full object-cover object-[50%_38%] saturate-[0.85]"
+            />
           </picture>
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_20%,rgba(169,125,255,0.22),transparent_60%)]" />
         </div>
@@ -303,6 +323,29 @@ export default function HomePage() {
               <p className="text-[10px] leading-5 text-slate-500">
                 شهر و تاریخ را همان‌جا می‌گویی؛ اول مبدأ و مقصد، بعد بلیت و اقامتگاه.
               </p>
+
+              {/* Where the numbers come from, at the moment the traveller decides
+                  to trust the site: the real marks of the sites every price is
+                  read from. The list is the same one the flow's badges are built
+                  from, so the front page can never name a source the product has
+                  stopped reading. */}
+              <div className="mt-6 w-full border-t border-white/10 pt-5">
+                <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[10px] font-bold text-slate-400">
+                  <BadgeCheck className="h-3.5 w-3.5 text-emerald-300" />
+                  قیمت و موجودی همین‌حالا از این منابع رسمی خوانده می‌شود، نه از حافظهٔ مدل.
+                </p>
+                <ul className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  {SOURCE_LIST.map((source) => (
+                    <li
+                      key={source.id}
+                      className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5"
+                    >
+                      <SourceLogo id={source.id} size={16} />
+                      <span className="text-[10px] font-bold text-slate-300">{source.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
@@ -326,6 +369,35 @@ export default function HomePage() {
               <span className="mt-1.5 block text-[10.5px] leading-5 text-slate-400">{stat.label}</span>
             </div>
           ))}
+        </div>
+
+        {/* A one-press shortcut for the traveller who already knows where they
+            want to go. It renders on the very first paint — no network, no
+            spinner — so the front page is useful before any live price has
+            arrived, and every link opens the same city picker the rest of the
+            site uses. */}
+        <div className="glass mx-auto mt-6 flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-2 p-3.5" data-reveal="">
+          <span className="flex items-center gap-1.5 px-1 text-[11px] font-black text-white">
+            <Compass className="h-4 w-4 text-cyan-300" />
+            مقصدهای پرطرفدار
+          </span>
+          <span className="hidden h-4 w-px bg-white/10 sm:block" />
+          {POPULAR_DESTINATIONS.map((city) => (
+            <a
+              key={city}
+              href={`/start/cities?to=${encodeURIComponent(city)}`}
+              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-bold text-slate-200 transition hover:-translate-y-0.5 hover:border-cyan-300/40 hover:bg-cyan-300/10 hover:text-white"
+            >
+              {city}
+            </a>
+          ))}
+          <a
+            href="/discover"
+            className="mr-auto flex items-center gap-1 rounded-full border border-cyan-400/25 bg-cyan-400/[0.07] px-3 py-1.5 text-[11px] font-extrabold text-cyan-100 transition hover:gap-2 hover:bg-cyan-400/15"
+          >
+            کشف بر پایهٔ سلیقه
+            <ArrowLeft className="h-3.5 w-3.5" />
+          </a>
         </div>
       </section>
 
@@ -398,7 +470,12 @@ export default function HomePage() {
 
       {/* ------------------------------------------------ live deals */}
       <section id="deals" className="cv-auto relative mx-auto max-w-7xl px-5 py-12">
-        <HomeDeals />
+        {/* The deal row pulls in the animation library and calls the providers.
+            It mounts when the traveller nears it, not on the first paint, so the
+            hero never waits behind a section that is still off screen. */}
+        <InViewMount fallback={<div className="shimmer h-72 rounded-3xl" />}>
+          <HomeDeals />
+        </InViewMount>
       </section>
 
       {/* ------------------------------------------------------------ why */}
@@ -512,7 +589,9 @@ export default function HomePage() {
 
       {/* -------------------------------------------------------- reviews */}
       <section id="reviews" className="cv-auto relative mx-auto max-w-7xl px-5 py-12">
-        <HomeReviews />
+        <InViewMount fallback={<div className="shimmer h-56 rounded-3xl" />}>
+          <HomeReviews />
+        </InViewMount>
       </section>
 
       {/* ------------------------------------------------------------ faq */}
