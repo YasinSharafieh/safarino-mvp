@@ -317,7 +317,7 @@ export default function JalaliRangeCalendar({
 
                 {availability && activeField === "departure" ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-white/10 pt-3">
-                    <span className="flex items-center gap-1 text-[9.5px] text-slate-400">
+                    <span className="flex items-center gap-1 text-[10.5px] text-slate-400">
                       <span className="h-1.5 w-1.5 rounded-full bg-emerald-300" /> روزی که واقعاً بلیت دارد
                     </span>
                     {nearestOpen ? (
@@ -327,7 +327,7 @@ export default function JalaliRangeCalendar({
                           onChange("departureDate", nearestOpen);
                           setActiveField(null);
                         }}
-                        className="mr-auto rounded-lg border border-emerald-300/40 bg-emerald-300/10 px-2 py-1 text-[9.5px] font-bold text-emerald-100 transition hover:bg-emerald-300/20"
+                        className="mr-auto rounded-lg border border-emerald-300/40 bg-emerald-300/10 px-2 py-1 text-[10.5px] font-bold text-emerald-100 transition hover:bg-emerald-300/20"
                       >
                         نزدیک‌ترین روز باز: {formatJalaliDate(nearestOpen)}
                       </button>

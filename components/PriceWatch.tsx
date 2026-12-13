@@ -66,9 +66,9 @@ export default function PriceWatch({ trend, className = "" }: { trend: PriceTren
             · {fa.format(trend.readings)} بار خواندن · آخرین بار {when(trend.latest.at)}
           </span>
         </p>
-        <p className="mt-0.5 text-[9.5px] leading-5 opacity-90">{trend.message}</p>
+        <p className="mt-0.5 text-[10.5px] leading-5 opacity-90">{trend.message}</p>
         {trend.forecast ? (
-          <p className="mt-1 flex items-start gap-1 rounded-lg border border-white/10 bg-black/20 px-1.5 py-1 text-[9px] leading-5 text-slate-300">
+          <p className="mt-1 flex items-start gap-1 rounded-lg border border-white/10 bg-black/20 px-1.5 py-1 text-[10px] leading-5 text-slate-300">
             <LineChart className="mt-0.5 h-2.5 w-2.5 shrink-0 text-cyan-200" />
             <span className="min-w-0">{trend.forecast.message}</span>
           </p>

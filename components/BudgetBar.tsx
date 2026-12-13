@@ -192,13 +192,13 @@ export default function BudgetBar({
                     <b className="block text-[10px] font-black text-white">
                       {level.title} · {fa.format(level.millions)} میلیون
                     </b>
-                    <span className="mt-0.5 block text-[8.5px] leading-4 text-slate-400">{level.detail}</span>
+                    <span className="mt-0.5 block text-[10px] leading-4 text-slate-400">{level.detail}</span>
                   </button>
                 ))}
               </div>
               <div className="mt-2 flex items-center gap-2">
                 <label className="flex flex-1 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-2 py-1.5">
-                  <span className="text-[9.5px] text-slate-400">دلخواه</span>
+                  <span className="text-[10.5px] text-slate-400">دلخواه</span>
                   <input
                     type="number"
                     min={MIN_BUDGET_MILLIONS}
@@ -208,7 +208,7 @@ export default function BudgetBar({
                     aria-label="بودجهٔ کل سفر به میلیون تومان"
                     className="w-16 bg-transparent text-center text-[11px] font-black text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                   />
-                  <span className="text-[9.5px] text-slate-400">میلیون تومان</span>
+                  <span className="text-[10.5px] text-slate-400">میلیون تومان</span>
                 </label>
                 <button
                   type="button"
@@ -219,7 +219,7 @@ export default function BudgetBar({
                   ثبت بودجه
                 </button>
               </div>
-              <p className="mt-2 text-[9px] leading-5 text-slate-500">
+              <p className="mt-2 text-[10px] leading-5 text-slate-500">
                 کمترین {fa.format(MIN_BUDGET_MILLIONS)} و بیشترین {fa.format(MAX_BUDGET_MILLIONS)} میلیون تومان.
               </p>
             </div>
@@ -245,7 +245,7 @@ export default function BudgetBar({
               <button
                 type="button"
                 onClick={() => setRescueOpen((current) => !current)}
-                className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[9.5px] font-black text-white transition hover:bg-white/20"
+                className="mt-2 inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[10.5px] font-black text-white transition hover:bg-white/20"
                 aria-expanded={rescueOpen}
               >
                 <Check className="h-3 w-3" />
@@ -265,8 +265,8 @@ export default function BudgetBar({
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <b className="block text-[10px] font-black text-white">{scenario.title}</b>
-                              <span className="mt-0.5 block text-[8.5px] leading-4 text-slate-300">{scenario.detail}</span>
-                              <span className={`mt-1 block text-[8px] ${scenario.fits ? "text-emerald-300" : "text-amber-300"}`}>
+                              <span className="mt-0.5 block text-[10px] leading-4 text-slate-300">{scenario.detail}</span>
+                              <span className={`mt-1 block text-[10px] ${scenario.fits ? "text-emerald-300" : "text-amber-300"}`}>
                                 {scenario.fits
                                   ? "با این تغییر، کل سفر جا می‌شود."
                                   : `${money(scenario.stillShortToman)} هنوز کم است.`}
@@ -290,7 +290,7 @@ export default function BudgetBar({
                                 setNotice("آن گزینه پایین همین فهرست است؛ با زدنش، همه‌چیز خودکار حساب می‌شود.");
                                 window.setTimeout(() => setNotice(""), 6000);
                               }}
-                              className="shrink-0 rounded-lg bg-white/15 px-2 py-1 text-[9px] font-black text-white transition hover:bg-white/25"
+                              className="shrink-0 rounded-lg bg-white/15 px-2 py-1 text-[10px] font-black text-white transition hover:bg-white/25"
                             >
                               {scenario.id === "raise" ? "اعمال" : scenario.id === "shorter" ? "کم کن" : "نشانم بده"}
                             </button>
@@ -299,7 +299,7 @@ export default function BudgetBar({
                       ))}
                     </ul>
                     {rescue.missing.length ? (
-                      <p className="mt-1.5 text-[8px] leading-4 text-white/50">{rescue.missing.slice(0, 2).join(" ")}</p>
+                      <p className="mt-1.5 text-[10px] leading-4 text-white/50">{rescue.missing.slice(0, 2).join(" ")}</p>
                     ) : null}
                   </motion.div>
                 ) : null}
@@ -313,7 +313,7 @@ export default function BudgetBar({
         <motion.p
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1.5 text-[9.5px] leading-5 text-emerald-100"
+          className="mt-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1.5 text-[10.5px] leading-5 text-emerald-100"
         >
           {notice}
         </motion.p>

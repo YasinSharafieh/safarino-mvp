@@ -122,9 +122,9 @@ export default function CarCombobox({ value, onChange, label = "مدل خودر�
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-x-2">
                       <b className="text-[12px] font-bold text-white">{car.name}</b>
-                      <span className="text-[9px] text-slate-500">{car.segment}</span>
+                      <span className="text-[10px] text-slate-500">{car.segment}</span>
                     </span>
-                    <span className="mt-0.5 block text-[9.5px] text-slate-400">
+                    <span className="mt-0.5 block text-[10.5px] text-slate-400">
                       {car.detail} · مصرف {fa.format(car.consumption)} لیتر در ۱۰۰ کیلومتر
                     </span>
                   </span>
@@ -137,7 +137,7 @@ export default function CarCombobox({ value, onChange, label = "مدل خودر�
               خودرویی با این نام پیدا نشد. مدل خودرو را کوتاه‌تر بنویسید (مثلاً «۲۰۶» یا «تیگو»).
             </p>
           )}
-          <p className="mt-1 border-t border-white/5 px-3 py-2 text-[9px] leading-5 text-slate-500">
+          <p className="mt-1 border-t border-white/5 px-3 py-2 text-[10px] leading-5 text-slate-500">
             {results.length} خودرو · مصرف ترکیبی و ارزش تقریبی بازار، هر دو در محاسبه قابل ویرایش‌اند.
           </p>
         </div>

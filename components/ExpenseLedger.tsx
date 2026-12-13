@@ -159,19 +159,19 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
 
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2">
-          <span className="block text-[9px] text-slate-400">بودجهٔ کل</span>
+          <span className="block text-[10px] text-slate-400">بودجهٔ کل</span>
           <b className="block text-[12px] font-black text-white">{money(budgetToman)}</b>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2">
-          <span className="block text-[9px] text-slate-400">خرج شده</span>
+          <span className="block text-[10px] text-slate-400">خرج شده</span>
           <b className="block text-[12px] font-black text-amber-200">{money(totals.totalToman)}</b>
         </div>
         <div className={`rounded-xl border p-2 ${totals.overBudget ? "border-rose-400/30 bg-rose-400/[0.08]" : "border-emerald-400/25 bg-emerald-400/[0.06]"}`}>
-          <span className="block text-[9px] text-slate-400">مانده</span>
+          <span className="block text-[10px] text-slate-400">مانده</span>
           <b className={`block text-[12px] font-black ${totals.overBudget ? "text-rose-100" : "text-emerald-100"}`}>{money(totals.remainingToman)}</b>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2">
-          <span className="block text-[9px] text-slate-400">تعداد</span>
+          <span className="block text-[10px] text-slate-400">تعداد</span>
           <b className="block text-[12px] font-black text-white">{fa.format(totals.entries.length)} مورد</b>
         </div>
       </div>
@@ -180,12 +180,12 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
         <div className="mt-2 space-y-1">
           {totals.byCategory.map((row) => (
             <div key={row.category} className="flex items-center gap-2">
-              <span className="w-24 shrink-0 text-[9px] text-slate-400">{row.label}</span>
+              <span className="w-24 shrink-0 text-[10px] text-slate-400">{row.label}</span>
               <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
                 <div className="h-full rounded-full bg-emerald-400/70" style={{ width: `${Math.min(100, row.share)}%` }} />
               </div>
-              <span className="w-16 shrink-0 text-left text-[9px] text-slate-300">{fa.format(row.share)}٪</span>
-              <span className="w-24 shrink-0 text-left text-[9px] text-slate-400">{money(row.toman)}</span>
+              <span className="w-16 shrink-0 text-left text-[10px] text-slate-300">{fa.format(row.share)}٪</span>
+              <span className="w-24 shrink-0 text-left text-[10px] text-slate-400">{money(row.toman)}</span>
             </div>
           ))}
         </div>
@@ -231,7 +231,7 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-emerald-300/35 bg-slate-950/40 px-2 py-1 text-[9.5px] font-bold text-emerald-100 transition hover:bg-emerald-400/10">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-emerald-300/35 bg-slate-950/40 px-2 py-1 text-[10.5px] font-bold text-emerald-100 transition hover:bg-emerald-400/10">
             {busy ? <LoaderCircle className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
             {busy ? "دارم می‌خوانم…" : "عکس رسید"}
             <input
@@ -246,13 +246,13 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
             />
           </label>
           {read ? (
-            <span className="text-[8.5px] text-slate-400">
+            <span className="text-[10px] text-slate-400">
               {read.fields.vendor ? `${read.fields.vendor} · ` : ""}
               {read.fields.toman ? money(read.fields.toman) : "مبلغ خوانده نشد"}
               {read.unread.length ? ` · خوانده نشد: ${read.unread.join("، ")}` : ""} — با زدن «ثبت» وارد کتاب می‌شود.
             </span>
           ) : null}
-          {error ? <span className="text-[9px] text-rose-200">{error}</span> : null}
+          {error ? <span className="text-[10px] text-rose-200">{error}</span> : null}
         </div>
       </form>
 
@@ -263,7 +263,7 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
               <li key={entry.id} className="flex items-center justify-between gap-2 rounded-lg bg-white/[0.03] px-2 py-1.5">
                 <span className="min-w-0">
                   <b className="block truncate text-[10px] font-bold text-slate-200">{entry.title}</b>
-                  <span className="block text-[8px] text-slate-500">
+                  <span className="block text-[10px] text-slate-500">
                     {EXPENSE_LABELS[entry.category]}
                     {entry.source === "receipt" ? " · از رسید" : ""}
                     {entry.vendor ? ` · ${entry.vendor}` : ""}
@@ -286,13 +286,13 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
               </li>
             ))}
             {totals.entries.length > 12 ? (
-              <li className="text-center text-[8.5px] text-slate-500">{fa.format(totals.entries.length - 12)} مورد قدیمی‌تر هم در کتاب هست.</li>
+              <li className="text-center text-[10px] text-slate-500">{fa.format(totals.entries.length - 12)} مورد قدیمی‌تر هم در کتاب هست.</li>
             ) : null}
           </motion.ul>
         ) : null}
       </AnimatePresence>
 
-      <p className="mt-2 flex items-center gap-1 text-[8px] text-slate-500">
+      <p className="mt-2 flex items-center gap-1 text-[10px] text-slate-500">
         <Check className="h-2.5 w-2.5" />
         کتاب خرج‌ها فقط در همین مرورگر و مخصوص همین سفر نگه داشته می‌شود؛ هیچ‌جا فرستاده نمی‌شود.
       </p>

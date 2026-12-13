@@ -46,7 +46,7 @@ export default function NextStepBar({ summary, hint, href, ctaLabel, ready = tru
             </span>
             <span className="min-w-0">
               <b className="block truncate text-[11px] font-black text-white sm:text-xs">{summary}</b>
-              <span className="mt-0.5 flex items-center gap-1 text-[9.5px] leading-4 text-slate-400">
+              <span className="mt-0.5 flex items-center gap-1 text-[10.5px] leading-4 text-slate-400">
                 <Info className="h-2.5 w-2.5 shrink-0" />
                 <span className="truncate">{ready ? hint || "مرحلهٔ بعد آماده است." : blockedNote || "برای ادامه یک گزینه را انتخاب کن."}</span>
               </span>

@@ -374,7 +374,7 @@ export default function TripCompanion() {
                 </span>
                 <div className="leading-tight">
                   <b className="block text-[11px] font-black text-white">همسفر سفرینو</b>
-                  <span className="text-[8.5px] text-slate-400">
+                  <span className="text-[10px] text-slate-400">
                     {gauge.zoneLabel} · {new Intl.NumberFormat("fa-IR").format(Math.round(gauge.usedPct))}٪ بودجه
                   </span>
                 </div>
@@ -398,7 +398,7 @@ export default function TripCompanion() {
                 <p className="text-[10.5px] leading-6 text-cyan-50">
                   من دستیار سفرینو هستم؛ چطور کمکتون کنم؟
                 </p>
-                <p className="mt-1 text-[9.5px] leading-5 text-slate-300">
+                <p className="mt-1 text-[10.5px] leading-5 text-slate-300">
                   هم حساب‌وکتاب همین سفر را دارم و هم می‌توانم از خودِ {travelData.destination || "مقصد"} بگویم: غذا، آداب، دیدنی‌ها و بهترین فصل سفر.
                 </p>
               </div>
@@ -406,9 +406,9 @@ export default function TripCompanion() {
               <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <b className="text-[10.5px] font-black text-cyan-100">عکس بلیت را بخوان</b>
-                  <span className="text-[8.5px] text-cyan-200/60">مبدأ، مقصد و تاریخ را خودم می‌گذارم</span>
+                  <span className="text-[10px] text-cyan-200/60">مبدأ، مقصد و تاریخ را خودم می‌گذارم</span>
                 </div>
-                <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-cyan-300/35 bg-slate-950/40 px-2 py-2 text-[9.5px] font-bold text-cyan-100 transition hover:bg-cyan-400/10">
+                <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-cyan-300/35 bg-slate-950/40 px-2 py-2 text-[10.5px] font-bold text-cyan-100 transition hover:bg-cyan-400/10">
                   {ticketBusy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
                   {ticketBusy ? "دارم می‌خوانم…" : "انتخاب عکس بلیت یا اسکرین‌شات"}
                   <input
@@ -422,10 +422,10 @@ export default function TripCompanion() {
                     }}
                   />
                 </label>
-                {ticketError ? <p className="mt-1 text-[8.5px] text-rose-200">{ticketError}</p> : null}
+                {ticketError ? <p className="mt-1 text-[10px] text-rose-200">{ticketError}</p> : null}
                 {ticketRead ? (
                   <div className="mt-1.5 rounded-lg border border-white/10 bg-slate-950/50 p-1.5">
-                    <ul className="space-y-0.5 text-[9px] text-slate-300">
+                    <ul className="space-y-0.5 text-[10px] text-slate-300">
                       <li>
                         <b className="text-slate-400">مسیر: </b>
                         {ticketRead.fields.origin || "—"} → {ticketRead.fields.destination || "—"}
@@ -466,19 +466,19 @@ export default function TripCompanion() {
                           setTicketRead(null);
                           setBubble("بلیت خوانده شد؛ سفر را با همین اطلاعات پر کردم.");
                         }}
-                        className="rounded-lg bg-cyan-500 px-2 py-1 text-[9px] font-black text-slate-950 transition hover:bg-cyan-400 disabled:opacity-40"
+                        className="rounded-lg bg-cyan-500 px-2 py-1 text-[10px] font-black text-slate-950 transition hover:bg-cyan-400 disabled:opacity-40"
                       >
                         در سفر بگذار
                       </button>
                       <button
                         type="button"
                         onClick={() => setTicketRead(null)}
-                        className="rounded-lg border border-white/10 px-2 py-1 text-[9px] text-slate-300 transition hover:bg-white/[0.06]"
+                        className="rounded-lg border border-white/10 px-2 py-1 text-[10px] text-slate-300 transition hover:bg-white/[0.06]"
                       >
                         نه، خودم می‌نویسم
                       </button>
                     </div>
-                    <p className="mt-1 text-[8px] text-slate-500">{ticketRead.note}</p>
+                    <p className="mt-1 text-[10px] text-slate-500">{ticketRead.note}</p>
                   </div>
                 ) : null}
               </div>
@@ -493,7 +493,7 @@ export default function TripCompanion() {
               >
                 <div className="flex items-center justify-between gap-2">
                   <b className="text-[10.5px] font-black text-violet-100">از همسفر بپرس</b>
-                  <span className="text-[8.5px] text-violet-200/60">هر چند تا بخواهی بپرس</span>
+                  <span className="text-[10px] text-violet-200/60">هر چند تا بخواهی بپرس</span>
                 </div>
                 <div className="mt-1.5 flex gap-1.5">
                   <input
@@ -521,7 +521,7 @@ export default function TripCompanion() {
                           setQuestion(example);
                           void ask(example);
                         }}
-                        className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[8.5px] text-slate-300 transition hover:bg-white/[0.09] hover:text-white"
+                        className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-300 transition hover:bg-white/[0.09] hover:text-white"
                       >
                         {example}
                       </button>
@@ -535,10 +535,10 @@ export default function TripCompanion() {
                     </div>
                     {answer.steps?.length ? (
                       <div className="mt-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] p-1.5">
-                        <p className="text-[8px] font-black text-cyan-200/80">چه کاری کردم</p>
+                        <p className="text-[10px] font-black text-cyan-200/80">چه کاری کردم</p>
                         <ul className="mt-1 space-y-1">
                           {answer.steps.map((step, index) => (
-                            <li key={`${step.tool}-${index}`} className="flex items-start gap-1 text-[8px] leading-4 text-slate-400">
+                            <li key={`${step.tool}-${index}`} className="flex items-start gap-1 text-[10px] leading-4 text-slate-400">
                               <span className={step.ok ? "mt-1 h-1 w-1 shrink-0 rounded-full bg-emerald-400" : "mt-1 h-1 w-1 shrink-0 rounded-full bg-amber-400"} />
                               <span className="min-w-0">
                                 <b className="text-slate-300">{step.label}</b>
@@ -556,12 +556,12 @@ export default function TripCompanion() {
                           setTravelData((current) => ({ ...current, budget: answer.action ? answer.action.millions : current.budget }));
                           setAnswer(null);
                         }}
-                        className="mt-1.5 w-full rounded-lg bg-rose-500/90 px-2 py-1.5 text-[9px] font-black text-white transition hover:bg-rose-400"
+                        className="mt-1.5 w-full rounded-lg bg-rose-500/90 px-2 py-1.5 text-[10px] font-black text-white transition hover:bg-rose-400"
                       >
                         {answer.action.label}
                       </button>
                     ) : null}
-                    <p className="mt-1 text-[8px] text-slate-500">
+                    <p className="mt-1 text-[10px] text-slate-500">
                       {answer.source === "ai" ? "با هوش مصنوعی؛ از دادهٔ واقعی همین سفر، بازبینی‌شده پیش از نمایش" : "از حساب‌ها و اطلاعات واقعی همین سفر"}
                       {answer.note ? ` · ${answer.note}` : ""}
                     </p>
@@ -581,7 +581,7 @@ export default function TripCompanion() {
                     <p className="mt-1 text-[10px] leading-6 text-slate-300">{text || tip.body}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       {tip.action ? (
-                        <a href={tip.action.href} className="inline-flex items-center gap-1 text-[9.5px] font-bold text-cyan-200 hover:text-cyan-100">
+                        <a href={tip.action.href} className="inline-flex items-center gap-1 text-[10.5px] font-bold text-cyan-200 hover:text-cyan-100">
                           {tip.action.label}
                           <ArrowLeft className="h-2.5 w-2.5" />
                         </a>
@@ -591,19 +591,19 @@ export default function TripCompanion() {
                           type="button"
                           onClick={() => void askAi(tip.id)}
                           disabled={tipAsking === tip.id}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[9px] text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:opacity-60"
                         >
                           {tipAsking === tip.id ? <LoaderCircle className="h-2.5 w-2.5 animate-spin" /> : <Sparkles className="h-2.5 w-2.5" />}
                           {tipAsking === tip.id ? "در حال نوشتن…" : "بیشتر بگو"}
                         </button>
                       ) : (
-                        <span className="text-[8.5px] text-violet-200/70">بازنویسی‌شده با هوش مصنوعی، بر پایهٔ همان اعداد</span>
+                        <span className="text-[10px] text-violet-200/70">بازنویسی‌شده با هوش مصنوعی، بر پایهٔ همان اعداد</span>
                       )}
                     </div>
                   </div>
                 );
               })}
-              <p className="pt-1 text-[8.5px] leading-5 text-slate-500">
+              <p className="pt-1 text-[10px] leading-5 text-slate-500">
                 این پیام‌ها از اعداد واقعی سفر خودت ساخته می‌شوند (بودجه، تاریخ، وسیله، هوای پیش‌بینی‌شده)؛ هیچ‌کدام حدس نیست.
               </p>
             </div>
@@ -631,10 +631,10 @@ export default function TripCompanion() {
               <Sparkles className="h-3 w-3" />
               {urgent?.title || "یک نکته برای این سفر"}
             </span>
-            <span className="mt-1 block text-[9.5px] leading-5 text-slate-300">
+            <span className="mt-1 block text-[10.5px] leading-5 text-slate-300">
               {(urgent?.body || "بودجه و انتخاب‌هایت را با هم می‌سنجم؛ بزن تا بگویم.").slice(0, 130)}…
             </span>
-            <span className="mt-1 block text-[8.5px] font-bold text-cyan-200">بزن تا کامل توضیح بدهم →</span>
+            <span className="mt-1 block text-[10px] font-bold text-cyan-200">بزن تا کامل توضیح بدهم →</span>
           </motion.button>
         ) : null}
       </AnimatePresence>

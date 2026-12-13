@@ -109,7 +109,7 @@ export default async function StatusPage() {
             </span>
             <b className="mt-2.5 block text-[11px] font-bold text-slate-400">{card.label}</b>
             <b className="block text-lg font-black text-white">{card.value}</b>
-            <span className="mt-1 block text-[9.5px] leading-5 text-slate-500">{card.note}</span>
+            <span className="mt-1 block text-[10.5px] leading-5 text-slate-500">{card.note}</span>
           </div>
         ))}
       </div>
@@ -126,7 +126,7 @@ export default async function StatusPage() {
                 <b className="text-[11.5px] text-white">{source.label}</b>
                 <span className="text-[10px] text-slate-400">{source.serves}</span>
                 {typeof source.configured === "boolean" ? (
-                  <span className={`rounded-full border px-2 py-0.5 text-[8.5px] font-bold ${source.configured ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-100" : "border-white/10 bg-white/[0.04] text-slate-400"}`}>
+                  <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${source.configured ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-100" : "border-white/10 bg-white/[0.04] text-slate-400"}`}>
                     {source.configured ? "فعال" : "کلید تنظیم نشده"}
                   </span>
                 ) : null}
@@ -162,7 +162,7 @@ export default async function StatusPage() {
           <p className="mt-2 text-[10px] leading-6 text-slate-400">
             هر جست‌وجوی تازه هم قیمت را زنده می‌خواند؛ اگر پاسخ قدیمی باشد، خودِ کارت می‌نویسد «۱۲ دقیقه پیش» و دکمهٔ تازه‌سازی نشان می‌دهد.
           </p>
-          <p className="mt-2 text-[9.5px] leading-5 text-slate-500">
+          <p className="mt-2 text-[10.5px] leading-5 text-slate-500">
             وضعیت کش: {status ? (status.health.cache === "configured" ? "فعال" : "خاموش") : "—"} · هوش مصنوعی:{" "}
             {status ? (status.health.ai === "configured" ? "فعال" : "خاموش") : "—"}
           </p>
@@ -175,7 +175,7 @@ export default async function StatusPage() {
           <b className="text-[12px] font-black text-white">هر بخش، کدام مدل — و چرا همان</b>
         </div>
         <p className="px-4 pt-3 text-[10px] leading-6 text-slate-400">
-          این جدول خودکار از <span dir="ltr" className="font-mono text-[9px] text-slate-300">lib/ai-models.ts</span> ساخته می‌شود — همان فایلی
+          این جدول خودکار از <span dir="ltr" className="font-mono text-[10px] text-slate-300">lib/ai-models.ts</span> ساخته می‌شود — همان فایلی
           که کد به آن عمل می‌کند. پس هیچ‌وقت از واقعیتِ کد جدا نمی‌شود.
         </p>
         <div className="divide-y divide-white/5">
@@ -183,12 +183,12 @@ export default async function StatusPage() {
             <div key={row.task} className="px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <b className="text-[11.5px] text-white">{TASK_LABEL[row.task]}</b>
-                <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 text-[9px] font-bold text-cyan-100">
+                <span className="rounded-full border border-cyan-400/25 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-bold text-cyan-100">
                   {row.label}
                 </span>
               </div>
               <p className="mt-1 text-[10px] leading-6 text-slate-400">{row.why}</p>
-              <span className="text-[9px] text-slate-500">
+              <span className="text-[10px] text-slate-500">
                 سقف خروجی: {fa(row.maxTokens)} توکن{row.vision ? " · تصویرپذیر" : ""}
               </span>
             </div>

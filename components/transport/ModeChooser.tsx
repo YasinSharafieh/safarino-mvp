@@ -119,14 +119,14 @@ export default function ModeChooser({ mode, onChoose, budgetMillions: _budgetMil
                   {option.title}
                   {isSelected ? <Check className="h-3.5 w-3.5 text-cyan-300" /> : null}
                 </b>
-                <span className="mt-0.5 block text-[9.5px] leading-5 text-slate-400">{option.subtitle}</span>
+                <span className="mt-0.5 block text-[10.5px] leading-5 text-slate-400">{option.subtitle}</span>
                 {hints[option.id] ? (
-                  <span className="mt-1.5 block rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[9px] font-bold text-cyan-100">
+                  <span className="mt-1.5 block rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] font-bold text-cyan-100">
                     {hints[option.id]}
                   </span>
                 ) : null}
                 {option.id !== "car" ? (
-                  <span className="mt-1.5 flex items-center gap-1 text-[9px] font-bold">
+                  <span className="mt-1.5 flex items-center gap-1 text-[10px] font-bold">
                     {countsLoading && counts?.[option.id] === undefined ? (
                       <span className="flex items-center gap-1 text-slate-500">
                         <LoaderCircle className="h-2.5 w-2.5 animate-spin" />

@@ -639,7 +639,7 @@ function ItineraryContent() {
                         <CloudSun className="h-4 w-4" />
                         {weather.mode === "forecast" ? "هوای روزهای سفر (پیش‌بینی واقعی)" : "هوای معمول این روزها در سال‌های گذشته"}
                       </p>
-                      <span className="text-[9.5px] text-slate-400">
+                      <span className="text-[10.5px] text-slate-400">
                         {weather.mode === "forecast" ? "منبع: Open-Meteo" : "میانگین پنج سال گذشته — نه پیش‌بینی"}
                       </span>
                     </div>
@@ -661,13 +661,13 @@ function ItineraryContent() {
                         >
                           <span className="flex items-center justify-between gap-1 text-[10px] font-bold text-slate-200">
                             <span>روز {fa(index + 1)}</span>
-                            <span className="text-[9px] text-slate-400">{formatJalaliDate(item.date)}</span>
+                            <span className="text-[10px] text-slate-400">{formatJalaliDate(item.date)}</span>
                           </span>
                           <span className="mt-1 flex items-center gap-1.5 text-[11px] font-black text-white">
                             <WeatherGlyph code={item.code} className="h-4 w-4" />
                             {item.label}
                           </span>
-                          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[9.5px] text-slate-300">
+                          <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-300">
                             {item.maxC !== null ? (
                               <span className="flex items-center gap-0.5"><Thermometer className="h-3 w-3 text-rose-300" />{fa(item.maxC)}° / {item.minC !== null ? fa(item.minC) : "—"}°</span>
                             ) : null}
@@ -694,7 +694,7 @@ function ItineraryContent() {
                     ) : weather.suggestion?.reason ? (
                       <p className="mt-2 text-[10px] leading-6 text-slate-400">{weatherOrderApplied ? "روزها بر اساس هوا چیده شدند." : weather.suggestion.reason}</p>
                     ) : null}
-                    <p className="mt-1 text-[9.5px] leading-5 text-slate-500">{weather.note}</p>
+                    <p className="mt-1 text-[10.5px] leading-5 text-slate-500">{weather.note}</p>
                   </div>
                 ) : null}
 
@@ -762,7 +762,7 @@ function ItineraryContent() {
                       <Heart className="h-4 w-4" />
                       علاقه‌مندی‌های من {favorites.length ? `(${fa(favorites.length)})` : ""}
                     </p>
-                    <span className="text-[9.5px] text-slate-400">فقط روی همین دستگاه ذخیره می‌شود</span>
+                    <span className="text-[10.5px] text-slate-400">فقط روی همین دستگاه ذخیره می‌شود</span>
                   </div>
                   {favorites.length ? (
                     <>
@@ -795,12 +795,12 @@ function ItineraryContent() {
                               ) : null}
                               <span className="min-w-0 flex-1">
                                 <b className="block truncate text-[11px] font-extrabold text-white">{saved.name}</b>
-                                <span className="block text-[9px] text-slate-500">{saved.category}</span>
+                                <span className="block text-[10px] text-slate-500">{saved.category}</span>
                               </span>
                               {inDay ? (
-                                <span className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-2 py-1 text-[9.5px] font-bold text-emerald-200">در روز {fa(inDay)}</span>
+                                <span className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-2 py-1 text-[10.5px] font-bold text-emerald-200">در روز {fa(inDay)}</span>
                               ) : (
-                                <label className="flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-1.5 py-1 text-[9.5px] font-bold text-cyan-100">
+                                <label className="flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-1.5 py-1 text-[10.5px] font-bold text-cyan-100">
                                   <PlusCircle className="h-3 w-3" />
                                   <select
                                     aria-label={`افزودن ${saved.name} به یک روز`}
@@ -810,7 +810,7 @@ function ItineraryContent() {
                                       if (dayNumber) addFavoriteToDay(saved, dayNumber);
                                       event.target.value = "";
                                     }}
-                                    className="bg-transparent text-[9.5px] font-bold text-cyan-100 outline-none [&>option]:bg-slate-900"
+                                    className="bg-transparent text-[10.5px] font-bold text-cyan-100 outline-none [&>option]:bg-slate-900"
                                   >
                                     <option value="">افزودن به روز…</option>
                                     {data.days.map((day) => (
@@ -893,7 +893,7 @@ function ItineraryContent() {
                           {fa(currentDay.totalDriveMinutes)} دقیقه رانندگی
                         </span>
                       </div>
-                      <p className="mt-2 flex items-start gap-1.5 text-[9.5px] leading-5 text-slate-500">
+                      <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-5 text-slate-500">
                         <Info className="mt-0.5 h-3 w-3 shrink-0 text-cyan-300" />
                         این نقشه از مختصات واقعی همان مکان‌ها رسم شده و ترتیب بازدید را نشان می‌دهد؛ خط‌چین مسیر رانندگی نیست.
                       </p>
@@ -910,7 +910,7 @@ function ItineraryContent() {
                                 <div className="flex items-start justify-between gap-2">
                                   <div className="min-w-0">
                                     <b className="block truncate text-xs font-extrabold text-white">{stop.place.name}</b>
-                                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[9.5px] text-slate-500">
+                                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10.5px] text-slate-500">
                                       <span className="rounded-md bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">{stop.place.category}</span>
                                       <span>شروع {stop.startTime}</span>
                                       <span>· {fa(stop.visitMinutes)} دقیقه بازدید</span>
@@ -926,20 +926,20 @@ function ItineraryContent() {
                                 ) : null}
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                   {stop.legKm !== null ? (
-                                    <span className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[9.5px] font-bold text-cyan-100">
+                                    <span className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10.5px] font-bold text-cyan-100">
                                       <Car className="h-3 w-3" />
                                       {index === 0 ? "از اقامتگاه" : "از ایستگاه قبل"} {fa(stop.legKm)} کیلومتر · {fa(stop.legMinutes || 0)} دقیقه
                                     </span>
                                   ) : index === 0 && !hasStayPin ? (
-                                    <span className="text-[9.5px] text-slate-500">برای سنجش این مسیر، اول اقامتگاه را انتخاب کنید</span>
+                                    <span className="text-[10.5px] text-slate-500">برای سنجش این مسیر، اول اقامتگاه را انتخاب کنید</span>
                                   ) : (
-                                    <span className="text-[9.5px] text-slate-500">فاصلهٔ این مسیر اندازه‌گیری نشد</span>
+                                    <span className="text-[10.5px] text-slate-500">فاصلهٔ این مسیر اندازه‌گیری نشد</span>
                                   )}
                                   <button
                                     type="button"
                                     onClick={() => removeStop(currentDay.day, stop.place.id)}
                                     aria-label={`حذف ${stop.place.name} از این روز`}
-                                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[9.5px] font-bold text-slate-300 transition hover:border-rose-400/30 hover:text-rose-200"
+                                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10.5px] font-bold text-slate-300 transition hover:border-rose-400/30 hover:text-rose-200"
                                   >
                                     <Trash2 className="h-3 w-3" />
                                     حذف
@@ -955,7 +955,7 @@ function ItineraryContent() {
                                           { latitude: stop.place.latitude, longitude: stop.place.longitude },
                                         )
                                       }
-                                      className="flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2 py-1 text-[9.5px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/20"
+                                      className="flex items-center gap-1 rounded-lg border border-cyan-400/25 bg-cyan-400/10 px-2 py-1 text-[10.5px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/20"
                                     >
                                       <Navigation className="h-3 w-3" />
                                       مسیریابی با نشان
@@ -965,7 +965,7 @@ function ItineraryContent() {
                               </div>
                             </div>
                             {stop.order === currentDay.lunchAfter && stop.order < currentDay.stops.length ? (
-                              <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/5 px-2 py-1 text-[9.5px] text-amber-200/90">
+                              <p className="mt-2 flex items-center gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/5 px-2 py-1 text-[10.5px] text-amber-200/90">
                                 <UtensilsCrossed className="h-3 w-3" />
                                 بعد از این ایستگاه، ناهار و کمی استراحت (حدود یک ساعت) در برنامه حساب شده است.
                               </p>
@@ -973,7 +973,7 @@ function ItineraryContent() {
                           </li>
                         ))}
                       </ol>
-                      <p className="mt-3 flex items-start gap-1.5 text-[9.5px] leading-5 text-slate-500">
+                      <p className="mt-3 flex items-start gap-1.5 text-[10.5px] leading-5 text-slate-500">
                         <Fuel className="mt-0.5 h-3 w-3 shrink-0 text-cyan-300" />
                         زمان‌ها تقریبی و بر اساس بازدید معمول هر نوع مکان است؛ با دکمهٔ مسیریابی، مسیر واقعی همان لحظه با ترافیک نشان باز می‌شود.
                       </p>
@@ -990,7 +990,7 @@ function ItineraryContent() {
                             <Ticket className="h-4 w-4" />
                           </span>
                           <h2 className="text-sm font-black text-white">بلیت انتخاب‌شده برای این سفر</h2>
-                          <span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black text-emerald-200">
+                          <span className="rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-black text-emerald-200">
                             {chosen.modeLabel}
                             {chosen.legCount > 1 ? " · رفت و برگشت" : " · یک‌طرفه"}
                           </span>
@@ -1004,14 +1004,14 @@ function ItineraryContent() {
                     <div className="mt-2 flex flex-col gap-1.5">
                       {chosen.legs.outbound ? (
                         <p className="text-[12px] font-bold leading-6 text-slate-200">
-                          <span className="ml-1 rounded-md border border-cyan-300/25 bg-cyan-400/10 px-1.5 py-0.5 text-[8.5px] font-black text-cyan-200">رفت</span>
+                          <span className="ml-1 rounded-md border border-cyan-300/25 bg-cyan-400/10 px-1.5 py-0.5 text-[10px] font-black text-cyan-200">رفت</span>
                           {chosen.legs.outbound.title}
                           <span className="font-normal text-slate-400"> · {travelData.origin || "—"} ← {travelData.destination || "—"} · {formatToman(chosen.legs.outbound.cost)}</span>
                         </p>
                       ) : null}
                       {chosen.legs.return ? (
                         <p className="text-[12px] font-bold leading-6 text-slate-200">
-                          <span className="ml-1 rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[8.5px] font-black text-turquoise-200">برگشت</span>
+                          <span className="ml-1 rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[10px] font-black text-turquoise-200">برگشت</span>
                           {chosen.legs.return.title}
                           <span className="font-normal text-slate-400"> · {travelData.destination || "—"} ← {travelData.origin || "—"} · {formatToman(chosen.legs.return.cost)}</span>
                         </p>

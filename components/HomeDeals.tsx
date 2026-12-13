@@ -365,7 +365,7 @@ export default function HomeDeals() {
               </button>
             );
           })}
-          <span className="mr-auto text-[9px] text-slate-500">
+          <span className="mr-auto text-[10px] text-slate-500">
             {smart?.source === "ai" ? "توضیح‌ها با هوش مصنوعی، بر پایهٔ همین قیمت‌های واقعی" : "سطح هر بسته با بودجهٔ خودت سنجیده شده"}
           </span>
         </div>
@@ -375,7 +375,7 @@ export default function HomeDeals() {
         <p className="mt-2 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.05] px-3 py-2 text-[10px] leading-6 text-cyan-100">
           <Sparkles className="ml-1 inline h-3 w-3" />
           {summaryLine}
-          {smart?.note ? <span className="mt-0.5 block text-[9px] text-slate-400">{smart.note}</span> : null}
+          {smart?.note ? <span className="mt-0.5 block text-[10px] text-slate-400">{smart.note}</span> : null}
         </p>
       ) : null}
 
@@ -383,7 +383,7 @@ export default function HomeDeals() {
         <div className="glass mt-4 border border-cyan-400/25 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <b className="text-[11.5px] font-black text-white">سفر از کدام شهر شروع شود؟</b>
-            <span className="text-[9.5px] text-slate-500">همهٔ بسته‌ها با مبدأ تازه از منابع دوباره خوانده می‌شوند.</span>
+            <span className="text-[10.5px] text-slate-500">همهٔ بسته‌ها با مبدأ تازه از منابع دوباره خوانده می‌شوند.</span>
           </div>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <CityCombobox
@@ -460,7 +460,7 @@ export default function HomeDeals() {
       {packages.length ? (
         <>
           <div className="mt-3 flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
-            <span className="text-[9.5px] font-bold text-slate-400">شهر مقصد را خودت انتخاب کن، نه الگوریتم:</span>
+            <span className="text-[10.5px] font-bold text-slate-400">شهر مقصد را خودت انتخاب کن، نه الگوریتم:</span>
             {["مشهد", "کیش", "شیراز", "اصفهان", "رشت", "تبریز", "یزد", "قشم"].filter((city) => city !== origin && city !== originHint).map((city) => (
               <Link
                 key={city}
@@ -497,16 +497,16 @@ export default function HomeDeals() {
                   <div className="relative h-32 overflow-hidden bg-gradient-to-br from-cyan-500/20 to-teal-700/20">
                     <StayPhoto src={photoSrc(pkg.stay.photo)} alt={pkg.stay.name} />
                     {isPick ? (
-                      <span className="absolute inset-x-2.5 bottom-2.5 rounded-full bg-emerald-400/90 px-2 py-1 text-center text-[9px] font-black text-slate-950">پیشنهاد من برای بودجهٔ تو</span>
+                      <span className="absolute inset-x-2.5 bottom-2.5 rounded-full bg-emerald-400/90 px-2 py-1 text-center text-[10px] font-black text-slate-950">پیشنهاد من برای بودجهٔ تو</span>
                     ) : null}
-                    <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-slate-950/75 px-2 py-0.5 text-[9px] font-bold text-cyan-200 backdrop-blur">
+                    <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-slate-950/75 px-2 py-0.5 text-[10px] font-bold text-cyan-200 backdrop-blur">
                       <ModeIcon className="h-3 w-3" />
                       {pkg.ticket.modeLabel}
                     </span>
                     <span className="absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
-                      <span className="rounded-full bg-cyan-400/90 px-2 py-0.5 text-[9px] font-black text-slate-950">{money(pkg.days)} روزه</span>
+                      <span className="rounded-full bg-cyan-400/90 px-2 py-0.5 text-[10px] font-black text-slate-950">{money(pkg.days)} روزه</span>
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[9px] font-black ${
+                        className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
                           pkg.tier === "economy"
                             ? "bg-emerald-400/90 text-slate-950"
                             : pkg.tier === "premium"
@@ -549,11 +549,11 @@ export default function HomeDeals() {
                       </p>
                     </div>
 
-                    <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-[9px] leading-5 text-slate-300">
+                    <p className="mt-2 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-[10px] leading-5 text-slate-300">
                       {pkg.aiWhy || pkg.reason}
                     </p>
 
-                    <p className={`mt-2 rounded-xl border p-2 text-[9px] leading-5 ${plan.verdict === "over" ? "border-rose-400/25 bg-rose-400/10 text-rose-200" : plan.verdict === "tight" ? "border-turquoise-400/25 bg-turquoise-400/10 text-turquoise-200" : "border-emerald-400/25 bg-emerald-400/10 text-emerald-200"}`}>
+                    <p className={`mt-2 rounded-xl border p-2 text-[10px] leading-5 ${plan.verdict === "over" ? "border-rose-400/25 bg-rose-400/10 text-rose-200" : plan.verdict === "tight" ? "border-turquoise-400/25 bg-turquoise-400/10 text-turquoise-200" : "border-emerald-400/25 bg-emerald-400/10 text-emerald-200"}`}>
                       {plan.verdict === "over"
                         ? `${compact(Math.abs(plan.remaining) * 10)} میلیون بیشتر از بودجه‌ات؛ با غذا و خرج روزانه حساب شده.`
                         : `با غذا و خرج روزانه، ${money(Math.max(0, plan.remaining))} تومان از بودجه‌ات می‌ماند.`}
@@ -561,7 +561,7 @@ export default function HomeDeals() {
 
                     <div className="mt-auto flex items-end justify-between gap-2 border-t border-white/5 pt-3">
                       <div>
-                        <span className="block text-[9px] text-slate-500">جمع سفر</span>
+                        <span className="block text-[10px] text-slate-500">جمع سفر</span>
                         <b className="text-sm font-black text-cyan-200">{money(pkg.totalToman)} تومان</b>
                       </div>
                       <span className="flex items-center gap-1 text-[10px] font-bold text-slate-300 transition group-hover:text-cyan-200">
@@ -575,14 +575,14 @@ export default function HomeDeals() {
             })}
           </div>
 
-          <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[9.5px] leading-5 text-slate-500">
+          <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[10.5px] leading-5 text-slate-500">
             <Info className="h-3 w-3 shrink-0" />
             {data?.note}
             {packages.some((pkg) => pkg.ticket.returnEstimated)
               ? " در بسته‌هایی که بلیت برگشت در فهرست منابع نبود، قیمت برگشت با همان نرخ رفت حساب شده و در صفحهٔ بلیت مشخص است."
               : ""}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[9.5px] leading-5 text-slate-500">
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] leading-5 text-slate-500">
             <MapPin className="h-3 w-3 shrink-0" />
             با کلیک روی هر بسته، همان مبدأ و مقصد و تاریخ‌ها در مرحلهٔ بلیت پر می‌شود؛ بعد اقامت و برنامهٔ سفر.
             <a href="/accommodation" className="text-cyan-200 hover:text-cyan-100">

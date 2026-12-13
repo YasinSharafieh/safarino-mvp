@@ -53,7 +53,7 @@ export default function NotFound() {
             </span>
             <span className="min-w-0 flex-1">
               <b className="block text-[11.5px] font-black text-white">{way.label}</b>
-              <span className="block text-[9.5px] text-slate-500">{way.note}</span>
+              <span className="block text-[10.5px] text-slate-500">{way.note}</span>
             </span>
             <ArrowLeft className="h-3.5 w-3.5 shrink-0 text-slate-500" />
           </Link>

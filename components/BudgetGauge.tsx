@@ -39,7 +39,7 @@ export default function BudgetGauge({
           {title}
         </b>
         <span
-          className={`rounded-full border px-2 py-0.5 text-[9.5px] font-bold ${
+          className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${
             gauge.zone === "over"
               ? "border-rose-400/40 bg-rose-400/15 text-rose-200"
               : gauge.zone === "watch"
@@ -90,7 +90,7 @@ export default function BudgetGauge({
           <p className="text-[10px] leading-6 text-slate-300">{gauge.verdict}</p>
           <p className="mt-1 text-[10px] leading-6 text-cyan-100/90">{gauge.hint}</p>
           {!compact ? (
-            <p className="mt-1 text-[9px] leading-5 text-slate-500">
+            <p className="mt-1 text-[10px] leading-5 text-slate-500">
               بودجهٔ کل {fa(gauge.totalToman)} تومان · بلیت و اقامت {fa(gauge.committedToman)} تومان · پول غذا {fa(gauge.foodToman)} تومان
             </p>
           ) : null}
@@ -110,7 +110,7 @@ export function GaugePill({ gauge }: { gauge: Gauge }) {
         ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
         : "border-emerald-400/30 bg-emerald-400/10 text-emerald-100";
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-bold ${style}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${style}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {gauge.zoneLabel}
     </span>
@@ -121,7 +121,7 @@ export function GaugePill({ gauge }: { gauge: Gauge }) {
 export function AiBadge({ source, label }: { source: "ai" | "local" | null; label?: string }) {
   if (!source) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/25 bg-violet-400/10 px-2 py-0.5 text-[9px] font-bold text-violet-200">
+    <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/25 bg-violet-400/10 px-2 py-0.5 text-[10px] font-bold text-violet-200">
       {source === "ai" ? <Sparkles className="h-2.5 w-2.5" /> : <Mic className="h-2.5 w-2.5" />}
       {label || (source === "ai" ? "نوشتهٔ هوش مصنوعی" : "محاسبهٔ خود سفرینو")}
     </span>

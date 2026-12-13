@@ -855,7 +855,7 @@ export default function AccommodationPage() {
                     <button
                       type="button"
                       onClick={applyRobin}
-                      className="rounded-full border border-fuchsia-300/40 bg-fuchsia-300/15 px-2.5 py-1 text-[9.5px] font-bold text-fuchsia-100 transition hover:bg-fuchsia-300/25"
+                      className="rounded-full border border-fuchsia-300/40 bg-fuchsia-300/15 px-2.5 py-1 text-[10.5px] font-bold text-fuchsia-100 transition hover:bg-fuchsia-300/25"
                     >
                       همین را انتخاب کن
                     </button>
@@ -969,8 +969,8 @@ export default function AccommodationPage() {
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
                       {providerStatuses.map((status) => (
                         <div key={status.provider} title={status.message || status.label} className={`rounded-xl border p-2.5 ${status.status === "ok" ? "border-emerald-400/15 bg-emerald-400/[0.045]" : status.status === "unavailable" ? "border-rose-400/15 bg-rose-400/[0.04]" : "border-white/10 bg-white/[0.025]"}`}>
-                          <div className="flex items-center justify-between gap-1"><ProviderBadge provider={status.provider} /><span className={`text-[9px] font-bold ${status.status === "ok" ? "text-emerald-300" : status.status === "unavailable" ? "text-rose-300" : "text-slate-500"}`}>{status.status === "ok" ? `${formatNumber(status.count)} نتیجه` : status.status === "empty" ? "بدون نتیجه" : status.status === "not_supported" ? "نوع دیگر" : "در دسترس نیست"}</span></div>
-                          {status.message && <p className="mt-2 text-[8px] leading-4 text-slate-500">{status.message}</p>}
+                          <div className="flex items-center justify-between gap-1"><ProviderBadge provider={status.provider} /><span className={`text-[10px] font-bold ${status.status === "ok" ? "text-emerald-300" : status.status === "unavailable" ? "text-rose-300" : "text-slate-500"}`}>{status.status === "ok" ? `${formatNumber(status.count)} نتیجه` : status.status === "empty" ? "بدون نتیجه" : status.status === "not_supported" ? "نوع دیگر" : "در دسترس نیست"}</span></div>
+                          {status.message && <p className="mt-2 text-[10px] leading-4 text-slate-500">{status.message}</p>}
                         </div>
                       ))}
                     </div>
@@ -1084,7 +1084,7 @@ export default function AccommodationPage() {
                             );
                           })()}
                         </div>
-                        <p className="mt-1.5 text-[9px] leading-5 text-slate-500">هیچ اقامتگاهی خودکار انتخاب نمی‌شود؛ انتخاب را خودت تأیید می‌کنی.</p>
+                        <p className="mt-1.5 text-[10px] leading-5 text-slate-500">هیچ اقامتگاهی خودکار انتخاب نمی‌شود؛ انتخاب را خودت تأیید می‌کنی.</p>
                       </div>
                     ) : null}
                     {loading ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="glass h-[29rem] animate-pulse p-5"><div className="h-52 rounded-2xl bg-white/5" /><div className="mt-5 h-5 w-2/3 rounded bg-white/5" /><div className="mt-3 h-4 w-1/2 rounded bg-white/5" /></div>)}</div> : filteredGroups.length ? (

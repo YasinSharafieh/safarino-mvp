@@ -111,7 +111,7 @@ export default function ShareTrip({ trip }: Props) {
           <Share2 className="h-4 w-4" />
           فرستادن این برنامه
         </p>
-        <span className="text-[9.5px] text-slate-400">لینک یا کارت تصویری؛ همان چیزی که روی صفحه می‌بینید</span>
+        <span className="text-[10.5px] text-slate-400">لینک یا کارت تصویری؛ همان چیزی که روی صفحه می‌بینید</span>
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -179,9 +179,9 @@ export default function ShareTrip({ trip }: Props) {
         </div>
       ) : null}
 
-      {note ? <p className="mt-2 text-[9.5px] leading-5 text-slate-300">{note}</p> : null}
-      {cardNote ? <p className="mt-1 text-[9.5px] leading-5 text-slate-300">{cardNote}</p> : null}
-      <p className="mt-2 text-[9px] leading-5 text-slate-500">
+      {note ? <p className="mt-2 text-[10.5px] leading-5 text-slate-300">{note}</p> : null}
+      {cardNote ? <p className="mt-1 text-[10.5px] leading-5 text-slate-300">{cardNote}</p> : null}
+      <p className="mt-2 text-[10px] leading-5 text-slate-500">
         لینک، یک تصویر ثابت از همین برنامه است؛ هر کسی بازش کند همین روزها و همین عددها را می‌بیند و لازم نیست جایی ثبت‌نام کند. اطلاعات شخصی و کلیدهای سرویس‌ها در لینک نیست.
       </p>
     </div>

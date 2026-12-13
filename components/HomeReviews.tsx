@@ -157,7 +157,7 @@ export default function HomeReviews() {
                 </span>
                 <div className="min-w-0">
                   <b className="block truncate text-[11.5px] text-white">{review.name}</b>
-                  <span className="block truncate text-[9.5px] text-slate-500">
+                  <span className="block truncate text-[10.5px] text-slate-500">
                     سفر به {review.city} · {faDate(review.createdAt)}
                   </span>
                 </div>
@@ -222,7 +222,7 @@ export default function HomeReviews() {
                 placeholder="چه چیزی خوب بود؟ چه چیزی را مسافر بعدی بداند؟"
                 className="w-full resize-none rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2 text-[11px] leading-6 text-white outline-none placeholder:text-slate-600 focus:border-cyan-400/50"
               />
-              <span className="mt-1 block text-[9px] text-slate-600">
+              <span className="mt-1 block text-[10px] text-slate-600">
                 {new Intl.NumberFormat("fa-IR").format(text.length)} از ۶۰۰ حرف · لینک و شماره تلفن حذف می‌شوند
               </span>
             </label>

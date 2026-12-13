@@ -137,7 +137,7 @@ export default function AgentDebate({ input }: { input: DebateInput }) {
                 <Icon className="h-3 w-3" />
               </span>
               <span className="min-w-0">
-                <b className="block text-[9px] opacity-80">{style.label}</b>
+                <b className="block text-[10px] opacity-80">{style.label}</b>
                 <span className="text-[10px] leading-6 text-slate-200">{line.text}</span>
               </span>
             </motion.div>
@@ -145,7 +145,7 @@ export default function AgentDebate({ input }: { input: DebateInput }) {
         })}
       </div>
 
-      <p className="mt-2 text-[8.5px] leading-5 text-slate-500">
+      <p className="mt-2 text-[10px] leading-5 text-slate-500">
         این گفت‌وگو از اعداد واقعی سفر تو ساخته می‌شود (بودجه، نفرات، روزها و جاذبه‌های همان شهر) و خودِ برنامه همین حالا با همین تصمیم ساخته می‌شود.
       </p>
     </div>

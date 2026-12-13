@@ -279,13 +279,13 @@ export default function VoiceTripButton({
             <b className="text-[10.5px] font-black text-cyan-100">
               {source === "ai" ? "از جمله‌ات این‌ها را خواندیم" : "از جمله‌ات این‌ها را خواندیم"}
             </b>
-            <span className="text-[9px] text-cyan-200/70">{Math.round(trip.confidence * 100)}٪ فرم پر شد</span>
+            <span className="text-[10px] text-cyan-200/70">{Math.round(trip.confidence * 100)}٪ فرم پر شد</span>
           </div>
 
           {trip.read.length ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {trip.read.map((entry) => (
-                <span key={entry.field} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2 py-1 text-[9.5px] text-white">
+                <span key={entry.field} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2 py-1 text-[10.5px] text-white">
                   <Check className="h-2.5 w-2.5 text-emerald-300" />
                   <span className="text-slate-400">{entry.label}:</span>
                   {entry.value}
@@ -301,7 +301,7 @@ export default function VoiceTripButton({
               این‌ها را در جمله نگفتی و حدس هم نمی‌زنیم: {remaining.join("، ")} — در صفحهٔ بعد کاملشان کن.
             </p>
           ) : null}
-          {note ? <p className="mt-1 text-[9px] leading-5 text-slate-500">{note}</p> : null}
+          {note ? <p className="mt-1 text-[10px] leading-5 text-slate-500">{note}</p> : null}
 
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             <button type="button" onClick={apply} disabled={!isHydrated} className="btn-primary !px-3 !py-2 text-[10.5px]">
@@ -321,7 +321,7 @@ export default function VoiceTripButton({
               دوباره بگو
             </button>
           </div>
-          <p className="mt-1.5 flex items-center gap-1 text-[9px] text-slate-500">
+          <p className="mt-1.5 flex items-center gap-1 text-[10px] text-slate-500">
             چیزی ذخیره نمی‌شود تا خودت «اعمال کن» را نزنی.
             <ArrowLeft className="h-2.5 w-2.5" />
           </p>
@@ -329,7 +329,7 @@ export default function VoiceTripButton({
       ) : null}
 
       {hero && !trip && !listening ? (
-        <p className="mt-3 text-[9.5px] leading-5 text-slate-500">
+        <p className="mt-3 text-[10.5px] leading-5 text-slate-500">
           نمونه: «{EXAMPLE}»
         </p>
       ) : null}

@@ -169,7 +169,7 @@ export default function StoryExport({ input }: { input: StoryInput }) {
             <ImageDown className="h-4 w-4 text-fuchsia-300" />
             استوری اینستاگرام
           </b>
-          <p className="mt-1 text-[9.5px] leading-6 text-slate-400">
+          <p className="mt-1 text-[10.5px] leading-6 text-slate-400">
             سه تصویر عمودی ۹:۱۶ از همین سفر — جلد، روزها و بودجه. روی همین دستگاه ساخته می‌شود و جایی فرستاده نمی‌شود.
           </p>
         </div>
@@ -188,12 +188,12 @@ export default function StoryExport({ input }: { input: StoryInput }) {
               key={index}
               type="button"
               onClick={() => download(blob, index)}
-              className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9.5px] text-slate-200 transition hover:bg-white/[0.09] hover:text-white"
+              className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10.5px] text-slate-200 transition hover:bg-white/[0.09] hover:text-white"
             >
               تصویر {new Intl.NumberFormat("fa-IR").format(index + 1)}
             </button>
           ))}
-          <button type="button" onClick={() => void share()} className="inline-flex items-center gap-1 rounded-lg border border-fuchsia-400/30 bg-fuchsia-400/10 px-2.5 py-1 text-[9.5px] font-bold text-fuchsia-100 transition hover:bg-fuchsia-400/20">
+          <button type="button" onClick={() => void share()} className="inline-flex items-center gap-1 rounded-lg border border-fuchsia-400/30 bg-fuchsia-400/10 px-2.5 py-1 text-[10.5px] font-bold text-fuchsia-100 transition hover:bg-fuchsia-400/20">
             <Share2 className="h-3 w-3" />
             اشتراک‌گذاری
           </button>

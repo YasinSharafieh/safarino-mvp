@@ -82,7 +82,7 @@ export default function TripReminders({
           {urgent.map((reminder) => (
             <li key={reminder.id} className="flex items-start gap-1.5">
               <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-rose-200" />
-              <span className="min-w-0 text-[9.5px] leading-5 text-rose-50">
+              <span className="min-w-0 text-[10.5px] leading-5 text-rose-50">
                 <b className="font-black">{reminder.title}: </b>
                 {reminder.detail}
                 {reminder.action ? (
@@ -111,7 +111,7 @@ export default function TripReminders({
     <section className={`glass overflow-hidden p-4 ${className}`} aria-label="کارهای عقب‌مانده">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="text-[11px] font-black text-white">چه کاری عقب است؟</b>
-        <span className="text-[9px] text-slate-400">{reminderHeadline(reminders)}</span>
+        <span className="text-[10px] text-slate-400">{reminderHeadline(reminders)}</span>
       </div>
       <ul className="mt-2 space-y-1.5">
         {reminders.map((reminder) => {
@@ -123,11 +123,11 @@ export default function TripReminders({
                 <Icon className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${style.tint}`} />
                 <div className="min-w-0 flex-1">
                   <b className={`block text-[10.5px] font-black ${style.tint}`}>{reminder.title}</b>
-                  <p className="mt-0.5 text-[9.5px] leading-5 text-slate-300">{reminder.detail}</p>
+                  <p className="mt-0.5 text-[10.5px] leading-5 text-slate-300">{reminder.detail}</p>
                   {reminder.action ? (
                     <Link
                       href={reminder.action.href}
-                      className="mt-1 inline-flex items-center gap-1 text-[9px] font-black text-cyan-200 transition hover:text-cyan-100"
+                      className="mt-1 inline-flex items-center gap-1 text-[10px] font-black text-cyan-200 transition hover:text-cyan-100"
                     >
                       {reminder.action.label}
                       <ArrowLeft className="h-2.5 w-2.5" />

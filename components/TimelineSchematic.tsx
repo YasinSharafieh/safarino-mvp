@@ -48,7 +48,7 @@ export default function TimelineSchematic({ steps, title }: { steps: SchematicSt
                 </span>
                 <b className="text-[12px] font-black text-white">{step.time}</b>
                 <span className="text-[10px] font-bold leading-5">{step.title}</span>
-                {step.note ? <span className="text-[9px] leading-4 text-slate-400">{step.note}</span> : null}
+                {step.note ? <span className="text-[10px] leading-4 text-slate-400">{step.note}</span> : null}
               </div>
               {index < steps.length - 1 ? (
                 <span className="mt-8 h-px w-3 shrink-0 self-start bg-gradient-to-l from-white/30 to-transparent" />

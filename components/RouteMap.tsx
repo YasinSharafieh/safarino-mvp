@@ -94,7 +94,7 @@ export default function RouteMap({
                   { latitude: firstStop.latitude, longitude: firstStop.longitude },
                 )
               }
-              className="flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/15 px-2 py-1 text-[9.5px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25"
+              className="flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/15 px-2 py-1 text-[10.5px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25"
             >
               <Navigation className="h-3 w-3" />
               مسیریابی از اقامتگاه
@@ -104,7 +104,7 @@ export default function RouteMap({
             href="https://neshan.org/maps"
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[9.5px] font-bold text-slate-300 transition hover:text-cyan-200"
+            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10.5px] font-bold text-slate-300 transition hover:text-cyan-200"
           >
             نشان
             <ExternalLink className="h-3 w-3" />
@@ -148,7 +148,7 @@ export default function RouteMap({
             </g>
           ))}
         </svg>
-        <span className="absolute bottom-1.5 left-2 rounded-md bg-slate-950/70 px-1.5 py-0.5 text-[8px] text-slate-300">
+        <span className="absolute bottom-1.5 left-2 rounded-md bg-slate-950/70 px-1.5 py-0.5 text-[10px] text-slate-300">
           مختصات واقعی مکان‌ها · ترتیب بازدید روز
         </span>
       </div>
@@ -160,7 +160,7 @@ export default function RouteMap({
           .map((point) => (
             <li
               key={`legend-${point.id}`}
-              className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] font-bold ${
+              className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                 point.kind === "stay" ? "border-rose-400/40 bg-rose-400/10 text-rose-100" : "border-cyan-400/25 bg-cyan-400/10 text-cyan-100"
               }`}
             >
@@ -169,7 +169,7 @@ export default function RouteMap({
             </li>
           ))}
       </ol>
-      <p className="mt-2 text-[9px] leading-5 text-slate-500">
+      <p className="mt-2 text-[10px] leading-5 text-slate-500">
         {note || "مسیر جاده‌ای، ترافیک زنده و راهنمای گام‌به‌گام با دکمهٔ «مسیریابی» در نشان باز می‌شود."}
       </p>
     </div>

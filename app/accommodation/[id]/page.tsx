@@ -416,18 +416,18 @@ export default function AccommodationDetailPage() {
 
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-                      <span className="block text-[9px] text-slate-500">امتیاز مسافران</span>
+                      <span className="block text-[10px] text-slate-500">امتیاز مسافران</span>
                       <b className="mt-1 flex items-center justify-center gap-1 text-base font-black text-cyan-200">
                         <Star className="h-3.5 w-3.5 fill-cyan-200" />
                         {formatScore(offer.rating)}
                       </b>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-                      <span className="block text-[9px] text-slate-500">تعداد نظر</span>
+                      <span className="block text-[10px] text-slate-500">تعداد نظر</span>
                       <b className="mt-1 block text-base font-black text-white">{offer.reviewCount ? formatNumber(offer.reviewCount) : "—"}</b>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
-                      <span className="block text-[9px] text-slate-500">شب‌ها</span>
+                      <span className="block text-[10px] text-slate-500">شب‌ها</span>
                       <b className="mt-1 block text-base font-black text-white">{formatNumber(snapshot?.nights || 1)}</b>
                     </div>
                   </div>
@@ -551,11 +551,11 @@ export default function AccommodationDetailPage() {
                   {rawFacts.length > 0 && (
                     <div className="mt-4 flex flex-wrap gap-1.5">
                       {rawFacts.slice(0, 12).map((fact, index) => (
-                        <span key={`${fact}-${index}`} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[9px] leading-4 text-slate-300">{fact}</span>
+                        <span key={`${fact}-${index}`} className="rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] leading-4 text-slate-300">{fact}</span>
                       ))}
                     </div>
                   )}
-                  <p className="mt-4 rounded-xl bg-white/[0.025] p-2.5 text-[9px] leading-5 text-slate-500">
+                  <p className="mt-4 rounded-xl bg-white/[0.025] p-2.5 text-[10px] leading-5 text-slate-500">
                     خدمات هتل فقط از فیلدهای منتشرشدهٔ همین منبع خوانده می‌شود؛ اگر امکانی در فهرست نیست، یعنی منبع آن را اعلام نکرده، نه اینکه وجود ندارد.
                   </p>
                 </section>

@@ -95,27 +95,27 @@ export default function OfflinePage() {
 
               <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
                 <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
-                  <span className="block text-[8px] text-slate-400">بودجه</span>
+                  <span className="block text-[10px] text-slate-400">بودجه</span>
                   <b className="block text-[10px] font-black text-white">{fa(pack.money.budgetToman)}</b>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
-                  <span className="block text-[8px] text-slate-400">خرج شده</span>
+                  <span className="block text-[10px] text-slate-400">خرج شده</span>
                   <b className="block text-[10px] font-black text-amber-200">{fa(pack.money.spentToman)}</b>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
-                  <span className="block text-[8px] text-slate-400">مانده</span>
+                  <span className="block text-[10px] text-slate-400">مانده</span>
                   <b className={`block text-[10px] font-black ${pack.money.remainingToman < 0 ? "text-rose-200" : "text-emerald-200"}`}>
                     {fa(pack.money.remainingToman)}
                   </b>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
-                  <span className="block text-[8px] text-slate-400">روز</span>
+                  <span className="block text-[10px] text-slate-400">روز</span>
                   <b className="block text-[10px] font-black text-white">{fa(pack.days.length)}</b>
                 </div>
               </div>
 
               {pack.booking.transportLabel || pack.booking.stayName ? (
-                <div className="mt-2 rounded-lg border border-white/10 bg-slate-950/40 p-2 text-[9.5px] leading-5 text-slate-300">
+                <div className="mt-2 rounded-lg border border-white/10 bg-slate-950/40 p-2 text-[10.5px] leading-5 text-slate-300">
                   {pack.booking.transportLabel ? (
                     <p>
                       <b className="text-slate-400">بلیت: </b>
@@ -139,7 +139,7 @@ export default function OfflinePage() {
                     <p className="text-[10px] font-black text-white">روز {fa(day.day)} · {day.title}</p>
                     <ol className="mt-1 space-y-0.5">
                       {day.stops.map((stop, index) => (
-                        <li key={`${day.day}-${stop.name}-${index}`} className="text-[9.5px] leading-5 text-slate-300">
+                        <li key={`${day.day}-${stop.name}-${index}`} className="text-[10.5px] leading-5 text-slate-300">
                           <span className="me-1 text-cyan-300">{stop.time}</span>
                           {stop.name}
                           <span className="text-slate-500"> — {stop.category}</span>
@@ -154,7 +154,7 @@ export default function OfflinePage() {
               </div>
 
               {packWarnings(pack).length ? (
-                <ul className="mt-2 space-y-0.5 text-[9px] leading-5 text-amber-200/85">
+                <ul className="mt-2 space-y-0.5 text-[10px] leading-5 text-amber-200/85">
                   {packWarnings(pack).slice(0, 3).map((warning) => (
                     <li key={warning}>· {warning}</li>
                   ))}
@@ -167,7 +167,7 @@ export default function OfflinePage() {
                 <MapPin className="h-4 w-4" />
                 آخرین برنامهٔ ذخیره‌شده روی این دستگاه: {plan.city}
               </p>
-              <p className="mt-1 text-[9.5px] text-slate-400">
+              <p className="mt-1 text-[10.5px] text-slate-400">
                 {fa(plan.totals?.days || plan.days.length)} روز · {fa(plan.totals?.stops || 0)} ایستگاه · {fa(plan.totals?.km || 0)} کیلومتر رانندگی
                 {plan.generatedAt ? ` · ساخته‌شده در ${new Date(plan.generatedAt).toLocaleDateString("fa-IR")}` : ""}
               </p>
@@ -176,14 +176,14 @@ export default function OfflinePage() {
                   <div key={day.day} className="rounded-xl border border-white/10 bg-slate-950/30 p-2">
                     <p className="flex items-center justify-between text-[10px] font-black text-white">
                       <span>روز {fa(day.day)}</span>
-                      <span className="flex items-center gap-1 text-[9px] font-bold text-slate-400">
+                      <span className="flex items-center gap-1 text-[10px] font-bold text-slate-400">
                         <Car className="h-3 w-3" />
                         {fa(day.totalKm)} کیلومتر · {fa(day.totalDriveMinutes)} دقیقه
                       </span>
                     </p>
                     <ol className="mt-1 space-y-0.5">
                       {day.stops.map((stop, index) => (
-                        <li key={`${day.day}-${stop.place.name}-${index}`} className="text-[9.5px] leading-5 text-slate-300">
+                        <li key={`${day.day}-${stop.place.name}-${index}`} className="text-[10.5px] leading-5 text-slate-300">
                           <span className="me-1 text-cyan-300">{fa(index + 1)}.</span>
                           {stop.place.name}
                           <span className="text-slate-500"> — {stop.place.category}</span>
@@ -214,7 +214,7 @@ export default function OfflinePage() {
             </Link>
           </div>
 
-          <p className="mt-3 text-[9px] leading-5 text-slate-500">
+          <p className="mt-3 text-[10px] leading-5 text-slate-500">
             برای مسیر رسیدن به هر جا، نسخهٔ آنلاین دکمهٔ «مسیریابی با نشان» دارد که مسیر واقعی همان لحظه را با ترافیک باز می‌کند؛ آن دکمه به اینترنت نیاز دارد.
           </p>
         </div>

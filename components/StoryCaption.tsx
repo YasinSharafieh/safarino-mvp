@@ -98,7 +98,7 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
             type="button"
             onClick={polish}
             disabled={busy}
-            className="flex items-center gap-1 rounded-full border border-fuchsia-300/25 bg-fuchsia-400/10 px-2 py-1 text-[9px] font-black text-fuchsia-100 transition hover:bg-fuchsia-400/20 disabled:opacity-50"
+            className="flex items-center gap-1 rounded-full border border-fuchsia-300/25 bg-fuchsia-400/10 px-2 py-1 text-[10px] font-black text-fuchsia-100 transition hover:bg-fuchsia-400/20 disabled:opacity-50"
           >
             {busy ? <LoaderCircle className="h-2.5 w-2.5 animate-spin" /> : <Sparkles className="h-2.5 w-2.5" />}
             نسخهٔ گرم‌تر با هوش مصنوعی
@@ -106,7 +106,7 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
           <button
             type="button"
             onClick={share}
-            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[9px] font-black text-slate-200 transition hover:bg-white/10"
+            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-black text-slate-200 transition hover:bg-white/10"
           >
             <Share2 className="h-2.5 w-2.5" />
             اشتراک
@@ -120,7 +120,7 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
             key={variant.id}
             type="button"
             onClick={() => setActive(variant.id)}
-            className={`rounded-full border px-2 py-1 text-[9px] font-black transition ${
+            className={`rounded-full border px-2 py-1 text-[10px] font-black transition ${
               active === variant.id
                 ? "border-cyan-300/40 bg-cyan-400/15 text-cyan-100"
                 : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
@@ -131,7 +131,7 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
         ))}
       </div>
 
-      <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-2.5 text-[9.5px] leading-6 text-slate-100" dir="rtl">
+      <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-2.5 text-[10.5px] leading-6 text-slate-100" dir="rtl">
         {full}
       </pre>
 
@@ -139,23 +139,23 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
         <button
           type="button"
           onClick={() => copy(active)}
-          className="flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[9px] font-black text-emerald-100 transition hover:bg-emerald-400/20"
+          className="flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black text-emerald-100 transition hover:bg-emerald-400/20"
         >
           {copied === active ? <Check className="h-2.5 w-2.5" /> : <Copy className="h-2.5 w-2.5" />}
           {copied === active ? "کپی شد" : "کپی کپشن"}
         </button>
-        <span className="flex items-center gap-1 text-[9px] text-slate-400">
+        <span className="flex items-center gap-1 text-[10px] text-slate-400">
           <PenLine className="h-2.5 w-2.5" />
           {hashtags.length} هشتگ از خود سفر
         </span>
         {aiText ? (
-          <span className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[8.5px] text-slate-400">
+          <span className="rounded-full border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-400">
             {aiText.source === "ai" ? "بازبینی‌شده توسط بازبین عددی" : "نوشتهٔ محلی"}
           </span>
         ) : null}
       </div>
 
-      {note ? <p className="mt-1.5 text-[9px] leading-5 text-slate-300">{note}</p> : null}
+      {note ? <p className="mt-1.5 text-[10px] leading-5 text-slate-300">{note}</p> : null}
     </section>
   );
 }

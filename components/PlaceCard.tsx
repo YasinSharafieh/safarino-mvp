@@ -106,10 +106,10 @@ export default function PlaceCard({
           <span className="absolute top-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-slate-950/75 text-[10px] font-black text-cyan-200">{formatNumber(rank)}</span>
         ) : null}
         {place.imageKind === "map" ? (
-          <span className="absolute bottom-1.5 right-1.5 rounded-md bg-slate-950/80 px-1.5 py-0.5 text-[8px] font-bold text-cyan-200">نقشه</span>
+          <span className="absolute bottom-1.5 right-1.5 rounded-md bg-slate-950/80 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">نقشه</span>
         ) : null}
         {place.distanceKm !== null && place.distanceKm !== undefined ? (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-bold text-white">
+          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
             {formatKm(place.distanceKm)} کیلومتر
             {place.durationMinutes ? ` · ${formatNumber(place.durationMinutes)} دقیقه` : ""}
           </span>
@@ -146,7 +146,7 @@ export default function PlaceCard({
           ) : null}
           </span>
         </div>
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[9px] text-slate-500">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
           <span className="rounded-md bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">{faText(place.category)}</span>
           {place.sourceLabel ? <span>{place.sourceLabel}</span> : null}
           {place.distanceEngine && place.distanceKm !== null && place.distanceKm !== undefined ? <span>فاصله: {place.distanceEngine}</span> : null}
@@ -155,7 +155,7 @@ export default function PlaceCard({
         {/* 1. A short, practical description of the place */}
         {description ? (
           <div className="mt-2 rounded-xl border border-white/5 bg-slate-950/25 p-2">
-            <p className="flex items-center gap-1 text-[9px] font-bold text-slate-400">
+            <p className="flex items-center gap-1 text-[10px] font-bold text-slate-400">
               <Info className="h-3 w-3 text-cyan-300" />
               دربارهٔ این مکان
             </p>
@@ -164,7 +164,7 @@ export default function PlaceCard({
               <button
                 type="button"
                 onClick={() => setExpanded((value) => !value)}
-                className="mt-1 flex items-center gap-1 text-[9.5px] font-bold text-cyan-200 underline-offset-4 hover:underline"
+                className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-cyan-200 underline-offset-4 hover:underline"
               >
                 <ChevronDown className={`h-3 w-3 transition ${expanded ? "rotate-180" : ""}`} />
                 {expanded ? "کمتر" : "توضیحات بیشتر"}

@@ -34,7 +34,7 @@ export default function ProviderBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[9px] font-extrabold leading-none ${
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-extrabold leading-none ${
         inverse ? "border-white/20 bg-night-950/75 text-white backdrop-blur-md" : "border-white/10 bg-white/[0.055] text-slate-300"
       } ${className}`}
     >

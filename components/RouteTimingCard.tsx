@@ -70,7 +70,7 @@ export default function RouteTimingCard({
           <CalendarClock className="h-3.5 w-3.5 text-cyan-200" />
           {title}
         </h3>
-        <span className="flex items-center gap-1 rounded-full border border-white/10 bg-black/20 px-2 py-0.5 text-[9px] text-slate-300">
+        <span className="flex items-center gap-1 rounded-full border border-white/10 bg-black/20 px-2 py-0.5 text-[10px] text-slate-300">
           <Route className="h-2.5 w-2.5" />
           {summary.days.reduce((sum, day) => sum + day.measuredLegs, 0)} مسیر اندازه‌گیری‌شده
         </span>
@@ -88,13 +88,13 @@ export default function RouteTimingCard({
                   روز {new Intl.NumberFormat("fa-IR").format(day.day)}
                   <span className="mr-1 font-normal opacity-70">{day.title && day.title !== `روز ${new Intl.NumberFormat("fa-IR").format(day.day)}` ? `· ${day.title}` : ""}</span>
                 </p>
-                <span className="flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-1.5 py-0.5 text-[9px] font-black">
+                <span className="flex items-center gap-1 rounded-full border border-white/20 bg-black/20 px-1.5 py-0.5 text-[10px] font-black">
                   <Icon className="h-2.5 w-2.5" />
                   {timingStatusLabel(day.status)}
                 </span>
               </div>
 
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[9px] opacity-90">
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] opacity-90">
                 <span>شروع {faClock(day.startMinutes)}</span>
                 <span>پایان {faClock(day.endMinutes)}</span>
                 <span className="flex items-center gap-0.5">
@@ -111,7 +111,7 @@ export default function RouteTimingCard({
               </div>
 
               {day.conflicts.length ? (
-                <p className="mt-1 rounded-lg border border-rose-300/25 bg-rose-500/10 px-2 py-1 text-[9px] leading-5 text-rose-50">
+                <p className="mt-1 rounded-lg border border-rose-300/25 bg-rose-500/10 px-2 py-1 text-[10px] leading-5 text-rose-50">
                   «{day.conflicts[0].from}» → «{day.conflicts[0].to}»: رانندگی {faDuration(day.conflicts[0].neededMinutes)}، فاصلهٔ برنامه {faDuration(day.conflicts[0].availableMinutes)}. یکی از این دو را جابه‌جا یا حذف کن.
                 </p>
               ) : null}
@@ -119,7 +119,7 @@ export default function RouteTimingCard({
               {day.notes.length ? (
                 <ul className="mt-1 space-y-0.5">
                   {day.notes.slice(0, 2).map((note, index) => (
-                    <li key={index} className="flex items-start gap-1 text-[9px] leading-5 opacity-85">
+                    <li key={index} className="flex items-start gap-1 text-[10px] leading-5 opacity-85">
                       <span className="mt-2 h-0.5 w-0.5 shrink-0 rounded-full bg-current" />
                       <span className="min-w-0">{note}</span>
                     </li>

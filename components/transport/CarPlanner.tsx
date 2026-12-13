@@ -173,7 +173,7 @@ export default function CarPlanner({
                 <Fuel className="h-3.5 w-3.5 text-cyan-300" />
                 بنزین با چه قیمتی؟
               </span>
-              <span className="text-[9px] text-slate-500">قابل ویرایش</span>
+              <span className="text-[10px] text-slate-500">قابل ویرایش</span>
             </div>
             <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
               {FUEL_OPTIONS.map((option) => {
@@ -192,13 +192,13 @@ export default function CarPlanner({
                     }`}
                   >
                     <b className="block text-[10.5px] font-bold">{option.label}</b>
-                    <span className="mt-0.5 block text-[9px] text-slate-400">{faInt.format(option.pricePerLiter)} تومان · {option.hint}</span>
+                    <span className="mt-0.5 block text-[10px] text-slate-400">{faInt.format(option.pricePerLiter)} تومان · {option.hint}</span>
                   </button>
                 );
               })}
             </div>
             <label className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-1.5">
-              <span className="text-[9.5px] text-slate-400">هر لیتر</span>
+              <span className="text-[10.5px] text-slate-400">هر لیتر</span>
               <input
                 type="number"
                 min={0}
@@ -212,13 +212,13 @@ export default function CarPlanner({
                 dir="ltr"
                 aria-label="قیمت هر لیتر بنزین"
               />
-              <span className="text-[9.5px] text-slate-500">تومان</span>
+              <span className="text-[10.5px] text-slate-500">تومان</span>
             </label>
           </div>
 
           <div className="grid grid-cols-3 gap-2">
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center">
-              <span className="block text-[9px] text-slate-500">کیلومتر شهر، هر روز</span>
+              <span className="block text-[10px] text-slate-500">کیلومتر شهر، هر روز</span>
               <input
                 type="number"
                 min={0}
@@ -231,11 +231,11 @@ export default function CarPlanner({
               />
             </div>
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center">
-              <span className="block text-[9px] text-slate-500">مدت اقامت</span>
+              <span className="block text-[10px] text-slate-500">مدت اقامت</span>
               <b className="mt-1 block text-[11px] font-bold text-white">{faInt.format(days)} روز</b>
             </div>
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-center">
-              <span className="block text-[9px] text-slate-500">سرنشین</span>
+              <span className="block text-[10px] text-slate-500">سرنشین</span>
               <b className="mt-1 block text-[11px] font-bold text-white">{faInt.format(passengers)} نفر</b>
             </div>
           </div>
@@ -264,7 +264,7 @@ export default function CarPlanner({
                 { label: "پارکینگ هر روز (تومان)", value: parkingPerDay, set: setParkingPerDay, step: 10_000, min: 0, def: DEFAULT_PARKING_PER_DAY },
               ].map((field) => (
                 <label key={field.label} className="rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-2">
-                  <span className="mb-1 flex items-center justify-between gap-1 text-[9px] text-slate-500">
+                  <span className="mb-1 flex items-center justify-between gap-1 text-[10px] text-slate-500">
                     {field.label}
                     {Number(field.value) !== field.def ? <span className="text-amber-300">تغییرکرده</span> : null}
                   </span>
@@ -291,7 +291,7 @@ export default function CarPlanner({
           <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.06] p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10.5px] text-slate-300">جمع هزینهٔ سفر</span>
-              <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[8.5px] font-bold text-amber-200">تخمین با فرض شما</span>
+              <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold text-amber-200">تخمین با فرض شما</span>
             </div>
             <b className="mt-1 block text-2xl font-black text-cyan-200">{toman(cost.total)}</b>
             <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-slate-300">
@@ -299,7 +299,7 @@ export default function CarPlanner({
               <span>هر کیلومتر: <b className="text-white">{toman(cost.perKm)}</b></span>
             </div>
             {cost.missingDistance ? (
-              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/10 p-2 text-[9.5px] leading-5 text-amber-100">
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/10 p-2 text-[10.5px] leading-5 text-amber-100">
                 <Info className="mt-px h-3 w-3 shrink-0" />
                 مسیر جاده‌ای هنوز اندازه‌گیری نشده؛ این جمع فقط هزینهٔ رانندگی داخل شهر و پارکینگ است.
               </p>
@@ -309,7 +309,7 @@ export default function CarPlanner({
                   <span className="h-full bg-cyan-400" style={{ width: `${split.intercity}%` }} />
                   <span className="h-full bg-teal-500" style={{ width: `${split.city}%` }} />
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[9px] text-slate-400">
+                <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
                   <span>جاده: {fa.format(cost.intercityKm)} کیلومتر ({faInt.format(split.intercity)}٪)</span>
                   <span>شهر: {fa.format(cost.cityKm)} کیلومتر ({faInt.format(split.city)}٪)</span>
                 </div>
@@ -333,18 +333,18 @@ export default function CarPlanner({
                       on the spot — fuel and consumption. The rest keep their formula
                       one collapse below, so the card stays readable. */}
                   <details className="group">
-                    <summary className="mt-0.5 cursor-pointer list-none text-[9px] leading-5 text-slate-500 transition hover:text-slate-300">
+                    <summary className="mt-0.5 cursor-pointer list-none text-[10px] leading-5 text-slate-500 transition hover:text-slate-300">
                       {line.id === "fuel" ? `${fa.format(cost.litres)} لیتر بنزین · ${faInt.format(fuelPrice)} تومان هر لیتر` : `${line.label} — چطور حساب شد؟`}
-                      <span className="mr-1 inline-block text-[8px] text-slate-600 group-open:hidden">▾</span>
+                      <span className="mr-1 inline-block text-[10px] text-slate-600 group-open:hidden">▾</span>
                     </summary>
-                    <span className="mt-0.5 block text-[9px] leading-5 text-slate-500">{line.formula}</span>
+                    <span className="mt-0.5 block text-[10px] leading-5 text-slate-500">{line.formula}</span>
                   </details>
                 </div>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[9px] text-slate-500">
+          <div className="flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
             <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5">
               <Users className="h-2.5 w-2.5" /> {faInt.format(passengers)} نفر
             </span>
@@ -394,7 +394,7 @@ export default function CarPlanner({
             {selected ? <Check className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}
             {selected ? "همین محاسبه انتخاب شد" : "این هزینه را برای سفر انتخاب کن"}
           </button>
-          <p className="text-center text-[9px] leading-5 text-slate-500">
+          <p className="text-center text-[10px] leading-5 text-slate-500">
             مسافت از سرویس مسیریابی می‌آید؛ بقیهٔ اعداد با فرض‌های شما حساب شده‌اند و با قیمت روز خودتان قابل ویرایش‌اند.
           </p>
         </div>

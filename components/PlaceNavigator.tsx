@@ -218,7 +218,7 @@ export default function PlaceNavigator({
                     <div className="flex flex-wrap items-center gap-2 text-[12px] font-black text-white">
                       <span className="rounded-lg bg-white/10 px-2 py-1">{formatNumber(route.distanceKm)} کیلومتر</span>
                       <span className="rounded-lg bg-white/10 px-2 py-1">≈ {formatNumber(route.durationMinutes)} دقیقه</span>
-                      <span className="rounded-md bg-cyan-400/15 px-1.5 py-0.5 text-[9px] font-bold text-cyan-200">با ترافیک زندهٔ نشان</span>
+                      <span className="rounded-md bg-cyan-400/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">با ترافیک زندهٔ نشان</span>
                     </div>
                     {route.steps.length ? (
                       <>
@@ -235,7 +235,7 @@ export default function PlaceNavigator({
                             <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-2 space-y-1.5 overflow-hidden">
                               {route.steps.map((step, index) => (
                                 <li key={`${index}-${step.instruction.slice(0, 12)}`} className="flex items-start gap-2 rounded-xl bg-slate-950/30 p-2 text-[10px] leading-5 text-slate-300">
-                                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[9px] font-black text-cyan-200">{formatNumber(index + 1)}</span>
+                                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-200">{formatNumber(index + 1)}</span>
                                   <span className="min-w-0 flex-1">
                                     {step.instruction}
                                     {step.distanceMeters > 0 ? <span className="mr-1 text-slate-500">· {formatMeters(step.distanceMeters)}</span> : null}

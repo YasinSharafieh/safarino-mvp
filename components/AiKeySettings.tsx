@@ -52,15 +52,15 @@ export default function AiKeySettings() {
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9.5px] font-bold ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${
             saved ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-100" : "border-white/10 bg-white/[0.04] text-slate-400"
           }`}
         >
           {saved ? <Check className="h-3 w-3" /> : <ShieldCheck className="h-3 w-3" />}
           {ready ? (saved ? "کلید تو ثبت شده — هزینه روی تو" : "بدون کلید تو — هزینه روی سایت") : "در حال خواندن…"}
         </span>
-        {note === "saved" ? <span className="text-[9.5px] text-emerald-200">کلید ذخیره شد.</span> : null}
-        {note === "cleared" ? <span className="text-[9.5px] text-slate-400">کلید پاک شد.</span> : null}
+        {note === "saved" ? <span className="text-[10.5px] text-emerald-200">کلید ذخیره شد.</span> : null}
+        {note === "cleared" ? <span className="text-[10.5px] text-slate-400">کلید پاک شد.</span> : null}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -83,7 +83,7 @@ export default function AiKeySettings() {
         </button>
       </div>
 
-      <p className="mt-2 text-[9.5px] leading-5 text-slate-500">
+      <p className="mt-2 text-[10.5px] leading-5 text-slate-500">
         کلید فقط داخل مرورگر خودت می‌ماند (کوکی روی همین دامنه) و روی سرور ذخیره نمی‌شود. هر وقت خواستی از همین‌جا پاکش کن.
       </p>
     </div>

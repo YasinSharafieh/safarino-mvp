@@ -127,14 +127,14 @@ export default function TripStatus({ className = "" }: { className?: string }) {
               <b className="block text-[10.5px] font-black text-white sm:hidden">{copy.titleShort}</b>
               <b className="hidden text-[10.5px] font-black text-white sm:block">{copy.title}</b>
               {/* One line on a phone, the whole explanation when there is width for it. */}
-              <span className="block text-[9px] leading-5 text-slate-300 sm:hidden">{copy.short}</span>
-              <span className="hidden text-[9px] leading-5 text-slate-300 sm:block">{copy.body}</span>
+              <span className="block text-[10px] leading-5 text-slate-300 sm:hidden">{copy.short}</span>
+              <span className="hidden text-[10px] leading-5 text-slate-300 sm:block">{copy.body}</span>
             </span>
             {verdict === "fresh-load" ? (
               <>
                 <Link
                   href={status.next.href}
-                  className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[9.5px] font-black text-slate-950 transition hover:bg-cyan-200"
+                  className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[10.5px] font-black text-slate-950 transition hover:bg-cyan-200"
                   title={`برگرد به مرحلهٔ ${status.stage} از ۵`}
                 >
                   ادامهٔ همین سفر
@@ -150,7 +150,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
                     // A new trip starts at step ۱, so take them where step ۱ lives.
                     router.push("/start/cities");
                   }}
-                  className="flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[9.5px] font-bold text-slate-200 transition hover:bg-white/10"
+                  className="flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-bold text-slate-200 transition hover:bg-white/10"
                 >
                   سفر تازه از مرحلهٔ ۱
                 </button>
@@ -165,7 +165,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
                 <Link
                   href={status.next.href}
                   onClick={() => setDismissed(true)}
-                  className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[9.5px] font-black text-slate-950 transition hover:bg-cyan-200"
+                  className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[10.5px] font-black text-slate-950 transition hover:bg-cyan-200"
                   title={`برگرد به مرحلهٔ ${status.stage} از ۵`}
                 >
                   ادامهٔ همین سفر
@@ -174,7 +174,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
                 <Link
                   href="/start/cities"
                   onClick={() => setDismissed(true)}
-                  className="flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[9.5px] font-bold text-slate-200 transition hover:bg-white/10"
+                  className="flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 text-[10.5px] font-bold text-slate-200 transition hover:bg-white/10"
                 >
                   سفر تازه
                 </Link>
@@ -183,7 +183,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
               <Link
                 href="/start/cities"
                 onClick={() => setDismissed(true)}
-                className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[9.5px] font-black text-slate-950 transition hover:bg-cyan-200"
+                className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[10.5px] font-black text-slate-950 transition hover:bg-cyan-200"
               >
                 سفر تازه بساز
                 <ArrowLeft className="h-2.5 w-2.5" />
@@ -209,7 +209,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
               <span
                 key={chip.id}
                 title={chip.label}
-                className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] font-bold ${
+                className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${
                   chip.tone === "ok"
                     ? "border-white/10 bg-white/[0.04] text-slate-200"
                     : "border-amber-300/25 bg-amber-300/[0.06] text-amber-100"
@@ -224,7 +224,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
 
           {/* How far along the five steps are — dots, not a number to decode. */}
           <span
-            className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[9px] text-slate-300 ${
+            className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] text-slate-300 ${
               isHome ? "border-cyan-300/25 bg-cyan-300/[0.08] text-cyan-100" : "border-white/10 bg-black/20"
             }`}
             title={status.progressLabel}
@@ -249,11 +249,11 @@ export default function TripStatus({ className = "" }: { className?: string }) {
           )}
           <span className="min-w-0 flex-1">
             <b className="block text-[10px] font-black text-white">{status.next.title}</b>
-            <span className="block text-[9px] leading-5 text-slate-300">{status.next.why}</span>
+            <span className="block text-[10px] leading-5 text-slate-300">{status.next.why}</span>
           </span>
           <Link
             href={status.next.href}
-            className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[9.5px] font-black text-slate-950 transition hover:bg-cyan-200"
+            className="flex shrink-0 items-center gap-1 rounded-full bg-cyan-300 px-3 py-1.5 text-[10.5px] font-black text-slate-950 transition hover:bg-cyan-200"
           >
             {status.next.cta}
             <ArrowLeft className="h-2.5 w-2.5" />
@@ -261,7 +261,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
         </div>
 
         {/* The stay deserves its own word, because «بدون اقامتگاه» is a decision. */}
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[8.5px] text-slate-500">
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-500">
           <span className="flex items-center gap-0.5">
             <MapPin className="h-2 w-2" />
             مقصد: {status.destination}

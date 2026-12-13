@@ -114,12 +114,12 @@ export default function WeatherReorder({
             onApply(applyDayOrder(days, reorder.order, startDate || travelData.departureDate || null));
             setDone(true);
           }}
-          className="inline-flex items-center gap-1 rounded-lg bg-sky-400 px-2.5 py-1.5 text-[9.5px] font-black text-slate-950 transition hover:bg-sky-300"
+          className="inline-flex items-center gap-1 rounded-lg bg-sky-400 px-2.5 py-1.5 text-[10.5px] font-black text-slate-950 transition hover:bg-sky-300"
         >
           <RotateCcw className="h-3 w-3" />
           روزها را جابه‌جا کن
         </button>
-        <span className="text-[8.5px] text-sky-200/70">
+        <span className="text-[10px] text-sky-200/70">
           جاذبه‌ها و ساعت‌ها دست‌نخورده می‌مانند؛ فقط ترتیب روزها عوض می‌شود.
         </span>
       </div>

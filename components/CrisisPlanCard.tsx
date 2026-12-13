@@ -85,7 +85,7 @@ export default function CrisisPlanCard({
           <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />
           حالت بحران — پلن B برای روزهای سخت
         </b>
-        <span className="text-[8.5px] text-slate-500">
+        <span className="text-[10px] text-slate-500">
           {weather ? `${new Intl.NumberFormat("fa-IR").format(weather.length)} روز پیش‌بینی خوانده شد` : "پیش‌بینی در دسترس نیست"}
         </span>
       </div>
@@ -112,7 +112,7 @@ export default function CrisisPlanCard({
                   <button
                     type="button"
                     onClick={() => setOpenDay(openDay === entry.day.day ? null : entry.day.day)}
-                    className="rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-0.5 text-[9.5px] font-bold text-amber-100 transition hover:bg-amber-300/25"
+                    className="rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-100 transition hover:bg-amber-300/25"
                   >
                     {openDay === entry.day.day ? "بستن پلن B" : "پلن B را نشانم بده"}
                   </button>
@@ -136,15 +136,15 @@ export default function CrisisPlanCard({
                                 <span className="min-w-0">
                                   {stop.title}
                                   {stop.replaced ? (
-                                    <span className="mr-1 text-[8.5px] text-amber-200/80">(جای {stop.replaced})</span>
+                                    <span className="mr-1 text-[10px] text-amber-200/80">(جای {stop.replaced})</span>
                                   ) : null}
                                 </span>
                               </li>
                             ))}
                           </ol>
-                          <p className="mt-1.5 text-[9px] leading-5 text-slate-400">{plan.note}</p>
+                          <p className="mt-1.5 text-[10px] leading-5 text-slate-400">{plan.note}</p>
                           {plan.unresolved.length ? (
-                            <p className="mt-1 text-[9px] leading-5 text-slate-500">
+                            <p className="mt-1 text-[10px] leading-5 text-slate-500">
                               جایگزین سرپوشیده برای: {plan.unresolved.join("، ")} پیدا نشد.
                             </p>
                           ) : null}
@@ -156,7 +156,7 @@ export default function CrisisPlanCard({
               </div>
             ))}
           </div>
-          <p className="mt-2 text-[8.5px] leading-5 text-slate-500">
+          <p className="mt-2 text-[10px] leading-5 text-slate-500">
             جایگزین‌ها فقط از جاذبه‌های تأییدشدهٔ همان شهر انتخاب می‌شوند؛ ساعت‌ها همان ساعت‌های برنامهٔ اصلی است.
           </p>
         </>

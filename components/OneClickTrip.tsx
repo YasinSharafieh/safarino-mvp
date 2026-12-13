@@ -144,7 +144,7 @@ export default function OneClickTrip({ className = "" }: { className?: string })
               setSentence(example);
               void read(example);
             }}
-            className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[9px] text-slate-400 transition hover:bg-white/[0.09] hover:text-white"
+            className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-400 transition hover:bg-white/[0.09] hover:text-white"
           >
             {example}
           </button>
@@ -198,7 +198,7 @@ export default function OneClickTrip({ className = "" }: { className?: string })
             </ul>
             <p className="mt-2 text-[10px] leading-6 text-slate-300">{plan.reason}</p>
             {plan.assumed.length ? (
-              <p className="mt-1 text-[9px] leading-5 text-amber-200/85">{plan.assumed.join(" ")} اینها را هر وقت خواستی عوض کن.</p>
+              <p className="mt-1 text-[10px] leading-5 text-amber-200/85">{plan.assumed.join(" ")} اینها را هر وقت خواستی عوض کن.</p>
             ) : null}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
@@ -209,7 +209,7 @@ export default function OneClickTrip({ className = "" }: { className?: string })
                 <ArrowLeft className="h-3 w-3" />
                 بزن بریم، سفر را پر کن
               </button>
-              <span className="text-[8.5px] text-slate-400">
+              <span className="text-[10px] text-slate-400">
                 {plan.source === "ai" ? "مقصد را هوش مصنوعی از میان شهرهای واقعی انتخاب کرد" : "مقصد از سلیقهٔ جملهٔ خودت انتخاب شد"}
                 {note ? ` · ${note}` : ""}
               </span>

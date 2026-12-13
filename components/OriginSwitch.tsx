@@ -101,7 +101,7 @@ export default function OriginSwitch() {
       ) : null}
       <span className="hidden shrink-0 text-slate-400 sm:inline">{new Intl.NumberFormat("fa-IR").format(people)} نفر</span>
       <span
-        className="flex shrink-0 items-center gap-1 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-1.5 py-0.5 text-[9.5px] font-black text-cyan-100"
+        className="flex shrink-0 items-center gap-1 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-1.5 py-0.5 text-[10.5px] font-black text-cyan-100"
         title={`مرحلهٔ ${new Intl.NumberFormat("fa-IR").format(currentStep)} از ۵ · ${status.progressLabel}`}
       >
         {new Intl.NumberFormat("fa-IR").format(currentStep)} از ۵

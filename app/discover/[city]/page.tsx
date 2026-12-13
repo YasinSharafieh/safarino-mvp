@@ -101,19 +101,19 @@ export default function DiscoverCityPage({ params }: PageProps) {
 
           <div className="grid gap-2 p-4 sm:grid-cols-3">
             <div className="rounded-xl border border-white/10 bg-slate-950/30 p-2.5">
-              <span className="flex items-center gap-1 text-[9.5px] text-slate-500">
+              <span className="flex items-center gap-1 text-[10.5px] text-slate-500">
                 <CalendarDays className="h-3 w-3 text-cyan-300" /> بهترین فصل
               </span>
               <b className="mt-0.5 block text-[11px] font-black text-white">{city.bestSeason}</b>
             </div>
             <div className="rounded-xl border border-white/10 bg-slate-950/30 p-2.5">
-              <span className="flex items-center gap-1 text-[9.5px] text-slate-500">
+              <span className="flex items-center gap-1 text-[10.5px] text-slate-500">
                 <Compass className="h-3 w-3 text-cyan-300" /> چند روز کافی است
               </span>
               <b className="mt-0.5 block text-[11px] font-black text-white">{fa(city.suggestedDays)} روز</b>
             </div>
             <div className="rounded-xl border border-white/10 bg-slate-950/30 p-2.5">
-              <span className="flex items-center gap-1 text-[9.5px] text-slate-500">
+              <span className="flex items-center gap-1 text-[10.5px] text-slate-500">
                 <Users className="h-3 w-3 text-cyan-300" /> مناسب برای
               </span>
               <b className="mt-0.5 block text-[11px] font-black text-white">{city.bestFor.join(" · ")}</b>
@@ -129,7 +129,7 @@ export default function DiscoverCityPage({ params }: PageProps) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-[9px] leading-5 text-slate-500">
+            <p className="mt-2 text-[10px] leading-5 text-slate-500">
               این خط‌ها پیشنهاد سفرینو هستند؛ فهرست پایین از منابع عمومی خوانده می‌شود.
             </p>
           </div>
@@ -149,14 +149,14 @@ export default function DiscoverCityPage({ params }: PageProps) {
                 className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-[10.5px] font-bold text-slate-200 transition hover:border-cyan-400/40 hover:text-white"
               >
                 {other.name}
-                <span className="text-[9px] text-slate-500">{other.province}</span>
+                <span className="text-[10px] text-slate-500">{other.province}</span>
               </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <footer className="mx-auto mt-8 max-w-5xl pb-6 text-[9px] leading-5 text-slate-500">
+      <footer className="mx-auto mt-8 max-w-5xl pb-6 text-[10px] leading-5 text-slate-500">
         جاذبه‌ها، عکس‌ها و توضیح‌ها از ویکی‌پدیای فارسی، ویکی‌داده و نقشهٔ آزاد (OpenStreetMap) خوانده می‌شوند و به منبع خودشان لینک دارند. هیچ مکان یا عددی ساختگی نیست.
       </footer>
     </main>

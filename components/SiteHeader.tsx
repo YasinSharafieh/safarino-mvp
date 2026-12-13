@@ -34,7 +34,7 @@ export default function SiteHeader({ actions, minimal = false }: Props) {
         </span>
         <span className="flex flex-col leading-none">
           <b className="text-base font-black text-white">سفرینو</b>
-          <small className="text-[9px] tracking-[0.28em] text-cyan-200/70">SAFARINO</small>
+          <small className="text-[10px] tracking-[0.28em] text-cyan-200/70">SAFARINO</small>
         </span>
       </Link>
 

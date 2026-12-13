@@ -970,7 +970,7 @@ function TransportPageContent() {
               <span className={`text-[10.5px] ${activeSelection ? "text-emerald-300" : "text-slate-400"}`}>
                 {activeSelection ? "باقی‌مانده برای اقامت" : "باقی‌مانده"} <b>{money(Math.max(0, budget - transportTotal - costs.food - costs.activities - costs.localTransport))}</b>
               </span>
-              <span className="text-[9px] text-slate-500">پول غذا و گشت‌وگذار تخمین با نرخ هر نفر هر روز است؛ بلیت واقعی است.</span>
+              <span className="text-[10px] text-slate-500">پول غذا و گشت‌وگذار تخمین با نرخ هر نفر هر روز است؛ بلیت واقعی است.</span>
             </div>
           </div>
 
@@ -988,7 +988,7 @@ function TransportPageContent() {
                     {packageTicket.service ? ` · ${packageTicket.service}` : ""} · {money(packageTicket.priceToman)} هر نفر · منبع {packageTicket.providerLabel}
                     {packageTicket.departure ? ` · حرکت ${formatJalaliDate(packageTicket.departure.slice(0, 10))} ${packageTicket.departure.slice(11, 16)}` : ""}
                   </p>
-                  <p className="mt-0.5 text-[9.5px] leading-5 text-emerald-200/80">
+                  <p className="mt-0.5 text-[10.5px] leading-5 text-emerald-200/80">
                     اقامتگاه این بسته هم ثبت شد؛ در مرحلهٔ اقامتگاه همان انتخاب می‌ماند مگر خودت عوضش کنی.
                   </p>
                 </div>
@@ -1099,7 +1099,7 @@ function TransportPageContent() {
                     ] as const).map(([leg, selectionForLeg]) =>
                       selectionForLeg ? (
                         <span key={leg} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-slate-300">
-                          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-cyan-200">
+                          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">
                             {LEG_LABELS[leg]}
                           </span>
                           <span className="text-white">{selectionForLeg.offerTitle || selectionForLeg.carName || "بلیت"}</span>
@@ -1107,14 +1107,14 @@ function TransportPageContent() {
                           <button
                             type="button"
                             onClick={() => clearLeg(leg)}
-                            className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[9px] font-bold text-slate-300 hover:bg-white/10"
+                            className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-bold text-slate-300 hover:bg-white/10"
                           >
                             حذف {LEG_LABELS[leg]}
                           </button>
                         </span>
                       ) : (
                         <span key={leg} className="flex items-center gap-2 text-[10px] text-slate-500">
-                          <span className="rounded-md border border-dashed border-white/15 px-1.5 py-0.5 text-[9px] font-bold">
+                          <span className="rounded-md border border-dashed border-white/15 px-1.5 py-0.5 text-[10px] font-bold">
                             {LEG_LABELS[leg]}
                           </span>
                           {leg === "return" ? "انتخاب نشده — رفت دست‌نخورده است" : "انتخاب نشده"}
@@ -1129,7 +1129,7 @@ function TransportPageContent() {
                       : `${millions(Math.abs(budgetDifference))} بیشتر از بودجهٔ ${millions(budget)}`}
                   </span>
                   {budgetDifference >= 0 ? (
-                    <span className="mt-1 block text-[9.5px] leading-5 text-slate-400">
+                    <span className="mt-1 block text-[10.5px] leading-5 text-slate-400">
                       از این {millions(budgetDifference)}، پول غذا {millions(costs.food)}، گشت‌وگذار {millions(costs.activities)} و رفت‌وآمد شهری {millions(costs.localTransport)} کنار گذاشته می‌شود (هر نفر هر روز ۱٬۰۰۰٬۰۰۰ غذا و گشت‌وگذار و رفت‌وآمد، برای {fa.format(passengers)} نفر و {fa.format(days)} روز)؛
                       یعنی برای اقامت حدود <b className={forStay >= 0 ? "text-cyan-200" : "text-rose-300"}>{millions(Math.max(0, forStay))}</b> می‌مانَد.
                     </span>
@@ -1151,7 +1151,7 @@ function TransportPageContent() {
             </motion.section>
           ) : null}
 
-          <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[9.5px] text-slate-500">
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[10.5px] text-slate-500">
             {modeLabel ? `${modeLabel} انتخاب شده — ` : ""}انتخاب‌ها خودکار در همین مرورگر ذخیره می‌شوند و به سرور فرستاده نمی‌شوند.
           </p>
         </div>

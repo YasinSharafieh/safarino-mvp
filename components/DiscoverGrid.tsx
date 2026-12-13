@@ -91,7 +91,7 @@ export default function DiscoverGrid({ cities, moods }: { cities: CityCard[]; mo
             ))}
           </div>
         </div>
-        <p className="mt-2 text-[9.5px] text-slate-500" aria-live="polite">
+        <p className="mt-2 text-[10.5px] text-slate-500" aria-live="polite">
           {fa(visible.length)} از {fa(cities.length)} شهر
         </p>
       </div>
@@ -120,9 +120,9 @@ export default function DiscoverGrid({ cities, moods }: { cities: CityCard[]; mo
                   <span className="absolute bottom-2 right-3 left-3 flex items-end justify-between gap-2">
                     <span>
                       <b className="block text-base font-black text-white">{city.name}</b>
-                      <span className="block text-[9.5px] text-cyan-200/80">{city.province}</span>
+                      <span className="block text-[10.5px] text-cyan-200/80">{city.province}</span>
                     </span>
-                    <span className="flex items-center gap-1 rounded-lg border border-white/15 bg-slate-950/60 px-2 py-1 text-[9px] font-bold text-slate-200">
+                    <span className="flex items-center gap-1 rounded-lg border border-white/15 bg-slate-950/60 px-2 py-1 text-[10px] font-bold text-slate-200">
                       <CalendarDays className="h-3 w-3 text-cyan-300" />
                       {fa(city.suggestedDays)} روز
                     </span>
@@ -132,12 +132,12 @@ export default function DiscoverGrid({ cities, moods }: { cities: CityCard[]; mo
                   <p className="text-[10.5px] leading-6 text-slate-300">{city.tagline}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-1">
                     {city.moods.map((entry) => (
-                      <span key={entry} className="rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[9px] text-slate-300">
+                      <span key={entry} className="rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-slate-300">
                         {entry}
                       </span>
                     ))}
                   </div>
-                  <div className="mt-2 flex items-center justify-between gap-2 text-[9px] text-slate-500">
+                  <div className="mt-2 flex items-center justify-between gap-2 text-[10px] text-slate-500">
                     <span className="flex items-center gap-1">
                       <MapPin className="h-3 w-3 text-cyan-300" />
                       {city.bestSeason}
@@ -157,7 +157,7 @@ export default function DiscoverGrid({ cities, moods }: { cities: CityCard[]; mo
           شهری با این مشخصات پیدا نشد. فیلترها را پاک کنید یا از کوییز سفر استفاده کنید.
         </p>
       )}
-      <p className="mt-2 text-[9px] leading-5 text-slate-500">
+      <p className="mt-2 text-[10px] leading-5 text-slate-500">
         عکس بالای هر کارت، نقشهٔ واقعی همان شهر است (نشان) — نه عکس تزئینی.
       </p>
     </section>

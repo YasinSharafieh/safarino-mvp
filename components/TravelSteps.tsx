@@ -89,7 +89,7 @@ export default function TravelSteps({
                 >
                   {isComplete && !isActive ? <Check className="h-3.5 w-3.5" /> : step.number}
                 </span>
-                <span className="min-w-0 truncate text-[9.5px] font-bold sm:text-[11px]">{step.label}</span>
+                <span className="min-w-0 truncate text-[10.5px] font-bold sm:text-[11px]">{step.label}</span>
               </a>
             </li>
           );

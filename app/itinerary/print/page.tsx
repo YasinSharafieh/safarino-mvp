@@ -512,7 +512,7 @@ export default function ItineraryPrintPage() {
                   <ul className="mt-1.5 space-y-1">
                     {items.map((item) => (
                       <li key={item.id} className="flex items-start gap-1.5 text-[10.5px] leading-5">
-                        <span className={`mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded border text-[8px] ${checklistDone.has(item.id) ? "border-slate-400 bg-slate-200 text-slate-700" : "border-slate-300 text-transparent"}`}>✓</span>
+                        <span className={`mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center rounded border text-[10px] ${checklistDone.has(item.id) ? "border-slate-400 bg-slate-200 text-slate-700" : "border-slate-300 text-transparent"}`}>✓</span>
                         <span className={checklistDone.has(item.id) ? "text-slate-400 line-through" : "text-slate-700"}>{item.title}</span>
                       </li>
                     ))}

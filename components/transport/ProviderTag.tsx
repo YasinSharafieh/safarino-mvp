@@ -34,7 +34,7 @@ export default function ProviderTag({
   const name = label || FALLBACK_LABELS[provider] || logo?.label || provider;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border py-0.5 pl-1.5 pr-0.5 text-[8.5px] font-bold ${
+      className={`inline-flex items-center gap-1 rounded-full border py-0.5 pl-1.5 pr-0.5 text-[10px] font-bold ${
         tone === "solid" ? "border-white/15 bg-white/10 text-white" : "border-white/10 bg-white/5 text-slate-300"
       }`}
       title={`منبع این بلیت: ${name}`}
@@ -55,7 +55,7 @@ export function AlsoAvailable({
 }) {
   if (!items?.length) return null;
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[9.5px] leading-5 text-slate-400">
+    <span className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] leading-5 text-slate-400">
       همچنین در:
       {items.map((alternate, index) => (
         <a

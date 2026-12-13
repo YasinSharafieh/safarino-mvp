@@ -71,7 +71,7 @@ export default function OfflineKeeper({ warmUrls = [] }: { warmUrls?: string[] }
 
   return (
     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-400/20 bg-sky-400/[0.06] p-2.5">
-      <p className="min-w-0 flex-1 text-[9.5px] leading-5 text-sky-100">
+      <p className="min-w-0 flex-1 text-[10.5px] leading-5 text-sky-100">
         {ready
           ? "نسخهٔ آفلاین آماده است: صفحه‌هایی که باز کرده‌اید و عکس‌هایشان روی همین دستگاه می‌مانند و بدون اینترنت هم باز می‌شوند."
           : "این صفحه برای حالت آفلاین آماده می‌شود…"}
@@ -82,7 +82,7 @@ export default function OfflineKeeper({ warmUrls = [] }: { warmUrls?: string[] }
         type="button"
         onClick={() => void keepPage()}
         disabled={busy}
-        className="flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/15 px-2.5 py-1.5 text-[9.5px] font-extrabold text-sky-100 transition hover:bg-sky-400/25 disabled:opacity-50"
+        className="flex shrink-0 items-center gap-1.5 rounded-lg border border-sky-400/30 bg-sky-400/15 px-2.5 py-1.5 text-[10.5px] font-extrabold text-sky-100 transition hover:bg-sky-400/25 disabled:opacity-50"
       >
         {saved ? <Check className="h-3 w-3 text-emerald-300" /> : <DownloadCloud className="h-3 w-3" />}
         {saved ? "ذخیره شد" : "ذخیره برای آفلاین"}

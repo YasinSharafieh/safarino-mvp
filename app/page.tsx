@@ -532,7 +532,7 @@ export default function HomePage() {
                         <Icon className="h-3.5 w-3.5 shrink-0 text-cyan-300" />
                         <span className="truncate">{row.label}</span>
                       </span>
-                      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[9px] font-bold ${row.tone}`}>{row.tag}</span>
+                      <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${row.tone}`}>{row.tag}</span>
                     </li>
                   );
                 })}

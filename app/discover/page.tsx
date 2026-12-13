@@ -123,7 +123,7 @@ export default function DiscoverPage() {
         </div>
       </section>
 
-      <footer className="mx-auto mt-8 max-w-6xl pb-6 text-center text-[9.5px] leading-5 text-slate-500">
+      <footer className="mx-auto mt-8 max-w-6xl pb-6 text-center text-[10.5px] leading-5 text-slate-500">
         اطلاعات فصل و تعداد روز، پیشنهاد سفرینو است؛ جاذبه‌ها، عکس‌ها و توضیح‌ها از منابع عمومی خوانده می‌شوند و ممکن است کامل نباشند.
       </footer>
     </main>

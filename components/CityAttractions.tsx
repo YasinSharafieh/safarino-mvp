@@ -102,7 +102,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
           <Sparkles className="h-4 w-4" />
           جاذبه‌های واقعی {city}
         </p>
-        <span className="text-[9px] text-slate-500">
+        <span className="text-[10px] text-slate-500">
           {loading ? "در حال خواندن…" : `${fa(prepared.length)} مکان · ${fa(withPhotos)} با عکس`}
         </span>
       </div>
@@ -157,7 +157,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
                   )}
                   <div className="min-w-0 flex-1">
                     <b className="block truncate text-[11px] font-extrabold text-white">{faText(full.name)}</b>
-                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[9px] text-slate-500">
+                    <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
                       {/* A category name from Wikipedia can be a whole sentence; keep the chip one line. */}
                       <span title={full.category} className="max-w-[9rem] truncate rounded bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">
                         {faText(full.category.split(/[(،,]/)[0].trim().slice(0, 24))}
@@ -166,13 +166,13 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
                       {full.wikipediaUrl ? <span>مقالهٔ ویکی‌پدیا</span> : null}
                     </span>
                     {full.description ? (
-                      <p className="mt-1 line-clamp-2 text-[9.5px] leading-5 text-slate-400">{faText(full.description)}</p>
+                      <p className="mt-1 line-clamp-2 text-[10.5px] leading-5 text-slate-400">{faText(full.description)}</p>
                     ) : null}
                     <a
                       href={`https://nshn.ir/?lat=${full.latitude}&lng=${full.longitude}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-[9px] font-bold text-cyan-300 hover:text-cyan-200"
+                      className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-cyan-300 hover:text-cyan-200"
                     >
                       <MapPin className="h-2.5 w-2.5" />
                       دیدن روی نشان
@@ -207,7 +207,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
       ) : null}
 
       {note ? (
-        <p className="mt-2 flex items-start gap-1.5 text-[9px] leading-5 text-slate-500">
+        <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-5 text-slate-500">
           <Info className="mt-0.5 h-2.5 w-2.5 shrink-0 text-cyan-300" />
           {note}
         </p>

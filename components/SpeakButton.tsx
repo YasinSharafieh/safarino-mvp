@@ -44,7 +44,7 @@ export default function SpeakButton({ text, className = "", label = "بخوان"
         setSpeaking(Boolean(handle));
       }}
       aria-label={speaking ? "توقف خواندن" : label}
-      className={`inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.05] px-2 py-1 text-[9px] font-bold text-slate-300 transition hover:bg-white/[0.1] hover:text-white ${className}`}
+      className={`inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.05] px-2 py-1 text-[10px] font-bold text-slate-300 transition hover:bg-white/[0.1] hover:text-white ${className}`}
     >
       {speaking ? <VolumeX className="h-3 w-3" /> : <Volume2 className="h-3 w-3" />}
       {speaking ? "توقف" : label}

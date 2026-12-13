@@ -133,7 +133,7 @@ export default function PlaceToolbar({
               aria-pressed={selected.includes(item.category)}
               className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${selected.includes(item.category) ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
             >
-              {item.category} <span className="text-[9px] text-slate-500">({new Intl.NumberFormat("fa-IR").format(item.count)})</span>
+              {item.category} <span className="text-[10px] text-slate-500">({new Intl.NumberFormat("fa-IR").format(item.count)})</span>
             </button>
           ))}
           {hasFilters ? (
@@ -145,7 +145,7 @@ export default function PlaceToolbar({
         </div>
       ) : null}
 
-      <p className="mt-2 text-[9.5px] text-slate-500" aria-live="polite">
+      <p className="mt-2 text-[10.5px] text-slate-500" aria-live="polite">
         نمایش {new Intl.NumberFormat("fa-IR").format(shown)} از {new Intl.NumberFormat("fa-IR").format(total)} مکان
       </p>
     </div>

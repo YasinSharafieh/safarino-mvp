@@ -137,7 +137,7 @@ export default function GroupSplit({
             type="button"
             onClick={add}
             disabled={members.length >= MAX_MEMBERS}
-            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[9px] font-black text-slate-200 transition hover:bg-white/10 disabled:opacity-40"
+            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-black text-slate-200 transition hover:bg-white/10 disabled:opacity-40"
           >
             <Plus className="h-2.5 w-2.5" />
             نفر تازه
@@ -145,7 +145,7 @@ export default function GroupSplit({
           <button
             type="button"
             onClick={reset}
-            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[9px] font-black text-slate-200 transition hover:bg-white/10"
+            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-black text-slate-200 transition hover:bg-white/10"
             title="برگرداندن به تعداد مسافران همین سفر"
           >
             <RefreshCw className="h-2.5 w-2.5" />
@@ -171,7 +171,7 @@ export default function GroupSplit({
                   value={member.weight}
                   onChange={(event) => reweight(member.id, Number(event.target.value))}
                   aria-label={`سهم ${member.name}`}
-                  className="rounded-lg border border-white/10 bg-[#150f2c] px-1.5 py-1 text-[9px] text-slate-100 outline-none"
+                  className="rounded-lg border border-white/10 bg-[#150f2c] px-1.5 py-1 text-[10px] text-slate-100 outline-none"
                 >
                   {[1, 2, 3, 4].map((weight) => (
                     <option key={weight} value={weight}>
@@ -189,7 +189,7 @@ export default function GroupSplit({
                   <Trash2 className="h-2.5 w-2.5" />
                 </button>
               </div>
-              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[9px] text-slate-300">
+              <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-300">
                 <span className="font-black text-teal-200">{row ? `${fa(row.sharePct)}٪` : "—"}</span>
                 <span>از بودجه {row ? money(row.budgetShare) : "—"}</span>
                 <span>از هزینهٔ برنامه {row ? money(row.plannedShare) : "—"}</span>
@@ -203,7 +203,7 @@ export default function GroupSplit({
         })}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-teal-300/20 bg-teal-400/[0.07] px-2.5 py-1.5 text-[9px] text-teal-50">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-teal-300/20 bg-teal-400/[0.07] px-2.5 py-1.5 text-[10px] text-teal-50">
         <span className="flex items-center gap-1 font-black">
           <Wallet className="h-2.5 w-2.5" />
           جمع دقیق: {money(summary.totals.budget)}
@@ -215,13 +215,13 @@ export default function GroupSplit({
 
       <ul className="mt-1.5 space-y-0.5">
         {summary.notes.map((note, index) => (
-          <li key={index} className="flex items-start gap-1 text-[9px] leading-5 text-slate-400">
+          <li key={index} className="flex items-start gap-1 text-[10px] leading-5 text-slate-400">
             <span className="mt-2 h-0.5 w-0.5 shrink-0 rounded-full bg-slate-400" />
             <span className="min-w-0">{note}</span>
           </li>
         ))}
       </ul>
-      {saved ? <p className="mt-1 text-[9px] text-emerald-200">{saved}</p> : null}
+      {saved ? <p className="mt-1 text-[10px] text-emerald-200">{saved}</p> : null}
     </section>
   );
 }

@@ -324,7 +324,7 @@ function StartCitiesContent() {
               <p className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-300">
                 <CalendarDays className="h-3.5 w-3.5 text-cyan-300" />
                 تاریخ سفر
-                <span className="mr-auto text-[9px] font-normal text-slate-500">پیش‌فرض: فردا — روزهای گذشته انتخاب نمی‌شوند</span>
+                <span className="mr-auto text-[10px] font-normal text-slate-500">پیش‌فرض: فردا — روزهای گذشته انتخاب نمی‌شوند</span>
               </p>
               <JalaliRangeCalendar
                 departureDate={departureDate}
@@ -356,7 +356,7 @@ function StartCitiesContent() {
                     if (field === "infants") setInfants(Math.max(0, Math.min(travelers, value)));
                   }}
                 />
-                <p className="mt-2 flex items-center gap-1.5 text-[9.5px] leading-5 text-slate-500">
+                <p className="mt-2 flex items-center gap-1.5 text-[10.5px] leading-5 text-slate-500">
                   <Users className="h-3 w-3 text-cyan-300" />
                   {new Intl.NumberFormat("fa-IR").format(travelers + children + infants)} نفر ·{" "}
                   {roundTrip ? (nights > 0 ? `${new Intl.NumberFormat("fa-IR").format(nights)} شب` : "تاریخ را انتخاب کنید") : "سفر یک‌طرفه"}
@@ -395,17 +395,17 @@ function StartCitiesContent() {
                       className="w-12 bg-transparent text-center text-[10px] font-bold text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
                       dir="ltr"
                     />
-                    <span className="whitespace-nowrap text-[8.5px] text-slate-500">میلیون</span>
+                    <span className="whitespace-nowrap text-[10px] text-slate-500">میلیون</span>
                   </label>
                 </div>
-                <p className="mt-1.5 text-[9px] leading-5 text-slate-500">
+                <p className="mt-1.5 text-[10px] leading-5 text-slate-500">
                   کل سفر برای همهٔ مسافران؛ در تقسیم بودجه و انتخاب اقامتگاه همین عدد سقف است.
                 </p>
               </div>
 
               <div className="mt-4 border-t border-white/10 pt-3">
                 <span className="text-[10px] font-bold text-slate-300">با چه وسیله‌ای می‌روی؟</span>
-                <span className="mr-1.5 text-[8.5px] text-slate-500">(اختیاری — همان تب در مرحلهٔ بلیت باز می‌شود)</span>
+                <span className="mr-1.5 text-[10px] text-slate-500">(اختیاری — همان تب در مرحلهٔ بلیت باز می‌شود)</span>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {([
                     { id: "plane", label: "هواپیما", Icon: Plane },
@@ -429,7 +429,7 @@ function StartCitiesContent() {
                     </button>
                   ))}
                   {vehicle ? (
-                    <button type="button" onClick={() => setVehicle("")} className="rounded-full border border-white/10 px-2.5 py-1.5 text-[9.5px] text-slate-400 hover:text-white">
+                    <button type="button" onClick={() => setVehicle("")} className="rounded-full border border-white/10 px-2.5 py-1.5 text-[10.5px] text-slate-400 hover:text-white">
                       پاک کردن
                     </button>
                   ) : null}
@@ -459,7 +459,7 @@ function StartCitiesContent() {
           ) : null}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[9px] leading-5 text-slate-500">
+            <p className="text-[10px] leading-5 text-slate-500">
               مرحلهٔ بعد: انتخاب وسیلهٔ سفر (ماشین شخصی با هزینهٔ کامل، یا بلیت قطار/هواپیما/اتوبوس با قیمت واقعی).
             </p>
             <button

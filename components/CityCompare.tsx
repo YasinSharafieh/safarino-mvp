@@ -155,7 +155,7 @@ export default function CityCompare({ className = "" }: { className?: string }) 
       </div>
 
       {!isHydrated ? null : (
-        <p className="mt-1 text-[8.5px] text-slate-500">
+        <p className="mt-1 text-[10px] text-slate-500">
           با {fa.format(travellers)} نفر و {fa.format(days)} روز و بودجهٔ {fa.format(Math.round(budgetToman / 1_000_000))} میلیون تومانِ سفر فعلی‌ات
           حساب می‌کنم. اعداد روزانه تخمینی‌اند و همان اعدادی هستند که در صفحهٔ بودجه می‌بینی.
         </p>
@@ -195,7 +195,7 @@ export default function CityCompare({ className = "" }: { className?: string }) 
               {result.verdict.headline}
             </p>
             <p className="mt-1 text-[10px] leading-6 text-slate-200">{result.verdict.reason}</p>
-            <p className="mt-1 text-[8.5px] text-slate-400">
+            <p className="mt-1 text-[10px] text-slate-400">
               {result.verdict.source === "ai"
                 ? "تصمیم با هوش مصنوعی، فقط از میان اعداد همین جدول"
                 : "تصمیم از اعداد همین جدول، بدون هوش مصنوعی"}

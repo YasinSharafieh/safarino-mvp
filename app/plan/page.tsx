@@ -1091,7 +1091,7 @@ export default function PlanPage() {
                 <b className="flex-1 text-[11px] font-black text-white">{formatToman(budget)}</b>
                 <a href="#budget-control" className="shrink-0 text-[10px] font-extrabold text-cyan-200 underline decoration-cyan-400/40 underline-offset-4">تغییر</a>
               </span>
-              <span className="mt-1 block text-[9px] leading-4 text-slate-500">همان عددی که بالای همین صفحه با دکمهٔ «تغییر بودجه» عوض می‌شود.</span>
+              <span className="mt-1 block text-[10px] leading-4 text-slate-500">همان عددی که بالای همین صفحه با دکمهٔ «تغییر بودجه» عوض می‌شود.</span>
             </div>
             <label><span className="mb-1.5 block text-[10px] text-slate-500">تعداد روز</span><select value={dayCount} onChange={(event) => setDayCount(Number(event.target.value))} className="field cursor-pointer !py-2.5">{[1, 2, 3, 4, 5, 6, 7].map((day) => <option key={day} value={day}>{formatNumber(day)} روز</option>)}</select></label>
             <label className="sm:col-span-2 lg:col-span-1"><span className="mb-1.5 block text-[10px] text-slate-500">سلیقه سفر</span><input value={preferences} onChange={(event) => setPreferences(event.target.value)} className="field !py-2.5" /></label>
@@ -1155,7 +1155,7 @@ export default function PlanPage() {
                     ساخت روایت روزها با هوش مصنوعی
                   </button>
                 </div>
-                <p className="mt-2 text-[9.5px] leading-5 text-slate-500">
+                <p className="mt-2 text-[10.5px] leading-5 text-slate-500">
                   «چیدن برنامه» همهٔ جاذبه‌های انتخابی تو را — نه کم و نه زیاد — به ترتیب نزدیکی به اقامتگاه در ساعت‌های واقعی روز می‌گذارد؛ ناهار، شام، رفت‌وآمد و ساعت رسیدن بلیت هم حساب می‌شود. «هوش مصنوعی» فقط توضیح و روایت همان مکان‌ها را می‌نویسد.
                 </p>
               </>
@@ -1256,7 +1256,7 @@ export default function PlanPage() {
                     <div className="flex flex-wrap items-center gap-3">
                       <Ticket className="h-5 w-5 text-cyan-300" />
                       <h2 className="text-xl font-black text-white">بلیت انتخاب‌شده برای این سفر</h2>
-                      <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[9.5px] font-black text-cyan-200">{picked.modeLabel}</span>
+                      <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[10.5px] font-black text-cyan-200">{picked.modeLabel}</span>
                     </div>
                     {/**
                       * Both legs, each with its own price: a round trip is two
@@ -1266,14 +1266,14 @@ export default function PlanPage() {
                     <div className="mt-4 flex flex-col gap-2">
                       {picked.legs.outbound ? (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="rounded-md border border-cyan-300/25 bg-cyan-400/10 px-1.5 py-0.5 text-[9px] font-black text-cyan-200">رفت</span>
+                          <span className="rounded-md border border-cyan-300/25 bg-cyan-400/10 px-1.5 py-0.5 text-[10px] font-black text-cyan-200">رفت</span>
                           <b className="text-[13px] text-white">{picked.legs.outbound.title}</b>
                           <span className="text-[11px] text-slate-400">{formatToman(picked.legs.outbound.cost)}</span>
                         </div>
                       ) : null}
                       {picked.legs.return ? (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[9px] font-black text-turquoise-200">برگشت</span>
+                          <span className="rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[10px] font-black text-turquoise-200">برگشت</span>
                           <b className="text-[13px] text-white">{picked.legs.return.title}</b>
                           <span className="text-[11px] text-slate-400">{formatToman(picked.legs.return.cost)}</span>
                         </div>
@@ -1662,7 +1662,7 @@ export default function PlanPage() {
                     type="button"
                     onClick={() => void runGuide()}
                     disabled={guideLoading}
-                    className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9.5px] font-bold text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-wait disabled:opacity-60 print:hidden"
+                    className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10.5px] font-bold text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-wait disabled:opacity-60 print:hidden"
                   >
                     {guideLoading ? <LoaderCircle className="ml-1 inline h-3 w-3 animate-spin" /> : <Sparkles className="ml-1 inline h-3 w-3" />}
                     راهنمای روز را دوباره بنویس

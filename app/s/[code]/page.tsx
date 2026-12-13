@@ -98,7 +98,7 @@ export default async function SharedPlanPage(props: PageProps) {
               <p className="text-[11px] leading-7 text-slate-200">{trip.intro}</p>
               <div className="mt-1 flex items-center justify-between gap-2">
                 <SpeakButton text={trip.intro} />
-                <p className="text-[8px] text-slate-500">
+                <p className="text-[10px] text-slate-500">
                   {trip.introSource === "ai"
                     ? "این دو جمله با هوش مصنوعی از همین برنامه نوشته شده و با اعداد برنامه بازبینی شده است."
                     : "این دو جمله از خودِ همین برنامه ساخته شده است."}
@@ -134,7 +134,7 @@ export default async function SharedPlanPage(props: PageProps) {
               <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {trip.weather.days.map((item, index) => (
                   <div key={item.date} className="rounded-xl border border-white/10 bg-slate-950/30 p-2">
-                    <span className="flex items-center justify-between text-[9.5px] text-slate-400">
+                    <span className="flex items-center justify-between text-[10.5px] text-slate-400">
                       <span>روز {fa(index + 1)}</span>
                       <span>{formatJalaliDate(item.date)}</span>
                     </span>
@@ -142,14 +142,14 @@ export default async function SharedPlanPage(props: PageProps) {
                       <WeatherGlyph code={item.code} className="h-3.5 w-3.5" />
                       {item.label}
                     </span>
-                    <span className="mt-0.5 block text-[9.5px] text-slate-300">
+                    <span className="mt-0.5 block text-[10.5px] text-slate-300">
                       {item.maxC !== null ? `${fa(item.maxC)}° / ${item.minC !== null ? fa(item.minC) : "—"}°` : ""}
                       {item.rainProbability !== null ? ` · باران ${fa(item.rainProbability)}٪` : ""}
                     </span>
                   </div>
                 ))}
               </div>
-              {trip.weather.note ? <p className="mt-1 text-[9px] leading-5 text-slate-500">{trip.weather.note}</p> : null}
+              {trip.weather.note ? <p className="mt-1 text-[10px] leading-5 text-slate-500">{trip.weather.note}</p> : null}
             </div>
           ) : null}
 
@@ -170,7 +170,7 @@ export default async function SharedPlanPage(props: PageProps) {
                   <ol className="mt-2 space-y-2">
                     {day.stops.map((stop, index) => (
                       <li key={`${day.d}-${stop.n}-${index}`} className="flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/30 p-2">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[9px] font-black text-cyan-200">
+                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-200">
                           {fa(index + 1)}
                         </span>
                         {stop.i ? (
@@ -179,11 +179,11 @@ export default async function SharedPlanPage(props: PageProps) {
                         ) : null}
                         <div className="min-w-0 flex-1">
                           <b className="block text-[11px] font-extrabold text-white">{stop.n}</b>
-                          <span className="mt-0.5 block text-[9.5px] text-slate-500">
+                          <span className="mt-0.5 block text-[10.5px] text-slate-500">
                             {stop.c} · شروع {stop.t} · {fa(stop.v)} دقیقه بازدید
                             {stop.km !== undefined && stop.km !== null ? ` · ${index === 0 ? "از اقامتگاه" : "از ایستگاه قبل"} ${fa(stop.km)} کیلومتر / ${fa(stop.mn || 0)} دقیقه` : ""}
                           </span>
-                          {stop.d ? <p className="mt-1 line-clamp-2 text-[9.5px] leading-5 text-slate-400">{stop.d}</p> : null}
+                          {stop.d ? <p className="mt-1 line-clamp-2 text-[10.5px] leading-5 text-slate-400">{stop.d}</p> : null}
                         </div>
                       </li>
                     ))}
@@ -204,7 +204,7 @@ export default async function SharedPlanPage(props: PageProps) {
                   <li key={line.label} className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-950/25 px-2 py-1.5">
                     <span className="text-[10px] font-bold text-slate-200">
                       {line.label}
-                      <span className={`ms-1.5 rounded px-1 py-0.5 text-[8.5px] ${line.kind === "real" ? "bg-emerald-400/15 text-emerald-200" : line.kind === "estimate" ? "bg-cyan-400/15 text-cyan-100" : "bg-amber-400/15 text-amber-200"}`}>
+                      <span className={`ms-1.5 rounded px-1 py-0.5 text-[10px] ${line.kind === "real" ? "bg-emerald-400/15 text-emerald-200" : line.kind === "estimate" ? "bg-cyan-400/15 text-cyan-100" : "bg-amber-400/15 text-amber-200"}`}>
                         {line.kind === "real" ? "واقعی" : line.kind === "estimate" ? "تخمین" : "انتخاب نشده"}
                       </span>
                     </span>
@@ -216,13 +216,13 @@ export default async function SharedPlanPage(props: PageProps) {
                   <b className="text-[11px] font-black text-white">{toman(trip.money.total)}</b>
                 </li>
               </ul>
-              <p className="mt-1.5 text-[9px] leading-5 text-slate-400">
+              <p className="mt-1.5 text-[10px] leading-5 text-slate-400">
                 «واقعی» یعنی همان قیمتی که در لحظهٔ انتخاب از منبع اصلی خوانده شد؛ «تخمین» یعنی فرضی که خود مسافر تنظیم کرده است. قیمت‌ها در زمان ساخت این برنامه ثبت شده‌اند.
               </p>
             </div>
           ) : null}
 
-          <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-[9.5px] leading-6 text-slate-400">
+          <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] p-2.5 text-[10.5px] leading-6 text-slate-400">
             این صفحه یک تصویر ثابت از برنامه است که در {formatJalaliDate(createdAt)} ساخته شده؛ تغییرهای بعدی مسافر روی آن اثری ندارد. همهٔ مکان‌ها واقعی و دارای مختصات‌اند و کیلومترها با سرویس {trip.engine} اندازه‌گیری شده‌اند.
           </p>
 

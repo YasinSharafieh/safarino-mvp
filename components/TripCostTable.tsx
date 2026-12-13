@@ -42,14 +42,14 @@ export default function TripCostTable({
               <span className="flex items-center gap-1.5 text-[11px] font-bold text-white/90">
                 {row.label}
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[8.5px] font-black ${
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${
                     row.kind === "real" ? "bg-emerald-400/15 text-emerald-200" : "bg-amber-400/15 text-amber-200"
                   }`}
                 >
                   {row.kind === "real" ? "قطعی" : "تخمین"}
                 </span>
               </span>
-              {!compact && <span className="mt-1 block text-[9.5px] leading-5 text-slate-400">{row.detail}</span>}
+              {!compact && <span className="mt-1 block text-[10.5px] leading-5 text-slate-400">{row.detail}</span>}
             </span>
             <b className="shrink-0 text-[11px] font-black text-cyan-100">{formatToman(row.amount)}</b>
           </li>
@@ -62,11 +62,11 @@ export default function TripCostTable({
         </li>
       </ul>
 
-      <p className="mt-3 text-[9.5px] leading-5 text-slate-400">
+      <p className="mt-3 text-[10.5px] leading-5 text-slate-400">
         بودجهٔ کل {formatToman(breakdown.totalBudget)} − جمع پنج ردیف بالا = {negative ? "کمبود " : "باقی‌ماندهٔ "}
         {formatToman(Math.abs(breakdown.remaining))}. {breakdown.note}
       </p>
-      {footnote && <p className="mt-1 text-[9px] leading-5 text-slate-500">{footnote}</p>}
+      {footnote && <p className="mt-1 text-[10px] leading-5 text-slate-500">{footnote}</p>}
     </div>
   );
 }

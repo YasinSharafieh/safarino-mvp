@@ -126,14 +126,14 @@ export default function SmartPacking({
           </span>
           <div>
             <b className="block text-[12px] font-black text-white">چمدان هوشمند</b>
-            <span className="text-[9px] text-slate-400">بر اساس هوای واقعی همان روزها، نه حدس</span>
+            <span className="text-[10px] text-slate-400">بر اساس هوای واقعی همان روزها، نه حدس</span>
           </div>
         </div>
         <button
           type="button"
           onClick={addToChecklist}
           disabled={added || loading || !plan.items.length}
-          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[9.5px] font-bold text-emerald-100 transition hover:bg-emerald-400/20 disabled:opacity-60"
+          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[10.5px] font-bold text-emerald-100 transition hover:bg-emerald-400/20 disabled:opacity-60"
         >
           {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
           {added ? "به چک‌لیست اضافه شد" : "افزودن به چک‌لیست"}
@@ -147,7 +147,7 @@ export default function SmartPacking({
         </p>
       ) : (
         <>
-          <p className="mt-2 flex items-start gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-[9.5px] leading-6 text-slate-300">
+          <p className="mt-2 flex items-start gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-[10.5px] leading-6 text-slate-300">
             <CloudSun className="mt-0.5 h-3 w-3 shrink-0 text-sky-300" />
             <span>
               <b className="text-white">{plan.summary}</b>
@@ -161,14 +161,14 @@ export default function SmartPacking({
               if (!items.length) return null;
               return (
                 <div key={group.id} className="rounded-xl border border-white/10 bg-white/[0.025] p-2.5">
-                  <b className="text-[9.5px] font-black text-cyan-200">{group.label}</b>
+                  <b className="text-[10.5px] font-black text-cyan-200">{group.label}</b>
                   <ul className="mt-1 space-y-1.5">
                     {items.map((item) => (
                       <li key={item.id} className="flex gap-1.5">
                         <span className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${item.weight === 3 ? "bg-rose-300" : item.weight === 2 ? "bg-amber-300" : "bg-slate-500"}`} />
                         <span className="min-w-0">
                           <b className="block text-[10px] font-bold text-white">{item.title}</b>
-                          <span className="block text-[9px] leading-5 text-slate-400">{item.reason}</span>
+                          <span className="block text-[10px] leading-5 text-slate-400">{item.reason}</span>
                         </span>
                       </li>
                     ))}
@@ -177,7 +177,7 @@ export default function SmartPacking({
               );
             })}
           </div>
-          <p className="mt-2 text-[8.5px] leading-5 text-slate-500">
+          <p className="mt-2 text-[10px] leading-5 text-slate-500">
             نقطه‌های رنگی: قرمز = بدون این، سفر سخت می‌شود · زرد = بهتر است باشد · خاکستری = راحتی بیشتر.
           </p>
         </>
