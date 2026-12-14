@@ -281,7 +281,14 @@ async function fetchNominatimPlaces(center: Coordinate, overpassAnswered: boolea
           bounded: "1",
           "accept-language": "fa",
         })}`,
-        { headers: { Accept: "application/json", "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(12_000), cache: "no-store" },
+        /**
+         * Measured: a Persian term like «آثار تاریخی» really takes 13–14 seconds
+         * on Nominatim, so a 12-second deadline threw away an answer that was on
+         * its way — from inside Vercel, where the same call is slower still, the
+         * whole OpenStreetMap source looked dead. The deadline now covers a slow
+         * but genuine reply; the route's own 60-second budget is the ceiling.
+         */
+        { headers: { Accept: "application/json", "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(24_000), cache: "no-store" },
       );
       if (!response.ok) return;
       const payload = (await response.json()) as {
@@ -585,20 +592,25 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
    * whole encyclopedic list depends on whether Facebook's crawler happened to be
    * polite that minute.
    */
-  const [famousOfficial, wikipedia, overpass] = await Promise.all([
+  /**
+   * Both Wikidata doors are knocked on at the same time, not one after the other:
+   * inside Vercel every millisecond of a serial wait is charged to a 60-second
+   * budget shared with the other two sources, and a refused official endpoint
+   * used to cost the mirror's whole latency on top of its own. Whichever answers
+   * with rows is used; a mirror answer is preferred only when the official one
+   * has nothing, because the official endpoint applies the notability query.
+   */
+  const [famousOfficial, famousMirror, wikipedia, overpass] = await Promise.all([
     fetchFamousPlaces(center),
+    fetchFamousPlacesFromMirror(center),
     fetchWikipediaPlaces(center),
     fetchOverpass(center),
   ]);
-  let famous = famousOfficial;
-  if (!famous.rows.length) {
-    const mirror = await fetchFamousPlacesFromMirror(center);
-    if (mirror.rows.length) {
-      // The mirror also returns the long tail, so it starts a little thinner in
-      // notability terms but is never empty.
-      famous = { rows: mirror.rows, reached: true };
-    }
-  }
+  const famous = famousOfficial.rows.length
+    ? famousOfficial
+    : famousMirror.rows.length
+      ? { rows: famousMirror.rows, reached: true }
+      : famousOfficial;
   /**
    * «شهرهای کوچک هم جاذبه دارند.»
    *

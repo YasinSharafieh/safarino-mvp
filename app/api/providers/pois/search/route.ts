@@ -29,9 +29,23 @@ export async function POST(request: NextRequest) {
      * visit after. An empty answer is now worth two minutes, never a day, and it
      * is never allowed to replace a good copy.
      */
+    /**
+     * «پاسخ نصفه‌ونیمه را یک روز کامل نگه ندار.»
+     *
+     * Measured on the deployed site: رشت came back with ten places from a single
+     * source — the other two had been throttled — and that thin answer was then
+     * served for a whole day, so a correct retry a minute later could never
+     * replace it. An answer is «worth a day» only when it is a real list: enough
+     * places that the city is not a stub, and at least two of the three sources
+     * answering. Anything less is kept for two minutes and asked again.
+     */
     const worthKeeping = (value: Record<string, unknown>) => {
       const pois = (value as { pois?: unknown[] }).pois;
-      return Array.isArray(pois) && pois.length > 0;
+      if (!Array.isArray(pois) || pois.length === 0) return false;
+      if (pois.length >= 24) return true;
+      const sources = (value as { sources?: Record<string, string> }).sources;
+      const answered = Object.values(sources ?? {}).filter((state) => state === "ok").length;
+      return pois.length >= 8 && answered >= 2;
     };
     const saved = await readWithRefresh<Record<string, unknown>>(base, async () => (await searchCityPois(city, limit)) as unknown as Record<string, unknown>, {
       ttlSeconds: FRESH_SECONDS,
