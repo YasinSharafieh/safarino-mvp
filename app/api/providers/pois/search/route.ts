@@ -20,9 +20,23 @@ export async function POST(request: NextRequest) {
     if (!city) return NextResponse.json({ success: false, error: "نام مقصد را وارد کنید." }, { status: 400 });
     const started = Date.now();
     const base = snapshotKey("pois", { city, limit });
+    /**
+     * «پاسخی که هیچ جاذبه‌ای ندارد، پاسخ نیست.»
+     *
+     * A crawl that found nothing used to be stored as the day's answer — so one
+     * bad minute (Overpass answering 502, Wikidata throttling us) left the city
+     * empty for twelve hours, and the traveller saw «جاذبه‌ای پیدا نشد» on every
+     * visit after. An empty answer is now worth two minutes, never a day, and it
+     * is never allowed to replace a good copy.
+     */
+    const worthKeeping = (value: Record<string, unknown>) => {
+      const pois = (value as { pois?: unknown[] }).pois;
+      return Array.isArray(pois) && pois.length > 0;
+    };
     const saved = await readWithRefresh<Record<string, unknown>>(base, async () => (await searchCityPois(city, limit)) as unknown as Record<string, unknown>, {
       ttlSeconds: FRESH_SECONDS,
       keepSeconds: KEEP_SECONDS,
+      worthKeeping,
     });
     if (saved.snapshot) {
       if (saved.source === "stale-cache" && saved.refreshed) void saved.refreshed();
@@ -35,9 +49,27 @@ export async function POST(request: NextRequest) {
       );
     }
     const result = await searchCityPois(city, limit);
-    await writeSnapshot(base, result as unknown as Record<string, unknown>, FRESH_SECONDS, KEEP_SECONDS);
+    /**
+     * A live crawl that came back with nothing is retried once. The three open
+     * sources are independent and all three flake; a single retry a moment later
+     * turns most empty answers into a real list, and the traveller is already
+     * waiting for this one request.
+     */
+    let finalResult = result;
+    if (!result.pois.length) {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      const retry = await searchCityPois(city, limit);
+      if (retry.pois.length) finalResult = retry;
+    }
+    const good = finalResult.pois.length > 0;
+    await writeSnapshot(
+      base,
+      finalResult as unknown as Record<string, unknown>,
+      good ? FRESH_SECONDS : 120,
+      good ? KEEP_SECONDS : 600,
+    );
     // Pictures are cached separately for a week, so they are not stored in the daily snapshot.
-    const withPhotos = { ...result, pois: await attachPlaceDetails([...result.pois], { maxPhotos: limit }) };
+    const withPhotos = { ...finalResult, pois: await attachPlaceDetails([...finalResult.pois], { maxPhotos: limit }) };
     return NextResponse.json({ success: true, cached: false, fromStore: "crawled-now", ...withPhotos }, {
       headers: { "X-Safarino-Source": "live", "X-Safarino-Ms": String(Date.now() - started) },
     });

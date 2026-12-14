@@ -90,17 +90,30 @@ export default function HomeDeals() {
   const [originEditing, setOriginEditing] = useState(false);
   /** Bumped by «به‌روزرسانی» so the request really goes back to the providers. */
   const [refreshToken, setRefreshToken] = useState(0);
-  const { travelData } = useTravel();
+  const { travelData, setTravelData } = useTravel();
   const [budgetMillions, setBudgetMillions] = useState<number>(() => Math.max(3, Math.round(Number(travelData.budget) || 15)));
   const [originSource, setOriginSource] = useState<"request" | "geo" | "default" | null>(null);
 
   // A returning visitor's city is remembered; a first visitor is located once.
   useEffect(() => {
     let cancelled = false;
+    /**
+     * «مبدأ را از لوکیشن بگیر و در کل سایت همان را نگه دار.»
+     *
+     * This section found the visitor's city and kept it to itself, so the half
+     * of the site that reads the shared trip went on believing everybody leaves
+     * from تهران. A detected (or remembered) city is now written into the trip
+     * as well — but only while the trip still has no origin of its own, so a city
+     * the traveller chose deliberately is never overwritten by a guess.
+     */
+    const adopt = (city: string) => {
+      setOriginHint(city);
+      setTravelData((current) => (current.origin && current.origin !== "تهران" ? current : { ...current, origin: city }));
+    };
     const saved = readSavedOrigin();
     if (saved) {
-      setOriginHint(saved);
       setOriginSource("request");
+      adopt(saved);
       return () => {
         cancelled = true;
       };
@@ -108,13 +121,14 @@ export default function HomeDeals() {
     void detectBrowserCity().then((city) => {
       if (cancelled || !city) return;
       saveOrigin(city);
-      setOriginHint(city);
       setOriginSource("geo");
+      adopt(city);
       setReloadKey((value) => value + 1);
     });
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {

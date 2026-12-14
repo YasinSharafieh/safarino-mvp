@@ -186,12 +186,39 @@ export default async function StatusPage() {
             <div key={row.task} className="px-4 py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <b className="text-[11.5px] text-white">{TASK_LABEL[row.task]}</b>
-                <span className="rounded-full border border-cyan-500/30 bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-cyan-800">
-                  {row.label}
+                <span className="flex flex-wrap items-center gap-1.5">
+                  {/*
+                    «برای ارایه باید دقیق بدانم در هر قسمت چه مدلی و با چه هزینه‌ای.»
+                    The whole ladder is printed, not just its first row: a task is
+                    answered by whichever model is free that minute, and the owner
+                    has to see the honest list — including whether it costs anything.
+                  */}
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                      row.free
+                        ? "border-emerald-500/30 bg-emerald-50 text-emerald-700"
+                        : "border-amber-500/30 bg-amber-50 text-amber-700"
+                    }`}
+                  >
+                    {row.free ? "رایگان" : `$${fa(row.inputPerMillion)} ورودی / $${fa(row.outputPerMillion)} خروجی به ازای هر یک‌میلیون توکن`}
+                  </span>
                 </span>
               </div>
               <p className="mt-1 text-[10px] leading-6 text-slate-400">{row.why}</p>
-              <span className="text-[10px] text-slate-500">
+              <span className="mt-1 block text-[10px] leading-5 text-slate-500">
+                <span className="text-slate-400">مدل‌های این کار به ترتیبِ تلاش: </span>
+                {row.chain.map((id) => {
+                  const spec = modelSpec(id);
+                  return (
+                    <span key={id} className="ml-1 inline-block">
+                      <span className={spec?.free ? "text-emerald-600" : "text-amber-600"} dir="ltr">
+                        {id}
+                      </span>
+                    </span>
+                  );
+                })}
+              </span>
+              <span className="mt-1 block text-[10px] text-slate-500">
                 سقف خروجی: {fa(row.maxTokens)} توکن{row.vision ? " · تصویرپذیر" : ""}
               </span>
             </div>

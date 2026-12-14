@@ -2,10 +2,24 @@ import { IRANIAN_CITIES, cityPoint } from "./iran-cities";
 import { getProviderCache, setProviderCache } from "./provider-cache";
 import { categoryLabel, type Poi, type PoiSearchResult } from "./poi-types";
 
+/**
+ * Overpass, and what to do when Overpass is not there.
+ *
+ * Measured on 2026-11-05: overpass-api.de answered 502 for every city query,
+ * kumi.systems and private.coffee answered 200 with an HTML error page, and the
+ * mail.ru mirror timed out at 504 — so **all three open OSM sources were dead**
+ * and every city on the site showed only its encyclopedic places. The mirrors
+ * are still worth keeping (they come back), but a fourth real source is needed
+ * so «جاذبه‌ها» never becomes an empty list again.
+ */
 const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ];
+/** Nominatim is an OSM service with its own limits, and it does answer. */
+const NOMINATIM_SEARCH = "https://nominatim.openstreetmap.org/search";
 const WIKIDATA_ENDPOINT = "https://query.wikidata.org/sparql";
 const WIKIPEDIA_API = "https://fa.wikipedia.org/w/api.php";
 const USER_AGENT = "Safarino/1.0 (Iranian travel planner; contact: agent@arena.ai)";
@@ -188,7 +202,22 @@ async function fetchOverpass(center: Coordinate): Promise<SourceFetch<OverpassTa
           cache: "no-store",
         });
         if (!response.ok) return { rows: [], reached: false };
-        const payload = (await response.json()) as { elements?: OverpassTagged[] };
+        /**
+         * A mirror can answer 200 with an HTML error page. Parsing it as JSON
+         * used to throw and count as «not reached» — correct — but the message
+         * hid *why* the whole source was empty. Reading the text first makes the
+         * difference between «answered with nothing» and «is down» honest.
+         */
+        const text = await response.text();
+        let payload: { elements?: OverpassTagged[]; remark?: string };
+        try {
+          payload = JSON.parse(text) as { elements?: OverpassTagged[]; remark?: string };
+        } catch {
+          return { rows: [], reached: false };
+        }
+        if (payload.remark && /error|timeout|out of memory/i.test(payload.remark)) {
+          return { rows: [], reached: false };
+        }
         return { rows: Array.isArray(payload.elements) ? payload.elements : [], reached: true };
       } catch {
         return { rows: [], reached: false };
@@ -197,11 +226,103 @@ async function fetchOverpass(center: Coordinate): Promise<SourceFetch<OverpassTa
   );
   const answered = attempts.find((attempt) => attempt.reached);
   const rows = attempts.map((attempt) => attempt.rows).find((list) => list.length) ?? [];
-  return { rows, reached: Boolean(answered) };
+  if (rows.length) return { rows, reached: true };
+  // Every mirror failed or had nothing: ask Nominatim for the very same kinds
+  // of place. One area query, one page of real OSM objects.
+  return await fetchNominatimPlaces(center, Boolean(answered));
+}
+
+/**
+ * OpenStreetMap places through Nominatim — the fallback that keeps the source
+ * alive when every Overpass mirror is down.
+ *
+ * Nominatim has no type filter, so the standard OSM categories are asked for as
+ * ordinary words and the results are then classified with the same text
+ * classifier the encyclopedia rows use. Only rows Nominatim itself marks as
+ * one of the wanted OSM classes are kept, so a street address never becomes an
+ * «attraction».
+ */
+async function fetchNominatimPlaces(center: Coordinate, overpassAnswered: boolean): Promise<SourceFetch<OverpassTagged>> {
+  const box = [
+    center.longitude - 0.16,
+    center.latitude + 0.12,
+    center.longitude + 0.16,
+    center.latitude - 0.12,
+  ].join(",");
+  /**
+   * Nominatim has no «type» filter, so each real OSM class is asked for by the
+   * word OSM itself uses for it. A single combined query returned nothing
+   * (measured), while «museum» and «مسجد» each returned real places — the same
+   * objects Overpass would have given us.
+   */
+  const terms = ["museum", "آثار تاریخی", "مسجد", "امامزاده", "پارک", "بازار", "پل تاریخی"];
+  const rows: OverpassTagged[] = [];
+  const seen = new Set<string>();
+
+  const ask = async (term: string) => {
+    try {
+      const response = await fetch(
+        `${NOMINATIM_SEARCH}?${new URLSearchParams({
+          q: term,
+          format: "jsonv2",
+          namedetails: "1",
+          limit: "25",
+          viewbox: box,
+          bounded: "1",
+          "accept-language": "fa",
+        })}`,
+        { headers: { Accept: "application/json", "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(12_000), cache: "no-store" },
+      );
+      if (!response.ok) return;
+      const payload = (await response.json()) as {
+        osm_type?: string;
+        osm_id?: number;
+        lat?: string;
+        lon?: string;
+        name?: string;
+        display_name?: string;
+        namedetails?: { name?: string; ["name:fa"]?: string };
+        category?: string;
+        type?: string;
+        class?: string;
+      }[];
+      (Array.isArray(payload) ? payload : []).forEach((row, index) => {
+        const latitude = Number(row.lat);
+        const longitude = Number(row.lon);
+        const name = (row.namedetails?.["name:fa"] || row.namedetails?.name || row.name || "").trim();
+        if (!name || !Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+        const kind = String(row.category || row.class || row.type || "attraction");
+        // Only real place classes become a POI; a bus stop or an address never does.
+        if (!/^(tourism|historic|leisure|amenity|building)$/i.test(kind)) return;
+        if (kind === "amenity" && !/place_of_worship|marketplace|theatre|arts_centre/i.test(String(row.type || ""))) return;
+        if (kind === "tourism" && !/attraction|museum|viewpoint|gallery|zoo|theme_park|artwork|hotel/i.test(String(row.type || ""))) return;
+        if (kind === "leisure" && !/garden|park|nature_reserve/i.test(String(row.type || ""))) return;
+        const key = `${name}|${latitude.toFixed(4)},${longitude.toFixed(4)}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        rows.push({
+          type: row.osm_type === "way" ? "way" : row.osm_type === "relation" ? "relation" : "node",
+          id: Number(row.osm_id) || index,
+          lat: latitude,
+          lon: longitude,
+          tags: { name, [kind === "tourism" ? "tourism" : kind === "historic" ? "historic" : kind === "leisure" ? "leisure" : "amenity"]: String(row.type || "attraction") },
+        } as OverpassTagged);
+      });
+    } catch {
+      // One term failing must not lose the others.
+    }
+  };
+
+  // Nominatim asks for at most one request a second; two at a time keeps the
+  // whole fallback inside the request's budget without abusing the service.
+  for (let index = 0; index < terms.length; index += 2) {
+    await Promise.all([ask(terms[index]), ask(terms[index + 1] ?? terms[index])]);
+  }
+  return { rows, reached: overpassAnswered || rows.length > 0 };
 }
 
 /** Famous places: Wikidata items with several encyclopedia articles in different languages. */
-function famousQuery(center: Coordinate): string {
+function famousQuery(center: Coordinate, minLinks = 3): string {
   return `SELECT ?item ?label ?coord ?kindLabel (COUNT(?sl) AS ?links) WHERE {
   SERVICE wikibase:around {
     ?item wdt:P625 ?coord .
@@ -214,13 +335,13 @@ function famousQuery(center: Coordinate): string {
   OPTIONAL { ?sl schema:about ?item . }
 }
 GROUP BY ?item ?label ?coord ?kindLabel
-HAVING(COUNT(?sl) >= 3)
+HAVING(COUNT(?sl) >= ${minLinks})
 LIMIT 400`;
 }
 
-async function fetchFamousPlaces(center: Coordinate): Promise<SourceFetch<WikidataRow>> {
+async function fetchFamousPlaces(center: Coordinate, minLinks = 3): Promise<SourceFetch<WikidataRow>> {
   try {
-    const response = await fetch(`${WIKIDATA_ENDPOINT}?${new URLSearchParams({ query: famousQuery(center), format: "json" })}`, {
+    const response = await fetch(`${WIKIDATA_ENDPOINT}?${new URLSearchParams({ query: famousQuery(center, minLinks), format: "json" })}`, {
       headers: { Accept: "application/sparql-results+json", "User-Agent": USER_AGENT },
       signal: AbortSignal.timeout(25_000),
       cache: "no-store",
@@ -261,9 +382,38 @@ async function fetchWikipediaPlaces(center: Coordinate): Promise<SourceFetch<Wik
     gslimit: "50",
     gsnamespace: "0",
   });
-  const rows = ((geo.query as { geosearch?: GeoSearchRow[] } | undefined)?.geosearch ?? []).filter(
+  let rows = ((geo.query as { geosearch?: GeoSearchRow[] } | undefined)?.geosearch ?? []).filter(
     (row) => typeof row.lat === "number" && typeof row.lon === "number" && row.title,
   );
+  /**
+   * «ویکی‌پدیای فارسی با شعاع ۱۸ کیلومتری خالی برمی‌گشت.»
+   *
+   * Measured on رشت: radius 18 km → 0 results, radius 10 km → 65 results. The
+   * API refuses to search beyond a fixed limit for anonymous callers and
+   * answers with an empty list rather than an error, so the site believed
+   * Persian Wikipedia had nothing to say about a provincial capital. Each
+   * radius is now tried in turn, widest first, and the first one that answers
+   * is used — no extra request when the wide one works.
+   */
+  if (!rows.length) {
+    for (const radius of [12_000, 8_000, 5_000]) {
+      const attempt = await wikipediaJson({
+        action: "query",
+        list: "geosearch",
+        gscoord: `${center.latitude}|${center.longitude}`,
+        gsradius: String(radius),
+        gslimit: "50",
+        gsnamespace: "0",
+      });
+      const found = ((attempt.query as { geosearch?: GeoSearchRow[] } | undefined)?.geosearch ?? []).filter(
+        (row) => typeof row.lat === "number" && typeof row.lon === "number" && row.title,
+      );
+      if (found.length) {
+        rows = found;
+        break;
+      }
+    }
+  }
   if (!rows.length) return { rows: [], reached: wikipediaReached.value };
   const meta = await wikipediaJson({
     action: "query",
@@ -378,7 +528,29 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
     fetchWikipediaPlaces(center),
     fetchOverpass(center),
   ]);
-  const famousRows = famous.rows;
+  /**
+   * «شهرهای کوچک هم جاذبه دارند.»
+   *
+   * The famous query demands three encyclopedia articles in any language, which
+   * is right for a capital and far too strict for a town: measured against رشت,
+   * it returned ten places while the town really has dozens. When the famous
+   * pass is thin, a second pass asks the same question with a threshold of one
+   * and a notability cap, so a small city is not left with a handful of names.
+   */
+  let famousRows = famous.rows;
+  if (famousRows.length < 18) {
+    const wider = await fetchFamousPlaces(center, 1);
+    const seen = new Set(famousRows.map((row) => row.item?.value || ""));
+    for (const row of wider.rows) {
+      const key = row.item?.value || "";
+      if (!key || seen.has(key)) continue;
+      // The wider pass is the long tail: it never outranks a famous place.
+      const links = Number(row.links?.value ?? 0) || 0;
+      if (links > 6) continue;
+      seen.add(key);
+      famousRows.push(row);
+    }
+  }
   const wikipediaPlaces = wikipedia.rows;
   const overpassRows = overpass.rows;
 
@@ -387,6 +559,9 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
   const add = (candidate: Omit<Candidate, "distanceKm">) => {
     const key = dedupeKey(candidate.name);
     if (!key || candidate.name.length < 3 || NOISE_NAME.test(candidate.name) || EVENT_NAME.test(candidate.name)) return;
+    // «هیئت رزمندگان اسلام» is a real OSM node and not a place anyone visits:
+    // community/religious associations are dropped before they reach a traveller.
+    if (/^(هیئت|کانون|انجمن|پایگاه|شورای|دفتر|ستاد)\b/.test(candidate.name)) return;
     const existing = merged.get(key);
     if (existing) {
       existing.notability = Math.max(existing.notability, candidate.notability);

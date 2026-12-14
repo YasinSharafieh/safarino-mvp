@@ -38,6 +38,7 @@ import TravelSteps from "@/components/TravelSteps";
 import ProviderBadge from "@/components/ProviderBadge";
 import type { AccommodationProvider } from "@/lib/accommodation-types";
 import { formatJalaliDate } from "@/lib/jalali";
+import { sameCityName } from "@/lib/city-match";
 import { useTravel } from "../context/TravelContext";
 import PlaceCard from "@/components/PlaceCard";
 import PlaceToolbar from "@/components/PlaceToolbar";
@@ -270,14 +271,21 @@ function SourceMark({ state }: { state: "ok" | "empty" | "failed" | undefined })
 export default function PlanPage() {
   const { travelData, setTravelData, isHydrated } = useTravel();
   const peopleCount = Math.max(1, Number(travelData.travelers || 2) + Number(travelData.children || 0));
-  const [origin, setOrigin] = useState("تهران");
-  const [destination, setDestination] = useState("مشهد");
+  /**
+   * No city is assumed before the trip is read. These used to start on تهران and
+   * مشهد, so one frame — and every page that had not hydrated yet — announced a
+   * trip nobody had planned. They are filled from the shared trip in the effect
+   * below, which is the only source of truth for where a traveller is going.
+   */
+  const [origin, setOrigin] = useState("");
+  const [destination, setDestination] = useState("");
   const [budget, setBudget] = useState(15_000_000);
   // The budget is agreed early (origin/destination or the quiz), so here it is
   // shown locked — changing it is a deliberate act, not an accident.
   const [dayCount, setDayCount] = useState(3);
   const [preferences, setPreferences] = useState("فرهنگ و تاریخ، غذای محلی، سفر اقتصادی");
-  const [plan, setPlan] = useState<TravelPlan>(() => createLocalPlan("مشهد", 15_000_000, 3, 0, 0));
+  // An empty shell until the trip is known — never a plan for a city nobody chose.
+  const [plan, setPlan] = useState<TravelPlan>(() => createLocalPlan("", 15_000_000, 3, 0, 0));
   const [activeDay, setActiveDay] = useState(0);
   /** Where the current timeline came from: the traveller's list, their taste, or the model. */
   const [scheduleSource, setScheduleSource] = useState<"mine" | "taste" | "ai" | null>(null);
@@ -306,9 +314,17 @@ export default function PlanPage() {
   /** Places the traveller chose in this step; the plan is built from exactly these. */
   const [chosenPlaces, setChosenPlaces] = useState<PlanPlace[]>([]);
 
+  /**
+   * Only this trip's shortlist is read.
+   *
+   * The list used to be loaded once, with no city attached, so the places a
+   * traveller had chosen for a previous trip appeared as if they were already
+   * selected for this one. It is re-read whenever the destination changes, and
+   * rows belonging to another city are ignored by `readPlanPlaces`.
+   */
   useEffect(() => {
-    setChosenPlaces(readPlanPlaces());
-  }, []);
+    setChosenPlaces(readPlanPlaces(destination));
+  }, [destination]);
 
   /**
    * A «پیشنهاد ویژه» opens right here, already chosen.
@@ -344,7 +360,8 @@ export default function PlanPage() {
   const chosenIds = useMemo(() => new Set(chosenPlaces.map((place) => place.id)), [chosenPlaces]);
 
   const toggleChosen = (place: PlanPlace) => {
-    const next = togglePlanPlace(place);
+    // Stamp the destination on the row so it can never leak into another trip.
+    const next = togglePlanPlace({ ...place, city: place.city || destination });
     // Adding a place is a real taste signal; removing one is not.
     if (next.some((entry) => entry.id === place.id) && place.category) recordTaste("poi", place.category);
     setChosenPlaces(next);
@@ -367,12 +384,10 @@ export default function PlanPage() {
     stayLongitude !== 0;
 
   const stayCity = typeof accommodationDetails.city === "string" ? accommodationDetails.city.trim() : "";
+  /** Two names for one city — the shared rule, so every page agrees. */
   const sameCity = (first: string, second: string) => {
-    const clean = (value: string) => value.replace(/\s+/g, "").replace(/\u064a/g, "\u06cc").replace(/\u0643/g, "\u06a9");
-    const a = clean(first);
-    const b = clean(second);
-    if (!a || !b) return true;
-    return a === b || a.includes(b) || b.includes(a);
+    if (!first.trim() || !second.trim()) return true;
+    return sameCityName(first, second);
   };
   /** A stay in another city must never be sold as "2 km from this restaurant". */
   const stayCityMismatch = Boolean(stayCity) && Boolean(destination.trim()) && !sameCity(stayCity, destination);
@@ -408,8 +423,10 @@ export default function PlanPage() {
 
   useEffect(() => {
     if (!isHydrated) return;
-    const nextOrigin = travelData.origin || "تهران";
-    const nextDestination = travelData.destination || "مشهد";
+    // The trip is the truth. If it has no destination yet, the page stays empty
+    // and says so, instead of inventing مشهد.
+    const nextOrigin = travelData.origin || "";
+    const nextDestination = travelData.destination || "";
     const nextBudget = Math.max(1_000_000, travelData.budget * 1_000_000);
     const nextDays = Math.max(1, Math.round(travelData.days || 3));
     let transportCost = 0;
@@ -747,11 +764,13 @@ export default function PlanPage() {
       setScheduleSource("ai");
       setNoticeTone("success");
       setNotice(`برنامهٔ تازه ساخته شد.`);
+      revealPlan();
     } catch {
       setPlan(createLocalPlan(destination, budget, dayCount, plan.budgetAnalysis.transport, plan.budgetAnalysis.accommodation, enrichedPois, peopleCount, destination));
       setActiveDay(0);
       setNoticeTone("warning");
       setNotice("اتصال زنده برقرار نشد؛ برنامه با همان دادهٔ واقعی سفر ساخته شد. همهٔ قیمت‌ها و ساعت‌ها همان‌هایی است که در مراحل قبل انتخاب کردی.");
+      revealPlan();
     } finally {
       setLoading(false);
     }
@@ -764,6 +783,25 @@ export default function PlanPage() {
    * busy — because a chosen place that silently disappears is a broken promise.
    * With nothing chosen, the suggestion comes from their taste instead.
    */
+  /**
+   * «بعد از ساختن برنامه، کاربر را ببر پایین تا برنامه را ببیند.»
+   *
+   * The built plan lives below the fold while the button that made it sits far
+   * above; a traveller pressed «ساخت برنامه» and nothing appeared to happen. The
+   * page now scrolls itself to the plan the moment it is ready — smoothly, with
+   * a brief highlight so the eye lands on the right block.
+   */
+  const planSectionRef = useRef<HTMLDivElement>(null);
+  const revealPlan = () => {
+    const node = planSectionRef.current;
+    if (!node) return;
+    node.dataset.revealed = "true";
+    // A delay of one frame lets React paint the new days first.
+    window.setTimeout(() => {
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 120);
+  };
+
   const suggestMyself = () => {
     const mine = chosenPois.length > 0;
     const places = mine ? chosenPois : suggestionPool.length ? suggestionPool : enrichedPois;
@@ -796,6 +834,7 @@ export default function PlanPage() {
         ? `برنامه دقیقاً از ${formatNumber(places.length)} جاذبه‌ای که خودت انتخاب کردی و در ساعت‌های واقعی روز چیده شد؛ هیچ جای دیگری اضافه نشد.`
         : `مکانی انتخاب نکرده بودی، پس ${formatNumber(places.length)} جاذبه را بر اساس سلیقه‌ات (${taste.moods.join("، ") || "طبیعت و تاریخ"}) و فاصله از اقامتگاه چیدم.`,
     );
+    revealPlan();
   };
 
   /**
@@ -1032,7 +1071,7 @@ export default function PlanPage() {
         />
 
         <NextStepBar
-          summary={`${origin} → ${destination} · ${formatNumber(dayCount)} روز · برنامهٔ ${formatNumber(plan.days.length)} روزه`}
+          summary={`${origin && destination && !sameCityName(origin, destination) ? `${origin} → ${destination}` : destination || "سفر"} · ${formatNumber(dayCount)} روز · برنامهٔ ${formatNumber(plan.days.length)} روزه`}
           hint="برنامهٔ روزبه‌روز، هوای همان روزها، فاصله‌ها، چک‌لیست و نسخهٔ PDF در مرحلهٔ بعد است."
           href="/itinerary"
           ctaLabel="ادامه به برنامهٔ روزبه‌روز"
@@ -1041,14 +1080,33 @@ export default function PlanPage() {
         <div className="mx-auto max-w-7xl pb-16 pt-10 sm:pt-14">
           <section className="text-center print:text-right">
             <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700 print:hidden"><Sparkles className="h-3.5 w-3.5" />برنامه‌ساز هوشمند سفر</span>
-            <h1 className="mt-4 text-3xl font-black leading-tight text-white sm:text-5xl">برنامه سفر {origin} به <span className="gradient-text">{destination}</span></h1>
+            {/*
+              «نباید بنویسد برنامه‌ریزی از تهران به کرج وقتی مقصد رشت است.»
+              The heading was assembled from two independent states, so for one
+              render — or after a stale restore — it could name a city nobody had
+              chosen. It now speaks only about a pair that is complete and real:
+              starting from an origin that differs from the destination.
+            */}
+            <h1 className="mt-4 text-3xl font-black leading-tight text-white sm:text-5xl">
+              {origin && destination && !sameCityName(origin, destination) ? (
+                <>
+                  برنامه سفر {origin} به <span className="gradient-text">{destination}</span>
+                </>
+              ) : destination ? (
+                <>
+                  برنامه سفر به <span className="gradient-text">{destination}</span>
+                </>
+              ) : (
+                "برنامه‌ساز سفر"
+              )}
+            </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-8 text-slate-400">بودجه، زمان و سلیقه تو؛ تبدیل به یک برنامه روزبه‌روز و قابل اجرا.</p>
           </section>
 
           <section className="print-only mt-6 hidden print-card rounded-xl border border-white/10 p-4" aria-label="خلاصه سفر">
             <h2 className="text-base font-black">خلاصه سفر</h2>
             <div className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-[11px] leading-6">
-              <span>مسیر: {origin} به {destination}</span>
+              <span>مسیر: {origin && destination && !sameCityName(origin, destination) ? `${origin} به ${destination}` : destination || "انتخاب نشده"}</span>
               <span>تعداد روز: {formatNumber(dayCount)}</span>
               <span>تاریخ حرکت: {travelData.departureDate ? formatJalaliDate(travelData.departureDate) : "ثبت‌نشده"}</span>
               <span>تاریخ بازگشت: {travelData.returnDate ? formatJalaliDate(travelData.returnDate) : "ثبت‌نشده"}</span>
@@ -1622,6 +1680,8 @@ export default function PlanPage() {
               }}
             />
 
+            {/* The anchor the page scrolls to once a plan has been built. */}
+            <div ref={planSectionRef} id="plan-days" className="scroll-mt-24" />
             <div className="mt-5 flex gap-2 overflow-x-auto pb-2 print:hidden">
               {plan.days.map((day, index) => (
                 <button key={day.day} type="button" onClick={() => setActiveDay(index)} className={`shrink-0 rounded-xl border px-5 py-2.5 text-xs font-bold transition ${activeDay === index ? "border-cyan-300/50 bg-cyan-100 text-cyan-700" : "border-white/10 bg-white/5 text-slate-400 hover:text-white"}`}>روز {formatNumber(day.day)}</button>

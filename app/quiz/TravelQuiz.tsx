@@ -66,6 +66,10 @@ import {
   type QuizQuestion,
 } from "@/lib/start-flow";
 import { drawQuizSet } from "@/lib/quiz-sets";
+import { orderedTravelCities } from "@/lib/start-flow";
+import { detectBrowserCity } from "@/lib/visitor-city";
+import CityCombobox from "@/components/CityCombobox";
+import BrandMark from "@/components/BrandMark";
 import { findCity } from "@/lib/discover";
 import type { AiAnalysis } from "@/lib/quiz-ai";
 
@@ -138,6 +142,32 @@ export default function TravelQuiz() {
    * same as the last). The model may reword the prompts, but the options, the
    * weights and the plain-language reads stay the ones Safarino wrote.
    */
+  /** Every Iranian city the origin field can offer, same list as the form uses. */
+  const originCities = useMemo(() => orderedTravelCities(), []);
+
+  useEffect(() => {
+    if (!ready || originAsked.current) return;
+    originAsked.current = true;
+    // A city the traveller already chose (here or in an earlier step) is never
+    // overwritten by a guess from the device.
+    if (travelData.origin && travelData.origin !== "تهران") {
+      setOriginCity(travelData.origin);
+      return;
+    }
+    let cancelled = false;
+    detectBrowserCity().then((detected) => {
+      if (cancelled || !detected) return;
+      setOriginCity(detected);
+      setOriginNote(`از موقعیت مکانی‌ات خوانده شد: ${detected}`);
+      setTravelData((current) => ({ ...current, origin: detected }));
+    });
+    return () => {
+      cancelled = true;
+    };
+    // Only the first hydration run should ask the device.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
+
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [questionSource, setQuestionSource] = useState<"ai" | "local" | "">("");
   /** The set drawn this round, shown above the questions and sent to the API. */
@@ -147,6 +177,18 @@ export default function TravelQuiz() {
   const touched = useRef(false);
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
   const [analysing, setAnalysing] = useState(false);
+  /**
+   * «مبدأ را از لوکیشن بگیر، ولی قابل تغییر باشد.»
+   *
+   * The trip context starts on تهران for everybody, so a traveller in رشت was
+   * being offered trips *from Tehran*. The origin is now asked of the browser
+   * once, silently, and written into the shared trip when a city is recognised
+   * — and it stays a field the traveller can change, because a phone's location
+   * is where you are, not always where you leave from.
+   */
+  const [originCity, setOriginCity] = useState<string>(() => travelData.origin || "");
+  const [originNote, setOriginNote] = useState<string>("");
+  const originAsked = useRef(false);
 
   useEffect(() => {
     if (!ready) return;
@@ -167,7 +209,7 @@ export default function TravelQuiz() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: AbortSignal.timeout(20_000),
-      body: JSON.stringify({ setId: drawn.id, origin: travelData.origin || "", travellers: people, token: `${Date.now()}-${round}` }),
+      body: JSON.stringify({ setId: drawn.id, origin: originCity || travelData.origin || "", travellers: people, token: `${Date.now()}-${round}` }),
     })
       .then((response) => response.json())
       .then((data: { success?: boolean; questions?: QuizQuestion[]; source?: "ai" | "local" }) => {
@@ -262,7 +304,17 @@ export default function TravelQuiz() {
   const peopleCount = Math.max(1, adults + kids);
   const perPersonToman = Math.round((budgetMillions * 1_000_000) / peopleCount);
   const perPersonMillions = perPersonToman / 1_000_000;
+  /**
+   * «اول چند شهر پیش‌فرض نشان نده که بعد عوض شود.»
+   *
+   * The result screen used to render the local engine's cities at once and
+   * replace them when the model answered — the traveller read one list, then a
+   * different one. While an answer is on its way the screen now waits and says
+   * so; a list is only ever shown once, and it is the one the traveller keeps.
+   */
+  const waitingForAnalysis = resultVisible && analysing && !analysis?.cities?.length;
   const suggestions: CitySuggestion[] = useMemo(() => {
+    if (waitingForAnalysis) return [];
     if (analysis?.cities?.length) {
       return analysis.cities.slice(0, 4).map((city) => {
         const profile = findCity(city.name);
@@ -282,7 +334,7 @@ export default function TravelQuiz() {
     // Six cities, ranked by the taste read from their own words — the quiz and
     // the written/voice description go through the very same engine.
     return suggestCities(result, { limit: 6, budgetMillions, travellers: peopleCount, matchedWords: described?.words || [] });
-  }, [analysis, budgetMillions, described, peopleCount, result]);
+  }, [analysis, budgetMillions, described, peopleCount, result, waitingForAnalysis]);
   const progress = resultVisible ? 100 : Math.min(99, ((step + 1) / (totalQuestions + 1)) * 100);
 
   const goNext = () => {
@@ -400,7 +452,7 @@ export default function TravelQuiz() {
     setAnalysing(true);
     const payload = {
       setId: currentSetId.current,
-      origin: travelData.origin || "",
+      origin: originCity || travelData.origin || "",
       travellers: peopleCount,
       days,
       budgetMillions,
@@ -426,7 +478,7 @@ export default function TravelQuiz() {
         // The local result is already on screen.
       })
       .finally(() => setAnalysing(false));
-  }, [answers, budgetMillions, days, description, described, peopleCount, questions, travelData.origin]);
+  }, [answers, budgetMillions, days, description, described, originCity, peopleCount, questions, travelData.origin]);
 
   useEffect(() => {
     if (!resultVisible) return;
@@ -434,6 +486,21 @@ export default function TravelQuiz() {
     // Once per result screen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resultVisible]);
+
+  /**
+   * «جوابی که به سؤال قبلی داده شده، جواب این سؤال نیست.»
+   *
+   * On the closing step the traveller can still change the budget, the party,
+   * the days and the dates. Each of those changes what the model should say,
+   * so the previous analysis is dropped and asked again — otherwise the list on
+   * screen described a trip they had already changed.
+   */
+  useEffect(() => {
+    if (!resultVisible) return;
+    setAnalysis(null);
+    runAnalysis();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [budgetMillions, days, adults, kids, description]);
 
   /** A date remembered on this device is only reused when it is still ahead. */
   const current_departure_is_valid = (iso: string) => Boolean(iso) && iso >= todayIso();
@@ -677,7 +744,32 @@ export default function TravelQuiz() {
                     </p>
                   </div>
 
+                  {/*
+                    «مبدأ را از لوکیشن بگیر، ولی بگذار عوضش کند.»
+                    Where you are is not always where you leave from: the field
+                    arrives filled with the city the device reported, and it is a
+                    real searchable list of Iranian cities, not a text box.
+                  */}
                   <div className="mt-5 rounded-2xl border border-slate-900/10 bg-slate-50 p-4">
+                    <CityCombobox
+                      label="از کجا حرکت می‌کنی؟"
+                      value={originCity}
+                      cities={originCities}
+                      placeholder="مثلاً تهران، رشت، مشهد"
+                      onChange={(item) => {
+                        setOriginCity(item.name);
+                        setOriginNote("");
+                        setTravelData((current) => ({ ...current, origin: item.name }));
+                      }}
+                    />
+                    <p className="mt-2 text-[10.5px] leading-6 text-slate-500">
+                      {originNote
+                        ? `${originNote} — اگر از شهر دیگری حرکت می‌کنی، همین‌جا عوضش کن.`
+                        : "همهٔ پیشنهادها و بلیت‌ها از همین شهر حساب می‌شوند؛ اگر از جای دیگری حرکت می‌کنی عوضش کن."}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 rounded-2xl border border-slate-900/10 bg-slate-50 p-4">
                     <label className="block">
                       <span className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-700">
                         <span>بودجهٔ کل سفر (برای همهٔ نفرات)</span>
@@ -1013,7 +1105,36 @@ export default function TravelQuiz() {
                   </div>
 
                   <div className="mt-5 space-y-2">
-                    {suggestions.length ? (
+                    {waitingForAnalysis ? (
+                      /*
+                        «تا وقتی جواب آماده نیست، شهری پیش‌فرض نشان نده.»
+                        The screen used to show the local engine's cities and then
+                        swap them for the model's — two answers to one question.
+                        Now it waits, and the wait has the brand on it.
+                      */
+                      <div className="rounded-3xl border border-cyan-500/20 bg-gradient-to-b from-cyan-50 to-white px-5 py-8 text-center">
+                        <div className="relative mx-auto grid h-24 w-24 place-items-center">
+                          <span className="absolute inset-0 animate-ping rounded-full bg-cyan-400/15" />
+                          <span className="absolute inset-2 animate-pulse rounded-full border border-cyan-400/30" />
+                          <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-white shadow-[0_10px_30px_-12px_rgba(12,42,84,0.45)]">
+                            <BrandMark size={34} />
+                          </span>
+                        </div>
+                        <h3 className="mt-4 text-base font-black text-slate-900">داریم سلیقه‌ات را می‌خوانیم</h3>
+                        <p className="mx-auto mt-2 max-w-sm text-[11.5px] leading-7 text-slate-600">
+                          پاسخ‌هایت، بودجه‌ات و نوشتهٔ خودت را با هم می‌سنجیم و از میان شهرهای ایران، آن‌هایی را
+                          که به تو می‌خورند انتخاب می‌کنیم. چند لحظه صبر کن — فهرست که بیاید، همان را می‌بینی.
+                        </p>
+                        <div className="mx-auto mt-5 flex max-w-xs flex-col gap-2">
+                          {["خواندن سلیقه و روحیهٔ سفر", "سنجیدن شهرها با بودجهٔ تو", "نوشتن دلیل هر پیشنهاد"].map((line, index) => (
+                            <span key={line} className="flex items-center gap-2 rounded-xl bg-white/70 px-3 py-2 text-[11px] text-slate-600">
+                              <LoaderCircle className="h-3.5 w-3.5 shrink-0 animate-spin text-cyan-600" style={{ animationDelay: `${index * 180}ms` }} />
+                              {line}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : suggestions.length ? (
                       suggestions.map((suggestion, index) => {
                         const isChosen = chosen === suggestion.name;
                         return (

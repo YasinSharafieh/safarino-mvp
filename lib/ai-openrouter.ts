@@ -43,8 +43,19 @@ export function extractJson(content: string): unknown {
   }
 }
 
+/**
+ * The answer, plus which model actually produced it.
+ *
+ * «از کدام مدل جواب آمد؟» is not a curiosity: it decides how much the answer is
+ * trusted, and it is what the owner's report has to print. The old helper threw
+ * that information away, so a caller could not tell a strong free model from the
+ * cheapest safety net — and the quiz route, which looped the chain itself, ended
+ * up tagging every answer with the *first* model whatever really answered.
+ */
+export type AskResult = { raw: unknown; model: string; free: boolean; costMicros: number };
+
 /** Throws when neither the primary nor the fallback model answered. */
-export async function askJson(options: AskJsonOptions): Promise<unknown> {
+export async function askJsonWithMeta(options: AskJsonOptions): Promise<AskResult> {
   const apiKey = resolveAiKey();
   if (!apiKey) throw new Error("OPENROUTER_API_KEY is not configured");
   // کلید خودِ مسافر را صاحب پروژه هزینه نمی‌کند، پس گارد بودجهٔ او را دور می‌زنیم
@@ -59,46 +70,68 @@ export async function askJson(options: AskJsonOptions): Promise<unknown> {
   const attemptModels = models.length ? models : ["google/gemini-2.5-flash-lite"];
   let lastError: unknown = null;
 
+  const messages = [
+    { role: "system", content: options.system },
+    {
+      role: "user",
+      content: options.image
+        ? [
+            { type: "text", text: options.prompt },
+            { type: "image_url", image_url: { url: options.image.dataUrl } },
+          ]
+        : options.prompt,
+    },
+  ];
+
+  async function askOnce(model: string, tokenBudget: number): Promise<{ content: string; usage: unknown; finish: string }> {
+    const response = await fetch(OPENROUTER_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "HTTP-Referer": siteUrl(),
+        "X-Title": options.title || "Safarino",
+      },
+      body: JSON.stringify({
+        model,
+        temperature,
+        max_tokens: tokenBudget,
+        response_format: { type: "json_object" },
+        // OpenRouter returns per-request usage, including cost, when asked.
+        usage: { include: true },
+        // Some families spend the whole output budget thinking and then hand
+        // back `content: null`. Asking them not to is a hint, not a contract —
+        // hence the retry with a bigger budget below.
+        reasoning: { exclude: true },
+        messages,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
+    });
+    if (!response.ok) throw new Error(`OpenRouter ${model} returned ${response.status}`);
+    const payload = await response.json();
+    const content = payload?.choices?.[0]?.message?.content;
+    const finish = String(payload?.choices?.[0]?.finish_reason || "");
+    return { content: typeof content === "string" ? content : "", usage: payload?.usage, finish };
+  }
+
   for (const model of attemptModels) {
+    // A free model reserves nothing and is never refused; a paid net model may
+    // be refused when a monthly ceiling has been configured and reached.
     const reservation = chargeOwner ? await reserveAiBudget(model, options.prompt, maxTokens) : null;
     let actual = 0;
     try {
-      const response = await fetch(OPENROUTER_URL, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          "Content-Type": "application/json",
-          "HTTP-Referer": siteUrl(),
-          "X-Title": options.title || "Safarino",
-        },
-        body: JSON.stringify({
-          model,
-          temperature,
-          max_tokens: maxTokens,
-          response_format: { type: "json_object" },
-          usage: { include: true },
-          messages: [
-            { role: "system", content: options.system },
-            {
-              role: "user",
-              content: options.image
-                ? [
-                    { type: "text", text: options.prompt },
-                    { type: "image_url", image_url: { url: options.image.dataUrl } },
-                  ]
-                : options.prompt,
-            },
-          ],
-        }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(options.timeoutMs ?? 30_000),
-      });
-      if (!response.ok) throw new Error(`OpenRouter ${model} returned ${response.status}`);
-      const payload = await response.json();
-      actual = usageCostMicros(model, payload?.usage);
-      const content = payload?.choices?.[0]?.message?.content;
-      if (typeof content !== "string" || !content.trim()) throw new Error("empty response");
-      return extractJson(content);
+      const first = await askOnce(model, maxTokens);
+      actual += usageCostMicros(model, first.usage as never);
+      let content = first.content;
+      // The budget ran out mid-sentence → one more go with double the room.
+      if (!content.trim() && first.finish === "length") {
+        const second = await askOnce(model, Math.min(maxTokens * 2, 2_000));
+        actual += usageCostMicros(model, second.usage as never);
+        content = second.content;
+      }
+      if (!content.trim()) throw new Error("empty response");
+      return { raw: extractJson(content), model, free: Boolean(modelSpec(model)?.free), costMicros: actual };
     } catch (error) {
       lastError = error;
     } finally {
@@ -106,6 +139,12 @@ export async function askJson(options: AskJsonOptions): Promise<unknown> {
     }
   }
   throw lastError instanceof Error ? lastError : new Error("AI request failed");
+}
+
+/** The answer alone, for the many callers that only need the JSON. */
+export async function askJson(options: AskJsonOptions): Promise<unknown> {
+  const result = await askJsonWithMeta(options);
+  return result.raw;
 }
 
 /** A short, plain Persian line the model wrote — or nothing at all. */

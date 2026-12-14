@@ -57,7 +57,13 @@ export async function GET() {
       averageUsdPerDay: Number(average.toFixed(4)),
       daysLeftAtThisPace: average > 0 ? Math.floor(remaining / average) : null,
       daily,
-      message: `از ${fa(totalBudgetUsd)} دلار، ${fa(spent)} دلار خرج شده و ${fa(remaining)} دلار مانده است.`,
+      /**
+       * The daily cap is gone (a traveller is never refused because «ظرفیت امروز
+       * تکمیل شده»), so this line no longer reports a daily allowance as if it
+       * were a wall. It reports what was really spent and what the free tier
+       * costs: nothing.
+       */
+      message: `از ${fa(totalBudgetUsd)} دلار، ${fa(spent)} دلار خرج شده و ${fa(remaining)} دلار مانده است. مدل‌های اصلی همه رایگان‌اند؛ پرداخت فقط وقتی است که رایگان‌ها شلوغ باشند.`,
     },
     { headers: { "Cache-Control": "no-store" } },
   );

@@ -8,8 +8,8 @@ import {
 } from "../../../../lib/quiz-ai";
 import { QUIZ_SETS, findQuizSet } from "../../../../lib/quiz-sets";
 import type { QuizAnswers, QuizQuestion } from "../../../../lib/start-flow";
-import { chainFor } from "@/lib/ai-models";
-import { askJson } from "@/lib/ai-openrouter";
+
+import { askJsonWithMeta } from "@/lib/ai-openrouter";
 import { aiKeyConfigured } from "@/lib/ai-key-server";
 
 export const runtime = "nodejs";
@@ -95,16 +95,17 @@ function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
 
 async function askModel(prompt: string, timeoutMs = ANALYSIS_DEADLINE_MS - 1_000) {
   // «پیشنهاد با دلیل» — a small structured answer that must never invent a city.
-  const raw = await askJson({
+  // The model that really answered is returned too, so the answer's confidence
+  // and the owner's report both name the truth instead of the chain's first id.
+  return await askJsonWithMeta({
     task: "suggest",
     title: "Safarino Quiz Analysis",
     maxTokens: MAX_OUTPUT_TOKENS,
     timeoutMs,
     system:
-      "تو یک مشاور سفر ایرانی هستی. فقط از فهرست شهرهای داده‌شده انتخاب می‌کنی، قیمت و جاذبه از خودت نمی‌سازی، و فقط JSON معتبر می‌دهی.",
+      "تو یک مشاور سفر ایرانی هستی. اول سلیقه و تیپ مسافر را تحلیل می‌کنی، بعد فقط از فهرست شهرهای داده‌شده انتخاب می‌کنی. قیمت و جاذبه از خودت نمی‌سازی و فقط JSON معتبر می‌دهی.",
     prompt,
   });
-  return { raw };
 }
 
 /**
@@ -159,31 +160,33 @@ export async function POST(request: NextRequest) {
     }));
 
   const prompt = analysisPrompt({ origin, travellers, budgetMillions, days, freeText, answers: answered });
-  const chain = chainFor("suggest");
 
-  for (const model of chain.models) {
-    try {
-      const result = await withDeadline(askModel(prompt), ANALYSIS_DEADLINE_MS);
-      const analysis = sanitizeAnalysis(result.raw, { budgetMillions, travellers, origin, fallback });
+  /**
+   * One call decides. `askJsonWithMeta` already walks the whole ladder (free
+   * models first, the cheap net last) and tells us which one answered — the
+   * route used to loop the chain itself, so every answer was labelled with the
+   * first model of the chain even when a fallback had produced it.
+   */
+  try {
+    const result = await withDeadline(askModel(prompt), ANALYSIS_DEADLINE_MS);
+    const analysis = sanitizeAnalysis(result.raw, { budgetMillions, travellers, origin, fallback });
+    return NextResponse.json({
+      success: true,
+      analysis,
+      meta: { model: result.model, free: result.free, costMicros: result.costMicros, generatedAt: new Date().toISOString() },
+    });
+  } catch (caught) {
+    if (caught instanceof AiBudgetError) {
       return NextResponse.json({
         success: true,
-        analysis,
-        meta: { model, generatedAt: new Date().toISOString() },
+        analysis: fallback,
+        note: "سهم هوش مصنوعی تمام شده؛ نتیجه با موتور داخلی سفرینو ساخته شد.",
       });
-    } catch (caught) {
-      if (caught instanceof AiBudgetError) {
-        return NextResponse.json({
-          success: true,
-          analysis: fallback,
-          note: "سهم هوش مصنوعی تمام شده؛ نتیجه با موتور داخلی سفرینو ساخته شد.",
-        });
-      }
     }
+    return NextResponse.json({
+      success: true,
+      analysis: fallback,
+      note: "نوشتن تحلیل طول کشید؛ شهرها با موتور داخلی سفرینو و از همان پاسخ‌های تو انتخاب شدند.",
+    });
   }
-
-  return NextResponse.json({
-    success: true,
-    analysis: fallback,
-    note: "نوشتن تحلیل طول کشید؛ شهرها با موتور داخلی سفرینو و از همان پاسخ‌های تو انتخاب شدند.",
-  });
 }

@@ -13,8 +13,10 @@ import FilterSelect from "@/components/FilterSelect";
 import { useTravel } from "../context/TravelContext";
 import { categorizeStay, STAY_TYPE_FILTERS } from "@/lib/accommodation-types";
 import type { AccommodationGroup, AccommodationKind, AccommodationOffer, ProviderSearchStatus } from "@/lib/accommodation-types";
-import { IRANIAN_CITIES } from "@/lib/iran-cities";
+import CityCombobox from "@/components/CityCombobox";
+import { orderedTravelCities } from "@/lib/start-flow";
 import { addDaysToIso, formatJalaliDate, todayIso } from "@/lib/jalali";
+import { sameCityName } from "@/lib/city-match";
 import { ACCOMMODATION_RESULTS_KEY, ACCOMMODATION_SELECTION_KEY, buildAccommodationSelection } from "@/lib/accommodation-selection";
 
 const STORAGE_KEY = ACCOMMODATION_SELECTION_KEY;
@@ -140,6 +142,8 @@ export default function AccommodationPage() {
   /* One silent retry per search — absorbs a hiccup, never loops. */
   const stayRetried = useRef(false);
   const [city, setCity] = useState("");
+  /** The same ordered city list the origin/destination step offers. */
+  const accommodationCities = useMemo(() => orderedTravelCities(), []);
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [childAges, setChildAges] = useState<number[]>([]);
@@ -309,7 +313,14 @@ export default function AccommodationPage() {
     setCheckOut(departure);
     if (saved?.status === "selected") {
       if (saved.kind === "stay" || saved.kind === "hotel") setKind(saved.kind);
-      if (typeof saved.city === "string") setCity(saved.city);
+      /**
+       * A chosen room from a *different* city is not this trip's room. It used
+       * to overwrite the destination with its own city, which is how a trip to
+       * رشت opened on مشهد hotels.
+       */
+      if (typeof saved.city === "string" && (!travelData.destination || sameCityName(saved.city, travelData.destination))) {
+        setCity(saved.city);
+      }
       /**
        * The chosen room's own window wins over the trip's default dates — it is
        * the date pair the traveller actually picked and priced. (Before, the
@@ -342,6 +353,54 @@ export default function AccommodationPage() {
       window.localStorage.removeItem(STORAGE_KEY);
     }
   }, [isHydrated, travelData]);
+
+  /**
+   * «اقامتگاه باید همان شهر و همان تاریخ مرحلهٔ قبل را نشان بدهد.»
+   *
+   * The step opened on whatever was stored on this device — a previous trip's
+   * city, a previous trip's nights — so a traveller planning رشت saw rooms in
+   * مشهد and had to notice and correct it. The trip is now the source of truth:
+   * changing the destination in an earlier step re-points the whole page at it,
+   * and moving the dates moves the stay with them. Only a value that really
+   * changed is touched, so a room the traveller picked for this very city and
+   * these very nights keeps its own window.
+   */
+  const lastTripRef = useRef<{ origin: string; destination: string; departureDate: string; returnDate: string }>({
+    origin: "",
+    destination: "",
+    departureDate: "",
+    returnDate: "",
+  });
+  useEffect(() => {
+    if (!isHydrated) return;
+    const trip = {
+      origin: travelData.origin || "",
+      destination: travelData.destination || "",
+      departureDate: travelData.departureDate || "",
+      returnDate: travelData.returnDate || "",
+    };
+    const previous = lastTripRef.current;
+    const first = !previous.destination && !previous.departureDate;
+    lastTripRef.current = trip;
+
+    // First sight of the trip is handled by the initialisation effect above.
+    if (first) return;
+
+    if (trip.destination && trip.destination !== previous.destination) {
+      setCity(trip.destination);
+      resetResultsForCoreChange();
+    }
+    if (trip.departureDate && trip.departureDate !== previous.departureDate) {
+      setCheckIn(trip.departureDate);
+      const out = trip.returnDate && trip.returnDate > trip.departureDate ? trip.returnDate : addDaysToIso(trip.departureDate, Math.max(1, travelData.days || 3));
+      setCheckOut(out);
+      resetResultsForCoreChange();
+    } else if (trip.returnDate && trip.returnDate !== previous.returnDate && trip.returnDate > (trip.departureDate || "")) {
+      setCheckOut(trip.returnDate);
+      resetResultsForCoreChange();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHydrated, travelData.origin, travelData.destination, travelData.departureDate, travelData.returnDate, travelData.days]);
 
   useEffect(() => {
     setChildAges((current) => {
@@ -965,8 +1024,22 @@ export default function AccommodationPage() {
 
                   <div className="relative z-40 mt-5 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
                     <div className="glass-soft p-4">
-                      <label className="block"><span className="mb-2 block text-xs font-bold text-slate-300">مقصد اقامت</span><span className="flex min-h-14 items-center gap-2 rounded-2xl border border-slate-900/10 bg-white px-3 focus-within:border-cyan-500/60 focus-within:ring-2 focus-within:ring-cyan-500/15"><MapPin className="h-4 w-4 text-cyan-700" /><input value={city} onChange={(event) => changeCity(event.target.value)} list="accommodation-cities" placeholder="مثلاً مشهد، ماسوله یا رامسر" className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-900 outline-none placeholder:text-slate-400" /></span></label>
-                      <datalist id="accommodation-cities">{IRANIAN_CITIES.map((item) => <option key={item.code} value={item.name}>{item.englishName || item.code}</option>)}</datalist>
+                      {/*
+                        «همان لیستی که در انتخاب مبدأ و مقصد بود.»
+                        A plain input with a datalist let the traveller type any
+                        string at all — «رشتت» searched and returned nothing —
+                        and showed a browser menu that looks nothing like the
+                        rest of the site. This is the same searchable combobox
+                        the origin/destination step uses, with the same cities
+                        in the same order.
+                      */}
+                      <CityCombobox
+                        label="مقصد اقامت"
+                        value={city}
+                        cities={accommodationCities}
+                        placeholder="مثلاً مشهد، ماسوله یا رامسر"
+                        onChange={(item) => changeCity(item.name)}
+                      />
                       <p className="mt-2 text-[10px] leading-5 text-slate-500">برای ویلا و بوم‌گردی می‌توانی نام روستا یا شهرهای نزدیک را هم بنویسی.</p>
                     </div>
                     <div className="glass-soft relative z-30 p-4"><PassengerSelector adults={travelData.travelers} children={travelData.children} infants={travelData.infants} onChange={changePassengers} /></div>

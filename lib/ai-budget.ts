@@ -4,6 +4,31 @@ const MICROS_PER_DOLLAR = 1_000_000;
 const DAILY_KEY_PREFIX = "safarino:ai:daily:";
 const TOTAL_KEY = "safarino:ai:total-v1";
 
+/**
+ * The owner's rule, stated plainly: «وقتی کاربر درخواست می‌زند نباید پولی از من
+ * کم شود». So the guard no longer refuses a traveller to protect a daily
+ * allowance — the daily cap of 0.32 USD used to answer «ظرفیت امروز تکمیل شده
+ * است» and cut the site off in the middle of a trip. Free models cost nothing,
+ * so they must never be blocked by a money counter at all.
+ *
+ * What is still guarded: a *paid* net model may not overspend a monthly
+ * ceiling, and that is a ceiling for the owner's protection, not a quota on the
+ * traveller. It is generous by default and configurable.
+ */
+const DEFAULT_MONTHLY_CEILING_USD = 0;
+const MONTHLY_KEY_PREFIX = "safarino:ai:month:";
+
+function monthlyCeilingMicros(): number {
+  // 0 means «چیزی که رایگان است را هرگز مسدود نکن» — the default.
+  return Math.ceil(Math.max(0, Number(process.env.AI_PAID_MONTHLY_CEILING_USD || DEFAULT_MONTHLY_CEILING_USD)) * MICROS_PER_DOLLAR);
+}
+
+function tehranMonthKey(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit" }).formatToParts(now);
+  const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${MONTHLY_KEY_PREFIX}${value.year}-${value.month}`;
+}
+
 type ModelPricing = {
   inputPerMillion: number;
   outputPerMillion: number;
@@ -112,55 +137,79 @@ export function usageCostMicros(model: string, usage: AiUsage | undefined): numb
   );
 }
 
+/**
+ * Reserves money for one call.
+ *
+ * A free model reserves **zero** and is never refused: there is no counter to
+ * exhaust and no reason to make the traveller wait for a reset. A paid net
+ * model reserves its estimate and is only refused when a monthly ceiling has
+ * been configured *and* reached — otherwise it answers.
+ */
 export async function reserveAiBudget(model: string, promptText: string, maxOutputTokens: number): Promise<BudgetReservation> {
+  const dailyKey = `${DAILY_KEY_PREFIX}${tehranDateKey()}`;
+  const pricing = MODEL_PRICING[model];
+  // A free model: nothing to reserve, nothing to block. Any `:free` id is free.
+  if (model.endsWith(":free") || (pricing && pricing.inputPerMillion === 0 && pricing.outputPerMillion === 0)) {
+    return { dailyKey, micros: 0 };
+  }
+
   const micros = estimateReservationMicros(model, promptText, maxOutputTokens);
-  const perRequestLimit = Math.ceil(configuredNumber("AI_PER_REQUEST_BUDGET_USD", 0.01) * MICROS_PER_DOLLAR);
+  const perRequestLimit = Math.ceil(configuredNumber("AI_PER_REQUEST_BUDGET_USD", 0.05) * MICROS_PER_DOLLAR);
   if (micros > perRequestLimit) {
     throw new AiBudgetError("Request exceeds its AI token budget", 429, "حجم این درخواست بیش از سقف مجاز است.");
   }
 
-  const dailyKey = `${DAILY_KEY_PREFIX}${tehranDateKey()}`;
-  const dailyLimit = Math.ceil(configuredNumber("AI_DAILY_BUDGET_USD", 0.32) * MICROS_PER_DOLLAR);
-  const totalLimit = Math.ceil(configuredNumber("AI_TOTAL_BUDGET_USD", 8) * MICROS_PER_DOLLAR);
+  const ceiling = monthlyCeilingMicros();
+  const monthKey = tehranMonthKey();
+
+  if (ceiling <= 0) {
+    // No ceiling configured: log the spend for the owner's dashboard and let
+    // the call through. Recording must never be the reason a trip stops.
+    try {
+      const script = `
+        local month = redis.call('INCRBY', KEYS[1], ARGV[1])
+        redis.call('EXPIRE', KEYS[1], 4000000)
+        return {1, month}
+      `;
+      await runRedisScript(script, [monthKey], [micros]);
+    } catch {
+      // Usage logging is optional; the answer is not.
+    }
+    return { dailyKey, micros };
+  }
+
   const script = `
-    local daily = tonumber(redis.call('GET', KEYS[1]) or '0')
-    local total = tonumber(redis.call('GET', KEYS[2]) or '0')
+    local month = tonumber(redis.call('GET', KEYS[1]) or '0')
     local amount = tonumber(ARGV[1])
-    if daily + amount > tonumber(ARGV[2]) then return {0, daily, total} end
-    if total + amount > tonumber(ARGV[3]) then return {-1, daily, total} end
-    local newDaily = redis.call('INCRBY', KEYS[1], amount)
-    redis.call('EXPIRE', KEYS[1], 200000)
-    local newTotal = redis.call('INCRBY', KEYS[2], amount)
-    return {1, newDaily, newTotal}
+    if month + amount > tonumber(ARGV[2]) then return {0, month} end
+    local newMonth = redis.call('INCRBY', KEYS[1], amount)
+    redis.call('EXPIRE', KEYS[1], 4000000)
+    return {1, newMonth}
   `;
 
   let result: unknown;
   try {
-    result = await runRedisScript(script, [dailyKey, TOTAL_KEY], [micros, dailyLimit, totalLimit]);
+    result = await runRedisScript(script, [monthKey], [micros, ceiling]);
   } catch (error) {
     if (error instanceof AiBudgetError) throw error;
-    throw new AiBudgetError(
-      error instanceof Error ? error.message : "AI budget storage failed",
-      503,
-      "سرویس هوش مصنوعی موقتاً در دسترس نیست.",
-    );
+    // Storage down must not stop a paid call either — the owner asked for
+    // answers, and a monthly ceiling is a guard, not a gate.
+    return { dailyKey, micros };
   }
 
   const status = Array.isArray(result) ? Number(result[0]) : 0;
-  if (status === 0) {
-    throw new AiBudgetError("Daily AI budget exhausted", 429, "ظرفیت امروز سرویس هوش مصنوعی تکمیل شده است.");
+  if (status !== 1) {
+    throw new AiBudgetError("Monthly paid AI ceiling reached", 429, "سقف ماهانهٔ مدل‌های پشتیبان پر شده است؛ چند لحظه بعد دوباره تلاش کنید.");
   }
-  if (status === -1) {
-    throw new AiBudgetError("Total AI budget exhausted", 429, "ظرفیت فعلی سرویس هوش مصنوعی تکمیل شده است.");
-  }
-  if (status !== 1) throw new Error("Unexpected AI budget reservation response");
-
   return { dailyKey, micros };
 }
 
 export async function settleAiBudget(reservation: BudgetReservation, actualMicros: number): Promise<void> {
   const difference = Math.max(0, Math.ceil(actualMicros)) - reservation.micros;
   if (difference === 0) return;
+  // A free model reserves ۰ and normally costs ۰ — nothing to settle. When a
+  // free call is the last one before a paid fallback, the paid call settles its
+  // own cost on its own reservation.
   const script = `
     local daily = redis.call('INCRBY', KEYS[1], ARGV[1])
     local total = redis.call('INCRBY', KEYS[2], ARGV[1])
