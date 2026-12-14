@@ -59,10 +59,10 @@ const POPULAR = [
 ];
 
 const MODES = [
-  { label: "قطار", href: "/transport", icon: TrainFront, note: "ساعت و کوپه" },
-  { label: "هواپیما", href: "/transport", icon: Plane, note: "نرخ و ظرفیت" },
-  { label: "اتوبوس", href: "/transport", icon: Bus, note: "شرکت و صندلی" },
-  { label: "ماشین خودت", href: "/plan", icon: Car, note: "سوخت و عوارض" },
+  { label: "قطار", href: "/transport", icon: TrainFront, note: "ساعت و کوپه", photo: "/scenes/hero-night-train.jpg" },
+  { label: "هواپیما", href: "/transport", icon: Plane, note: "نرخ و ظرفیت", photo: "/scenes/road-dusk.jpg" },
+  { label: "اتوبوس", href: "/transport", icon: Bus, note: "شرکت و صندلی", photo: "/scenes/bazaar-light.jpg" },
+  { label: "ماشین خودت", href: "/plan", icon: Car, note: "سوخت و عوارض", photo: "/scenes/stay-courtyard.jpg" },
 ];
 
 const WHY_US = [
@@ -112,7 +112,7 @@ export default function HomePage() {
       <SnapshotKeeper />
 
       {/* ============================================================ hero */}
-      <section className="relative overflow-hidden">
+      <section className="on-media relative overflow-hidden">
         {/* The photograph carries the mood; the gradient keeps white type legible. */}
         <div aria-hidden className="absolute inset-0 -z-10">
           <picture>
@@ -138,7 +138,7 @@ export default function HomePage() {
                 برنامه‌ریز سفر ایران · بدون ثبت‌نام
               </span>
 
-              <h1 className="mt-4 text-[2rem] font-black leading-[1.25] tracking-tight text-white drop-shadow-[0_8px_28px_rgba(4,16,31,0.55)] sm:text-5xl">
+              <h1 className="mt-4 text-[2rem] font-black leading-[1.25] tracking-tight text-white drop-shadow-[0_8px_28px_rgba(4,16,31,0.75)] sm:text-5xl">
                 سفرت را از همین‌جا
                 <br className="hidden sm:block" />
                 <span className="text-teal-600"> روی جاده بگذار</span>
@@ -208,10 +208,10 @@ export default function HomePage() {
               <div className="pointer-events-none absolute inset-0 rounded-[2rem] bg-white/10 backdrop-blur-sm" />
               <div className="relative grid place-items-center rounded-[2rem] border border-white/25 bg-white/90 p-6 shadow-[0_30px_80px_-30px_rgba(4,16,31,0.9)]">
                 <BrandMark size={192} priority />
-                <b className="mt-3 block text-center text-[15px] font-black text-cyan-800">
+                <b className="mt-3 block text-center text-[15px] font-black !text-cyan-800">
                   سفری<span className="text-teal-500">نو</span>
                 </b>
-                <small className="mt-1 block text-center text-[9px] font-bold tracking-[0.3em] text-slate-400">
+                <small className="mt-1 block text-center text-[9px] font-bold tracking-[0.3em] !text-slate-400">
                   PLAN · GO · EXPERIENCE
                 </small>
               </div>
@@ -309,14 +309,26 @@ export default function HomePage() {
               <Link
                 key={mode.label}
                 href={mode.href}
-                className="group flex items-center gap-2.5 rounded-2xl border border-slate-900/[0.07] bg-white p-3 transition hover:-translate-y-1 hover:border-cyan-500/40 hover:shadow-glow"
+                className="group relative flex min-h-[6.5rem] items-end overflow-hidden rounded-2xl border border-slate-900/10 p-3 transition hover:-translate-y-1 hover:shadow-glow"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-50 text-cyan-700 ring-1 ring-cyan-500/15 transition group-hover:bg-cyan-600 group-hover:text-white">
-                  <Icon className="h-5 w-5" strokeWidth={2.2} />
-                </span>
-                <span className="min-w-0">
-                  <b className="block text-[12.5px] font-black text-slate-900">{mode.label}</b>
-                  <span className="block truncate text-[10px] text-slate-500">{mode.note}</span>
+                <img
+                  src={mode.photo}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width={600}
+                  height={300}
+                  className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#04101f]/95 via-[#04101f]/55 to-[#04101f]/15" />
+                <span className="on-media relative flex items-center gap-2">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur">
+                    <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
+                  </span>
+                  <span className="min-w-0">
+                    <b className="block text-[12.5px] font-black text-white">{mode.label}</b>
+                    <span className="block truncate text-[10px] text-white/80">{mode.note}</span>
+                  </span>
                 </span>
               </Link>
             );

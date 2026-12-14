@@ -126,9 +126,9 @@ export default function GroupSplit({
   }
 
   return (
-    <section className={`rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 ${className}`} aria-label="دستیار گروه">
+    <section className={`rounded-2xl border border-slate-900/[0.07] bg-white p-3 shadow-card sm:p-4 ${className}`} aria-label="دستیار گروه">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-1.5 text-[11px] font-black text-white">
+        <h3 className="flex items-center gap-1.5 text-[11px] font-black text-slate-900">
           <Users className="h-3.5 w-3.5 text-teal-700" />
           دستیار گروه — سهم هر نفر
         </h3>
@@ -137,7 +137,7 @@ export default function GroupSplit({
             type="button"
             onClick={add}
             disabled={members.length >= MAX_MEMBERS}
-            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-black text-slate-200 transition hover:bg-white/10 disabled:opacity-40"
+            className="flex items-center gap-1 rounded-full border border-slate-900/10 bg-white px-2 py-1 text-[10px] font-black text-slate-700 transition hover:border-cyan-500/40 hover:text-cyan-700 disabled:opacity-40"
           >
             <Plus className="h-2.5 w-2.5" />
             نفر تازه
@@ -145,7 +145,7 @@ export default function GroupSplit({
           <button
             type="button"
             onClick={reset}
-            className="flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-black text-slate-200 transition hover:bg-white/10"
+            className="flex items-center gap-1 rounded-full border border-slate-900/10 bg-white px-2 py-1 text-[10px] font-black text-slate-700 transition hover:border-cyan-500/40 hover:text-cyan-700"
             title="برگرداندن به تعداد مسافران همین سفر"
           >
             <RefreshCw className="h-2.5 w-2.5" />
@@ -158,20 +158,20 @@ export default function GroupSplit({
         {members.map((member) => {
           const row = summary.rows.find((entry) => entry.id === member.id);
           return (
-            <div key={member.id} className="rounded-xl border border-white/10 bg-black/20 px-2 py-1.5">
+            <div key={member.id} className="rounded-xl border border-slate-900/[0.07] bg-slate-50 px-2 py-1.5">
               <div className="flex items-center gap-1.5">
                 <input
                   value={member.name}
                   onChange={(event) => rename(member.id, event.target.value.slice(0, 40))}
                   onBlur={() => persist(members)}
                   aria-label={`نام عضو ${member.name}`}
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] text-white outline-none focus:border-cyan-500/40"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-900/10 bg-white px-2 py-1 text-[10px] text-slate-900 outline-none focus:border-cyan-500/50"
                 />
                 <select
                   value={member.weight}
                   onChange={(event) => reweight(member.id, Number(event.target.value))}
                   aria-label={`سهم ${member.name}`}
-                  className="rounded-lg border border-white/10 bg-[#f4f9ff] px-1.5 py-1 text-[10px] text-slate-100 outline-none"
+                  className="rounded-lg border border-slate-900/10 bg-white px-1.5 py-1 text-[10px] text-slate-900 outline-none focus:border-cyan-500/50"
                 >
                   {[1, 2, 3, 4].map((weight) => (
                     <option key={weight} value={weight}>
