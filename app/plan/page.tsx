@@ -1149,7 +1149,7 @@ export default function PlanPage() {
                     type="button"
                     onClick={() => void regenerate(chosenPois)}
                     disabled={loading}
-                    className="btn-ghost flex-1 !py-3 text-xs disabled:cursor-wait disabled:opacity-60"
+                    className="btn-ghost flex-1 !py-3 text-xs disabled:cursor-wait disabled:!bg-slate-200"
                   >
                     {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                     ساخت روایت روزها
@@ -1502,7 +1502,7 @@ export default function PlanPage() {
               <Route className="h-4 w-4" />
               ساخت برنامهٔ روزبه‌روز و نسخهٔ PDF
             </Link>
-            <button type="button" onClick={() => void regenerate()} disabled={loading || !origin.trim() || !destination.trim()} className="btn-primary w-full max-w-xl !py-4 text-sm disabled:cursor-wait disabled:opacity-60">
+            <button type="button" onClick={() => void regenerate()} disabled={loading || !origin.trim() || !destination.trim()} className="btn-primary w-full max-w-xl !py-4 text-sm disabled:cursor-wait disabled:!bg-slate-400 disabled:!shadow-none">
               {loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <RefreshCw className="h-5 w-5" />}
               {loading ? "در حال ساخت برنامه…" : "بازسازی هوشمند برنامه"}
             </button>
@@ -1579,7 +1579,7 @@ export default function PlanPage() {
                   type="button"
                   onClick={() => void runCurate()}
                   disabled={curateLoading || (!chosenPois.length && !suggestionPool.length)}
-                  className="btn-primary !px-3.5 !py-2 text-[10.5px] disabled:cursor-wait disabled:opacity-60"
+                  className="btn-primary !px-3.5 !py-2 text-[10.5px] disabled:cursor-wait disabled:!bg-slate-400 disabled:!shadow-none"
                 >
                   {curateLoading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
                   {curateLoading ? "در حال چیدن هوشمند…" : "چیدن هوشمند"}
@@ -1662,7 +1662,7 @@ export default function PlanPage() {
                     type="button"
                     onClick={() => void runGuide()}
                     disabled={guideLoading}
-                    className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10.5px] font-bold text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:cursor-wait disabled:opacity-60 print:hidden"
+                    className="rounded-lg border border-slate-900/10 bg-white px-2.5 py-1 text-[10.5px] font-bold text-slate-700 transition hover:border-cyan-400/50 hover:bg-cyan-50 hover:text-cyan-800 disabled:cursor-wait disabled:!bg-slate-200 print:hidden"
                   >
                     {guideLoading ? <LoaderCircle className="ml-1 inline h-3 w-3 animate-spin" /> : <Sparkles className="ml-1 inline h-3 w-3" />}
                     راهنمای روز را دوباره بنویس

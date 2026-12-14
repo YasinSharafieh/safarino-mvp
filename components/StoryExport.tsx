@@ -173,7 +173,7 @@ export default function StoryExport({ input }: { input: StoryInput }) {
             سه تصویر عمودی ۹:۱۶ از همین سفر — جلد، روزها و بودجه. روی همین دستگاه ساخته می‌شود و جایی فرستاده نمی‌شود.
           </p>
         </div>
-        <button type="button" onClick={() => void build()} disabled={busy} className="btn-primary !px-3.5 !py-2 text-[10.5px] disabled:opacity-60">
+        <button type="button" onClick={() => void build()} disabled={busy} className="btn-primary !px-3.5 !py-2 text-[10.5px] disabled:!bg-slate-400 disabled:!shadow-none">
           {busy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
           {busy ? `در حال ساخت ${done}/۳` : blobs.current.length ? "ساخت دوباره" : "ساخت ۳ تصویر استوری"}
         </button>

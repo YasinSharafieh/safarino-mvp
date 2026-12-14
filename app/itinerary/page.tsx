@@ -581,7 +581,7 @@ function ItineraryContent() {
                 </button>
                 <Link
                   href="/itinerary/print"
-                  className={`btn-primary !px-3 !py-2 text-[11px] ${data ? "" : "pointer-events-none opacity-50"}`}
+                  className={`btn-primary !px-3 !py-2 text-[11px] ${data ? "" : "pointer-events-none !bg-slate-400 !shadow-none"}`}
                 >
                   <Download className="h-3.5 w-3.5" />
                   نسخهٔ PDF

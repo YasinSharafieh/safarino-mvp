@@ -15,6 +15,7 @@ import {
   FileDown,
   MapPin,
   Plane,
+  Route,
   ShieldCheck,
   Sparkles,
   TrainFront,
@@ -153,38 +154,37 @@ export default function HomePage() {
                 مسیر و فاصله، بلیت، اقامتگاه و هزینهٔ کل سفر — یک‌جا، با قیمت واقعی.
               </p>
 
-              {/* the one question, in one strip */}
-              <div className="mt-6 rounded-3xl bg-white p-2.5 shadow-[0_30px_70px_-30px_rgba(4,16,31,0.9)] sm:p-3">
-                <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-center">
-                  <div className="grid grid-cols-2 gap-2 text-right">
-                    <Link
-                      href="/start/cities"
-                      className="group flex items-center gap-2 rounded-2xl border border-slate-900/[0.08] bg-slate-50/80 px-3 py-2.5 transition hover:border-cyan-500/40 hover:bg-cyan-50"
-                    >
-                      <MapPin className="h-4 w-4 shrink-0 text-cyan-600" />
-                      <span className="min-w-0">
-                        <small className="block text-[9.5px] font-bold text-slate-400">مقصد</small>
-                        <b className="block truncate text-[12.5px] font-black text-slate-900">کجا می‌روی؟</b>
-                      </span>
-                    </Link>
-                    <Link
-                      href="/start/cities"
-                      className="group flex items-center gap-2 rounded-2xl border border-slate-900/[0.08] bg-slate-50/80 px-3 py-2.5 transition hover:border-cyan-500/40 hover:bg-cyan-50"
-                    >
-                      <CalendarRange className="h-4 w-4 shrink-0 text-teal-600" />
-                      <span className="min-w-0">
-                        <small className="block text-[9.5px] font-bold text-slate-400">تاریخ</small>
-                        <b className="block truncate text-[12.5px] font-black text-slate-900">کِی؟</b>
-                      </span>
-                    </Link>
-                  </div>
-                  <Link href="/start" className="btn-primary !rounded-2xl !px-6 !py-3.5 text-[13px]">
-                    بگرد برایم
-                    <ArrowLeft className="h-4 w-4" />
-                  </Link>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1 pb-0.5">
-                  <span className="text-[10px] font-bold text-slate-400">پرجستجو:</span>
+              {/*
+                One door, not a form that asks nothing.
+
+                «کجا می‌روی؟» and «کِی؟» looked like two questions and were two
+                links to the same page — a traveller who tapped either one landed
+                on the same picker and had to start over. The front page now asks
+                the only question it can answer on its own — «برنامه‌ریزی سفر» —
+                and it opens the first real step, where destination, dates, party
+                and budget are actually chosen.
+              */}
+              <div className="paper mt-6 rounded-3xl bg-white p-2 shadow-[0_30px_70px_-30px_rgba(4,16,31,0.9)]">
+                <Link
+                  href="/start"
+                  className="group flex items-center gap-3 rounded-[1.15rem] bg-gradient-to-l from-[var(--brand)] via-[var(--brand-bright)] to-[#2b8bf6] px-4 py-3.5 text-white shadow-[0_14px_30px_-16px_rgba(11,79,179,0.9)] transition hover:brightness-110 sm:px-5"
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur">
+                    <Route className="h-5 w-5" strokeWidth={2.2} />
+                  </span>
+                  <span className="min-w-0 flex-1 text-right">
+                    <b className="block text-[15px] font-black leading-6">برنامه‌ریزی سفر</b>
+                    <small className="mt-0.5 block truncate text-[10.5px] font-bold text-white/85">
+                      مقصد، تاریخ، نفرات و بودجه — در سه گام
+                    </small>
+                  </span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-[var(--brand)] transition group-hover:-translate-x-1">
+                    <ArrowLeft className="h-4 w-4" strokeWidth={2.6} />
+                  </span>
+                </Link>
+
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5 px-1.5 pb-0.5 pt-1">
+                  <span className="text-[10px] font-bold text-slate-500">پرجستجو:</span>
                   {["مشهد", "اصفهان", "شیراز", "تبریز", "کیش"].map((city) => (
                     <Link
                       key={city}
@@ -315,7 +315,7 @@ export default function HomePage() {
             >
               <img src={city.photo} alt="" loading="lazy" decoding="async" width={800} height={600} />
               <div className="relative z-[2] flex h-full min-h-[9.5rem] flex-col justify-end p-3.5 sm:min-h-[11.5rem]">
-                <span className="w-fit rounded-full bg-white/20 px-2 py-0.5 text-[9px] font-black text-white backdrop-blur">
+                <span className="w-fit rounded-full bg-[#04101f]/70 px-2 py-0.5 text-[9px] font-black text-white ring-1 ring-white/25 backdrop-blur">
                   {city.tag}
                 </span>
                 <b className="mt-1.5 text-lg font-black text-white">{city.city}</b>
@@ -347,7 +347,7 @@ export default function HomePage() {
                   height={300}
                   className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
-                <span className="absolute inset-0 bg-gradient-to-t from-[#04101f]/95 via-[#04101f]/55 to-[#04101f]/15" />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#04101f]/95 via-[#04101f]/70 to-[#04101f]/15" />
                 <span className="on-media relative flex items-center gap-2">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur">
                     <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />

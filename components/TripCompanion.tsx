@@ -591,7 +591,7 @@ export default function TripCompanion() {
                           type="button"
                           onClick={() => void askAi(tip.id)}
                           disabled={tipAsking === tip.id}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-300 transition hover:bg-white/[0.08] hover:text-white disabled:opacity-60"
+                          className="inline-flex items-center gap-1 rounded-full border border-slate-900/10 bg-white px-2 py-0.5 text-[10px] text-slate-700 transition hover:border-cyan-400/50 hover:bg-cyan-50 hover:text-cyan-800 disabled:!bg-slate-200"
                         >
                           {tipAsking === tip.id ? <LoaderCircle className="h-2.5 w-2.5 animate-spin" /> : <Sparkles className="h-2.5 w-2.5" />}
                           {tipAsking === tip.id ? "در حال نوشتن…" : "بیشتر بگو"}

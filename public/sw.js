@@ -16,7 +16,7 @@
  *     show when they were made.
  */
 
-const VERSION = "safarino-v1";
+const VERSION = "safarino-v2";
 const PAGE_CACHE = `${VERSION}-pages`;
 const ASSET_CACHE = `${VERSION}-assets`;
 const IMAGE_CACHE = `${VERSION}-images`;
@@ -24,7 +24,6 @@ const IMAGE_CACHE = `${VERSION}-images`;
 const OFFLINE_URL = "/offline.html";
 const IMAGE_LIMIT = 160;
 const PAGES_LIMIT = 40;
-const NAVIGATION_TIMEOUT_MS = 6000;
 
 /** Images live behind these API routes; they are safe (and useful) offline. */
 const IMAGE_PREFIXES = ["/api/neshan/static", "/api/provider-assets"];
@@ -88,13 +87,20 @@ async function cacheFirst(request, cacheName, limit) {
   return response;
 }
 
+/**
+ * A page: the network first, always.
+ *
+ * The traveller must never be shown yesterday's screen while the site is up — a
+ * cache that answers a navigation too eagerly is indistinguishable from a broken
+ * deploy (the classic «the page suddenly went blue and nothing reads» symptom).
+ * So this worker only keeps pages so that a *real* offline moment still shows
+ * something; it never races, never times out, and only steps in when `fetch`
+ * throws (no network at all).
+ */
 async function networkFirstPage(request) {
   const cache = await caches.open(PAGE_CACHE);
   try {
-    const response = await Promise.race([
-      fetch(request),
-      new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), NAVIGATION_TIMEOUT_MS)),
-    ]);
+    const response = await fetch(request);
     if (response && response.ok) {
       await cache.put(request, response.clone());
       void trim(PAGE_CACHE, PAGES_LIMIT);

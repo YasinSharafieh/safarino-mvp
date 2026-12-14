@@ -25,7 +25,17 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
 
   const apply = (next: "dark" | "light") => {
     setTheme(next);
-    document.documentElement.dataset.theme = next;
+    /*
+     * One frame of "cold" paint: every transition on the page is muted for the
+     * ~40ms the theme flips, so the whole document changes colour together
+     * instead of a card arriving at the new palette while its neighbour is still
+     * halfway through a 400ms fade. Then the flag is removed, and the site keeps
+     * its (short) transitions for everything else.
+     */
+    const root = document.documentElement;
+    root.classList.add("theme-sweep");
+    root.dataset.theme = next;
+    window.setTimeout(() => root.classList.remove("theme-sweep"), 60);
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {

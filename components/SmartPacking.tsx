@@ -133,7 +133,7 @@ export default function SmartPacking({
           type="button"
           onClick={addToChecklist}
           disabled={added || loading || !plan.items.length}
-          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[10.5px] font-bold text-emerald-700 transition hover:bg-emerald-400/20 disabled:opacity-60"
+          className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-50 px-2.5 py-1 text-[10.5px] font-bold text-emerald-800 transition hover:bg-emerald-100 disabled:!bg-slate-200 disabled:!text-slate-600"
         >
           {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
           {added ? "به چک‌لیست اضافه شد" : "افزودن به چک‌لیست"}

@@ -26,7 +26,10 @@ check("a shared plan is never kept", sw.includes('"/s/"'));
 check("images are kept on purpose", sw.includes('"/api/neshan/static"') && sw.includes('"/api/provider-assets"'));
 check("it caps what it keeps", sw.includes("IMAGE_LIMIT") && sw.includes("PAGES_LIMIT"));
 check("it clears old versions on activate", sw.includes("caches.keys()") && sw.includes("caches.delete"));
-check("it gives up on a slow network instead of hanging", sw.includes("NAVIGATION_TIMEOUT_MS") && sw.includes("Promise.race"));
+// The page must come from the network while the network exists. A race with a
+// timer used to hand a slow deploy the *cached* page — or the offline page — at
+// six seconds, which the traveller experiences as «the site suddenly went blank».
+check("a page always comes from the network first", sw.includes("const response = await fetch(request)") && !sw.includes("NAVIGATION_TIMEOUT_MS") && !sw.includes("Promise.race"));
 check("a missing page falls back to the offline page", sw.includes("OFFLINE_URL") && sw.includes('OFFLINE_URL = "/offline.html"'));
 const fallback = fs.readFileSync("public/offline.html", "utf8");
 check("the fallback page needs no JavaScript", !/<script[^>]*src=/.test(fallback) && fallback.includes("<style>"));

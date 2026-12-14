@@ -81,7 +81,7 @@ export default function DiscoverCityPage({ params }: PageProps) {
 
       <section className="mx-auto mt-6 max-w-5xl">
         <div className="glass overflow-hidden">
-          <div className="relative h-44 sm:h-56">
+          <div className="on-media relative h-44 sm:h-56">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/discover/map?city=${encodeURIComponent(city.name)}`}
@@ -90,7 +90,7 @@ export default function DiscoverCityPage({ params }: PageProps) {
             />
             <span className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
             <div className="absolute bottom-3 right-4 left-4">
-              <span className="chip border-cyan-500/30 bg-cyan-400/15 !text-cyan-800">
+              <span className="on-media chip border-white/30 bg-[#04101f]/70 !text-white backdrop-blur-sm">
                 <Sparkles className="h-3 w-3" />
                 {city.province}
               </span>

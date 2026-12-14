@@ -52,7 +52,7 @@ const MODES = [
 
 export default function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-slate-900/[0.07] bg-white/60">
+    <footer className="site-footer mt-16">
       {/* The road, in one line: the modes the product actually reads prices for. */}
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-5 py-5">
         <span className="me-1 text-[11px] font-black text-slate-500">مسیرهای پررفتوآمد</span>

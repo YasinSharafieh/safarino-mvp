@@ -986,7 +986,7 @@ export default function AccommodationPage() {
                     </div>
                   </div>
 
-                  <button type="button" onClick={() => searchAccommodation()} disabled={loading || !isHydrated} className="btn-primary mt-5 w-full disabled:cursor-wait disabled:opacity-60">{loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}{loading ? "در حال دریافت قیمت‌های واقعی…" : `جستجوی ${kind === "hotel" ? "هتل" : "ویلا و اقامتگاه"}`}</button>
+                  <button type="button" onClick={() => searchAccommodation()} disabled={loading || !isHydrated} className="btn-primary mt-5 w-full disabled:cursor-wait disabled:!bg-slate-400 disabled:!shadow-none">{loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}{loading ? "در حال دریافت قیمت‌های واقعی…" : `جستجوی ${kind === "hotel" ? "هتل" : "ویلا و اقامتگاه"}`}</button>
                   {error && <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-rose-400/15 bg-rose-400/5 p-3 text-xs leading-6 text-rose-700"><CircleAlert className="mt-1 h-4 w-4 shrink-0" />{error}</p>}
                 </section>
 

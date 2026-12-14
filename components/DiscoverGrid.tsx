@@ -137,14 +137,14 @@ export default function DiscoverGrid({ cities, moods }: { cities: CityCard[]; mo
                     height={320}
                     className="absolute inset-0 h-full w-full object-cover opacity-[0.55] mix-blend-luminosity transition duration-500 group-hover:scale-105 group-hover:opacity-70"
                   />
-                  <span className="absolute inset-0 bg-gradient-to-t from-[#04101f] via-[#04101f]/55 to-[#04101f]/15" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-[#04101f] via-[#04101f]/80 to-[#04101f]/35" />
                   <span className="absolute bottom-2 right-3 left-3 flex items-end justify-between gap-2">
                     <span>
                       <b className="on-media block text-base font-black text-white">{city.name}</b>
                       <span className="on-media block text-[10.5px] text-white/80">{city.province}</span>
                     </span>
-                    <span className="on-media flex items-center gap-1 rounded-lg border border-white/25 bg-[#06152e]/60 px-2 py-1 text-[10px] font-bold text-white">
-                      <CalendarDays className="h-3 w-3 text-cyan-700" />
+                    <span className="on-media flex items-center gap-1 rounded-lg border border-white/25 bg-[#04101f]/80 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                      <CalendarDays className="h-3 w-3 text-[#ffd48a]" />
                       {fa(city.suggestedDays)} روز
                     </span>
                   </span>

@@ -499,7 +499,7 @@ export default function HomeDeals() {
                     {isPick ? (
                       <span className="absolute inset-x-2.5 bottom-2.5 rounded-full bg-emerald-400/90 px-2 py-1 text-center text-[10px] font-black text-slate-950">پیشنهاد من برای بودجهٔ تو</span>
                     ) : null}
-                    <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-[#04101f]/75 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur">
+                    <span className="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-[#04101f]/90 px-2 py-0.5 text-[10px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.45)] backdrop-blur">
                       <ModeIcon className="h-3 w-3" />
                       {pkg.ticket.modeLabel}
                     </span>

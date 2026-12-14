@@ -103,13 +103,13 @@ export default function PlaceCard({
         )}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/85 to-transparent" />
         {typeof rank === "number" ? (
-          <span className="absolute top-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-[#04101f]/75 text-[10px] font-black text-white">{formatNumber(rank)}</span>
+          <span className="absolute top-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-[#04101f]/95 text-[10px] font-black text-white shadow-[0_2px_8px_rgba(0,0,0,0.45)]">{formatNumber(rank)}</span>
         ) : null}
         {place.imageKind === "map" ? (
-          <span className="absolute bottom-1.5 right-1.5 rounded-md bg-[#04101f]/80 px-1.5 py-0.5 text-[10px] font-bold text-white">نقشه</span>
+          <span className="absolute bottom-1.5 right-1.5 rounded-md bg-[#04101f]/92 px-1.5 py-0.5 text-[10px] font-bold text-white">نقشه</span>
         ) : null}
         {place.distanceKm !== null && place.distanceKm !== undefined ? (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[#04101f]/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[#04101f]/95 px-1.5 py-0.5 text-[10px] font-bold text-white shadow-[0_2px_8px_rgba(0,0,0,0.45)]">
             {formatKm(place.distanceKm)} کیلومتر
             {place.durationMinutes ? ` · ${formatNumber(place.durationMinutes)} دقیقه` : ""}
           </span>
