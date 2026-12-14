@@ -79,11 +79,15 @@ export default function OriginSwitch() {
       title="مبدأ، مقصد، تاریخ و تعداد مسافران را عوض کن"
     >
       <MapPin className="h-3 w-3 shrink-0 text-cyan-700" />
-      <span className="shrink-0 text-slate-400">از</span>
-      <b className="max-w-[5.5rem] truncate text-white sm:max-w-none">{origin || "انتخاب مبدأ"}</b>
-      <ArrowLeft className="h-3 w-3 shrink-0 text-slate-500" />
-      <span className="shrink-0 text-slate-400">به</span>
+      {/* On a phone the header carries four things, and this is the one that can
+          say less. The route is still the whole truth: «تهران ← مشهد». The date
+          and the mode stay one press away, on the page it opens. */}
+      <span className="hidden items-center gap-1 shrink-0 text-slate-400 sm:flex">از</span>
+      <b className="hidden max-w-[5.5rem] truncate text-white sm:block sm:max-w-none">{origin || "انتخاب مبدأ"}</b>
+      <ArrowLeft className="hidden h-3 w-3 shrink-0 text-slate-500 sm:block" />
+      <span className="hidden shrink-0 text-slate-400 sm:block">به</span>
       <b className={`max-w-[5.5rem] truncate sm:max-w-none ${destination ? "text-cyan-700" : "text-amber-700/90"}`}>
+        <span className="sm:hidden">{(origin || "مبدأ").slice(0, 10)} ← </span>
         {destination || "انتخاب نشده"}
       </b>
       {travelData.departureDate ? (
@@ -101,7 +105,7 @@ export default function OriginSwitch() {
       ) : null}
       <span className="hidden shrink-0 text-slate-400 sm:inline">{new Intl.NumberFormat("fa-IR").format(people)} نفر</span>
       <span
-        className="flex shrink-0 items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-50 px-1.5 py-0.5 text-[10.5px] font-black text-cyan-800"
+        className="hidden shrink-0 items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-50 px-1.5 py-0.5 text-[10.5px] font-black text-cyan-800 sm:flex"
         title={`مرحلهٔ ${new Intl.NumberFormat("fa-IR").format(currentStep)} از ۵ · ${status.progressLabel}`}
       >
         {new Intl.NumberFormat("fa-IR").format(currentStep)} از ۵

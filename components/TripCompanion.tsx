@@ -356,7 +356,9 @@ export default function TripCompanion() {
   const showBadge = tips.some((tip) => tip.tone === "alert" || tip.tone === "warn") && !open && seenCount === 0;
 
   return (
-    <div dir="rtl" className="fixed bottom-4 left-4 z-40 print:hidden">
+    // The orb floats above the action bar on a phone — see `.trip-companion`
+    // in globals.css. On a wide screen there is room to sit in the corner.
+    <div dir="rtl" className="trip-companion fixed bottom-4 left-4 z-40 print:hidden">
       <AnimatePresence>
         {open ? (
           <motion.div

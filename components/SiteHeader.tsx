@@ -88,7 +88,7 @@ export default function SiteHeader({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <div className="hidden sm:block">
+            <div className="min-w-0">
               <OriginSwitch />
             </div>
             {actions}
@@ -105,6 +105,31 @@ export default function SiteHeader({
           </div>
         </div>
       </header>
+
+      {/* On a wide screen the two destinations live in the bar itself. On a phone
+          the bar has room for the logo, the origin and the theme — so they get
+          their own row underneath, in the same language as the step rail. */}
+      {!minimal ? (
+        <nav
+          aria-label="بخش‌های اصلی"
+          className="mx-auto flex w-full max-w-6xl items-center gap-2 px-4 pt-2 md:hidden"
+        >
+          <Link
+            href="/start"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[color:var(--line)] bg-[color:var(--surface-strong)] px-3 py-2 text-[12px] font-bold text-[color:var(--ink)] transition active:scale-[0.99] active:border-[color:var(--brand)]"
+          >
+            <Compass className="h-4 w-4" strokeWidth={2.2} />
+            برنامه‌ریزی
+          </Link>
+          <Link
+            href="/discover"
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[color:var(--line)] bg-[color:var(--surface-strong)] px-3 py-2 text-[12px] font-bold text-[color:var(--ink)] transition active:scale-[0.99] active:border-[color:var(--brand)]"
+          >
+            <Sparkles className="h-4 w-4" strokeWidth={2.2} />
+            کشف مقصد
+          </Link>
+        </nav>
+      ) : null}
 
       {/* The trip's own line, directly under the bar it belongs to. It is not part
         of the sticky band, so it never covers the page as the traveller reads. */}

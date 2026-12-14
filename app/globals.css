@@ -833,6 +833,83 @@ select.field-sm {
   animation: rise-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* ---------------------------------------------------------------- the phone */
+/*
+ * A phone is not a small desktop. Three things change at this width and only
+ * these three, because a page that reinvents itself on a phone stops feeling
+ * like the same product:
+ *
+ *  1. Anything you are meant to press grows to at least 44px, the size a thumb
+ *     actually hits. A 24px pill is a target you miss and blame yourself for.
+ *  2. Nothing is set smaller than 11px. 10px Persian type is legible on a
+ *     designer's monitor and unreadable on a phone held at arm's length.
+ *  3. Chrome that floats above the page is spaced so it never covers the thing
+ *     underneath it.
+ */
+@media (max-width: 767px) {
+  /* 1 — a thumb needs 44px. Only for things that are pressed, never for text. */
+  a[href],
+  button,
+  select,
+  summary,
+  [role="button"],
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    min-height: 44px;
+  }
+
+  /* A chip in a row of chips keeps its shape; it only earns the height. */
+  a[href].rounded-full,
+  button.rounded-full,
+  [role="button"].rounded-full {
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* The logo is a link, not a button: it must not grow to 44px and push the bar. */
+  .site-header a[href]:has(.brand-lockup) {
+    min-height: 0;
+  }
+
+  /* 3 — the floating companion steps over the action bar when there is one, and
+     only then. An orb parked permanently in mid-air covers the very options a
+     traveller is trying to pick; parked in the corner it covers nothing. The bar
+     is two rows here and never grows past that, so the offset is a known height
+     rather than a guess. */
+  .trip-companion {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body:has(.action-bar) .trip-companion {
+    bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Small real inputs (a search field inside a card) keep their line but earn
+     the height; a range slider is exempt, it is dragged, not tapped. */
+  input:not([type="range"]):not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea {
+    min-height: 44px;
+  }
+}
+
+/* 2 — the type floor. Persian ascenders and diacritics need the extra pixel. */
+@media (max-width: 767px) {
+  .text-\[9px\],
+  .text-\[9\.5px\],
+  .text-\[10px\],
+  .text-\[10\.5px\] {
+    font-size: 11px;
+    line-height: 1.7;
+  }
+
+  /* A 10px number inside a 6px badge is fine; a 10px sentence is not. */
+  .step-dot + span,
+  .tabnum {
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 640px) {
   /* A translucent card over a dark, quiet background reads as glass with or
      without the blur — so the phone gets the colour and skips the cost. */
