@@ -626,9 +626,24 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
     };
   }
 
-  const cacheKey = `safarino:pois:v7:${normalizeTerm(city).replace(/\s+/g, "-")}`;
+  const cacheKey = `safarino:pois:v8:${normalizeTerm(city).replace(/\s+/g, "-")}`;
   const cached = await getProviderCache<PoiSearchResult & { pois: PoiWithMeta[] }>(cacheKey);
-  if (cached && Array.isArray(cached.pois) && cached.pois.length) {
+  /**
+   * «همان پاسخ نصفه، این بار از کش داخلی.»
+   *
+   * Measured on the deployed site after every other fix: رشت still came back in
+   * 200 ms with ten places and two sources «failed». The cause was not the
+   * providers at all — this function keeps its own copy under `safarino:pois:v7`,
+   * written earlier that day from a run where both sources had been throttled,
+   * and it was served as a hit before a single request went out. The copy is now
+   * trusted only when it is a real list by the same standard the route uses: a
+   * thin answer is not a cache hit, it is a reason to ask again.
+   */
+  const cachedIsReal = cached && Array.isArray(cached.pois) && (
+    cached.pois.length >= 24 ||
+    (cached.pois.length >= 8 && Object.values(cached.sources ?? {}).filter((state) => state === "ok").length >= 2)
+  );
+  if (cached && cachedIsReal) {
     return { ...cached, pois: cached.pois.slice(0, limit) };
   }
 
@@ -816,7 +831,13 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
     }),
   };
 
-  await setProviderCache(cacheKey, result, CACHE_TTL_SECONDS);
+  /**
+   * Only a real list is worth seven days. A thin one — the run where two sources
+   * were throttled — is stored for two minutes, so the next visitor triggers a
+   * fresh crawl instead of inheriting it until next week.
+   */
+  const trustworthy = pois.length >= 24 || (pois.length >= 8 && Object.values(result.sources).filter((state) => state === "ok").length >= 2);
+  await setProviderCache(cacheKey, result, trustworthy ? CACHE_TTL_SECONDS : 120);
   return result;
 }
 
