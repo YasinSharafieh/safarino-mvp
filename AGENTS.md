@@ -1,5 +1,10 @@
 # AGENTS — how to work on سفرینو fast (and safely)
 
+> **Start here:** `docs/حافظه-پروژه.md` is the living memory of this project —
+> every standing constraint the owner has stated, every decision, every round,
+> every dead end. Read it before touching anything. Nothing in it is ever
+> deleted; superseded items move to its last section and stay there.
+
 > Read this first. It exists because every command in this project used to take
 > longer than it should. Everything below was measured, not guessed.
 
