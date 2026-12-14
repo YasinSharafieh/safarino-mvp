@@ -83,7 +83,26 @@ export async function POST(request: NextRequest) {
    */
   void recordDemand("ticket", { mode: input.mode, origin: input.origin, destination: input.destination, date: input.date, adults: input.adults });
   try {
-    const { payload, source, savedAt } = await searchTransport(input);
+    // Search each direction as its own one-way journey. Some providers silently
+    // omit the inbound part of a round-trip response; reversing the route also
+    // gives every return offer its own correct booking link and date.
+    const { returnDate, ...outboundInput } = input;
+    const [outboundResult, inboundResult] = await Promise.all([
+      searchTransport(outboundInput),
+      returnDate
+        ? searchTransport({ ...outboundInput, origin: input.destination, destination: input.origin, date: returnDate })
+            .then((result) => ({ result, error: false }))
+            .catch(() => ({ result: null, error: true }))
+        : Promise.resolve({ result: null, error: false }),
+    ]);
+    const { source, savedAt } = outboundResult;
+    const payload = {
+      ...outboundResult.payload,
+      ...(returnDate ? { returnDate } : {}),
+      returningOffers: inboundResult.result?.payload.offers || [],
+      returnProviderStatuses: inboundResult.result?.payload.providerStatuses || [],
+      returnSearchFailed: inboundResult.error,
+    };
 
     /**
      * One true reading for the price watch: the cheapest total this search really

@@ -65,7 +65,7 @@ import {
   type QuizAnswers,
   type QuizQuestion,
 } from "@/lib/start-flow";
-import { drawQuizSet } from "@/lib/quiz-sets";
+import { drawMixedQuiz } from "@/lib/quiz-sets";
 import { orderedTravelCities } from "@/lib/start-flow";
 import { detectBrowserCity } from "@/lib/visitor-city";
 import CityCombobox from "@/components/CityCombobox";
@@ -150,7 +150,7 @@ export default function TravelQuiz() {
     originAsked.current = true;
     // A city the traveller already chose (here or in an earlier step) is never
     // overwritten by a guess from the device.
-    if (travelData.origin && travelData.origin !== "تهران") {
+    if (travelData.origin) {
       setOriginCity(travelData.origin);
       return;
     }
@@ -192,11 +192,9 @@ export default function TravelQuiz() {
 
   useEffect(() => {
     if (!ready) return;
-    let cancelled = false;
     touched.current = false;
-    // One whole set out of twenty, never the same one twice in a row. Its ten
-    // questions, options, weights and plain-language reads are shown as written.
-    const drawn = drawQuizSet(Math.random, currentSetId.current);
+    // One question from each of ten different themes; keep their original scoring.
+    const drawn = drawMixedQuiz(Math.random);
     currentSetId.current = drawn.id;
     setSetInfo({ id: drawn.id, title: drawn.title, intro: drawn.intro });
     setQuestions(drawn.questions);
@@ -204,27 +202,6 @@ export default function TravelQuiz() {
     setAnswers({});
     setStep(0);
     setShowResult(false);
-    const people = Math.max(1, (travelData.travelers || 2) + (travelData.children || 0));
-    fetch("/api/quiz/questions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout(20_000),
-      body: JSON.stringify({ setId: drawn.id, origin: originCity || travelData.origin || "", travellers: people, token: `${Date.now()}-${round}` }),
-    })
-      .then((response) => response.json())
-      .then((data: { success?: boolean; questions?: QuizQuestion[]; source?: "ai" | "local" }) => {
-        if (cancelled || touched.current) return;
-        const fresh = Array.isArray(data.questions) ? data.questions : [];
-        if (fresh.length < 10) return;
-        setQuestions(fresh);
-        setQuestionSource(data.source || "local");
-      })
-      .catch(() => {
-        // The curated set is already on screen; nothing to report.
-      });
-    return () => {
-      cancelled = true;
-    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, round]);
 
@@ -576,7 +553,7 @@ export default function TravelQuiz() {
               سفر بعدی‌ات <span className="gradient-text">چه حالی</span> دارد؟
             </h1>
             <p className="mx-auto mt-3 max-w-xl text-[11.5px] leading-7 text-slate-600 sm:text-sm">
-              ده سؤال کوتاه — هر دور یکی از بیست مجموعهٔ سفرینو، به‌صورت تصادفی — و در پایان بودجه، تعداد نفرات، تاریخ رفت و برگشت و طول سفر؛ تا شهر مناسب را در ایران پیدا کنیم.
+              ده سؤال کوتاه — هر دور از موضوع‌های مختلفِ بانک دویست‌سؤالی سفرینو — و در پایان بودجه، تعداد نفرات، تاریخ رفت و برگشت و طول سفر؛ تا شهر مناسب را در ایران پیدا کنیم.
             </p>
             {questionSource === "ai" ? (
               <p className="mt-2 text-[10.5px] text-emerald-600/80">سؤال‌های این دور مخصوص همین سفر نوشته شدند؛ دور بعدی سؤال‌های دیگری دارد.</p>
@@ -589,7 +566,7 @@ export default function TravelQuiz() {
               {
                 id: "quiz" as const,
                 title: "چند سؤال کوتاه",
-                subtitle: "۱۰ سؤال تازه، هر دور یک مجموعهٔ متفاوت",
+                subtitle: "۱۰ سؤال از موضوع‌های متفاوت",
                 icon: <Sparkles className="h-3.5 w-3.5" />,
                 active: "bg-cyan-100 text-cyan-800 shadow-glow",
               },

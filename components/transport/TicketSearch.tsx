@@ -95,6 +95,8 @@ type SearchResponse = {
   returningOffers?: LiveOffer[];
   duplicateCount?: number;
   providerStatuses?: ProviderStatus[];
+  returnProviderStatuses?: ProviderStatus[];
+  returnSearchFailed?: boolean;
   freshness?: FreshnessView;
 };
 
@@ -232,6 +234,8 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   const [offers, setOffers] = useState<LiveOffer[]>([]);
   const [priceTrend, setPriceTrend] = useState<PriceTrendView | null>(null);
   const [returnOffers, setReturnOffers] = useState<LiveOffer[]>([]);
+  const [returnStatus, setReturnStatus] = useState("");
+  const searchVersion = useRef(0);
   const [activeLeg, setActiveLeg] = useState<"outbound" | "return">("outbound");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -245,8 +249,6 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   const [hasSearched, setHasSearched] = useState(false);
   const [nearbyDates, setNearbyDates] = useState<{ date: string; cheapest: number }[]>([]);
   const [nearbyLoading, setNearbyLoading] = useState(false);
-  const autoSearched = useRef(false);
-  const lastSearchedDate = useRef<string | null>(null);
   /* One silent retry per search: enough to absorb a hiccup, never a loop. */
   const retriedOnce = useRef(false);
 
@@ -269,6 +271,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
     /* A traveller's own new search gets its own automatic retry. */
     if (!options?.isRetry) retriedOnce.current = false;
     if (!originCity || !destinationCity || !travelData.departureDate) return;
+    const version = ++searchVersion.current;
     setLoading(true);
     setError("");
     setStatuses([]);
@@ -291,6 +294,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         }),
       });
       const data = (await response.json()) as SearchResponse;
+      if (version !== searchVersion.current) return;
       if (!response.ok || !data.success) throw new Error(data.error || "جست‌وجو انجام نشد");
       const label = (offer: LiveOffer): LiveOffer => {
         const raw = offer as LiveOffer & { operator?: string; serviceLabel?: string };
@@ -320,12 +324,13 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       const returning = (data.returningOffers || []).map(label);
       setOffers(outbound);
       setReturnOffers(returning);
+      const returnOk = (data.returnProviderStatuses || []).some((status) => status.status === "ok");
+      setReturnStatus(!roundTrip ? "" : !travelData.returnDate ? "برای جست‌وجوی برگشت، تاریخ برگشت را انتخاب کن." : data.returnSearchFailed || !returnOk ? "جست‌وجوی برگشت کامل نشد؛ دوباره تلاش کن." : returning.length ? "" : "برای مسیر و تاریخ برگشت بلیتی پیدا نشد.");
       setStatuses(data.providerStatuses || []);
       setDuplicates(data.duplicateCount || 0);
       setFetchedAt(data.fetchedAt || new Date().toISOString());
       setFreshness(data.freshness || null);
       setPriceTrend(data.priceTrend || null);
-      setActiveLeg("outbound");
       setHasSearched(true);
       setMaxPrice(null);
       const cheapest = outbound.reduce<number | null>((best, offer) => (best === null || offer.priceToman < best ? offer.priceToman : best), null);
@@ -350,6 +355,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         setNearbyDates([]);
       }
     } catch (caught) {
+      if (version !== searchVersion.current) return;
       setOffers([]);
       setReturnOffers([]);
       onCheapestChange(mode, null);
@@ -376,29 +382,19 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
             : "جست‌وجو انجام نشد",
       );
     } finally {
-      setLoading(false);
+      if (version === searchVersion.current) setLoading(false);
     }
   }, [destinationCity, mode, onCheapestChange, originCity, roundTrip, travelData.children, travelData.departureDate, travelData.infants, travelData.returnDate, travelData.travelers]);
 
-  // The first time a mode is opened, search it once automatically: the
-  // traveller already said they want this mode, so asking them to press
-  // «جستجو» again would be one click too many.
+  // Every input defining a fare triggers a fresh search, including the return
+  // date and reversed route. A request generation protects against stale results.
   useEffect(() => {
-    if (!active || autoSearched.current || !originCity || !destinationCity || !travelData.departureDate) return;
-    autoSearched.current = true;
-    lastSearchedDate.current = travelData.departureDate;
-    void search();
-  }, [active, destinationCity, originCity, search, travelData.departureDate]);
-
-  // A date changed from the «nearby dates» list means search again right away.
-  useEffect(() => {
-    if (!active || !autoSearched.current) return;
-    if (lastSearchedDate.current === travelData.departureDate) return;
+    if (!active || !originCity || !destinationCity || !travelData.departureDate) return;
     const timer = window.setTimeout(() => void search(), 200);
-    return () => window.clearTimeout(timer);
-    // The date is the only trigger here; the other inputs use the button.
+    return () => { window.clearTimeout(timer); searchVersion.current++; };
+    // onCheapestChange is intentionally excluded: parent callbacks can change identity.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [travelData.departureDate]);
+  }, [active, mode, travelData.origin, travelData.destination, travelData.departureDate, travelData.returnDate, travelData.travelers, travelData.children, travelData.infants, roundTrip]);
 
   /**
    * Which of the coming days really have a ticket?
@@ -765,6 +761,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       bookingUrl: offer.bookingUrl,
       fetchedAt: fetchedAt || undefined,
     });
+    if (thisLeg === "outbound" && roundTrip) setActiveLeg("return");
   }
 
   return (
@@ -816,7 +813,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         </div>
       ) : null}
 
-      {roundTrip && (offers.length > 0 || returnOffers.length > 0) ? (
+      {roundTrip ? (
         <div className="border-b border-white/10 bg-white/[0.02] px-5 py-3">
           <div className="flex gap-2">
             <button
@@ -860,6 +857,8 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
           </p>
         </div>
       ) : null}
+
+      {roundTrip && activeLeg === "return" && returnStatus && !loading ? <p role="status" className="px-5 py-3 text-xs leading-6 text-amber-700">{returnStatus}</p> : null}
 
       {roundTrip && returnMissing && offers.length ? (
         <p className="border-b border-amber-400/20 bg-amber-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-amber-700">
@@ -1020,11 +1019,11 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         </div>
       ) : null}
 
-      {error ? (
+      {error && activeLeg === "outbound" ? (
         <div className="m-4 rounded-xl border border-rose-400/25 bg-rose-400/10 p-3 text-[10.5px] leading-6 text-rose-700">{error}</div>
       ) : null}
 
-      {!loading && hasSearched && !legOffers.length ? (
+      {!loading && hasSearched && activeLeg === "outbound" && !legOffers.length ? (
         <div className="mx-4 mt-4 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.06] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <b className="flex items-center gap-1.5 text-[10.5px] font-black text-cyan-800">
@@ -1095,9 +1094,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         </p>
       ) : null}
 
-      {!loading && activeLeg === "return" && !returnOffers.length && offers.length ? (
-        <p className="m-4 rounded-xl bg-white/5 p-3 text-[10.5px] text-slate-300">برای تاریخ برگشت، بلیتی با قیمت و ظرفیت پیدا نشد.</p>
-      ) : null}
+
 
       <div className="divide-y divide-white/5">
         {/* همسفر: یک انتخاب واقعی از میان همین بلیت‌ها، با بودجهٔ همین سفر */}

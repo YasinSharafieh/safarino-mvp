@@ -1,5 +1,7 @@
 "use client";
 
+import LiveLoading from "@/components/visual/LiveLoading";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { roomMix } from "@/lib/stay-price";
@@ -322,10 +324,7 @@ export default function AccommodationDetailPage() {
 
         <div className="mx-auto max-w-6xl pb-16 pt-8">
           {loading ? (
-            <div className="glass flex items-center justify-center gap-3 p-16 text-sm text-slate-300">
-              <LoaderCircle className="h-5 w-5 animate-spin text-cyan-700" />
-              در حال آماده‌کردن جزئیات این اقامتگاه…
-            </div>
+            <LiveLoading scene="stay" />
           ) : !offer || !group ? (
             <div className="glass p-12 text-center">
               <CircleAlert className="mx-auto h-9 w-9 text-rose-600" />

@@ -4,6 +4,7 @@ import { useAutoRefreshOnReturn } from "@/lib/use-auto-refresh";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, BedDouble, Building2, Check, CircleAlert, ExternalLink, Hotel as HotelIcon, House, LoaderCircle, MapPin, RotateCcw, Search, SlidersHorizontal, Sparkles, Users, WalletCards } from "lucide-react";
+import LiveLoading from "@/components/visual/LiveLoading";
 import TravelSteps from "@/components/TravelSteps";
 import AccommodationCard from "@/components/AccommodationCard";
 import ProviderBadge from "@/components/ProviderBadge";
@@ -1190,7 +1191,7 @@ export default function AccommodationPage() {
                         <p className="mt-1.5 text-[10px] leading-5 text-slate-500">هیچ اقامتگاهی خودکار انتخاب نمی‌شود؛ انتخاب را خودت تأیید می‌کنی.</p>
                       </div>
                     ) : null}
-                    {loading ? <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">{[1, 2, 3].map((item) => <div key={item} className="glass h-[29rem] animate-pulse p-5"><div className="h-52 rounded-2xl bg-white/5" /><div className="mt-5 h-5 w-2/3 rounded bg-white/5" /><div className="mt-3 h-4 w-1/2 rounded bg-white/5" /></div>)}</div> : filteredGroups.length ? (
+                    {loading ? <LiveLoading scene="stay" /> : filteredGroups.length ? (
                       <motion.div layout className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                         <AnimatePresence mode="popLayout">{shownGroups.map((group, index) => (
                           <AccommodationCard key={group.id} group={group} index={index} nights={nights} selectedId={selectedId} recommendedId={recommendation.option?.id} recommendReason={recommendation.reason} people={Math.max(1, travelData.travelers + travelData.children)} onSelect={selectOffer} onClear={clearSelection} detailQuery={`?kind=${kind}&city=${encodeURIComponent(city)}&checkIn=${checkIn}&checkOut=${checkOut}&adults=${travelData.travelers}`} roomBudget={stayBudget.remaining} />

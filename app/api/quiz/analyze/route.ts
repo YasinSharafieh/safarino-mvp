@@ -49,7 +49,11 @@ function questionsFromClient(raw: unknown, setId: string): QuizQuestion[] {
     const row = (entry ?? {}) as Record<string, unknown>;
     const key = typeof row.key === "string" ? row.key : "";
     const prompt = typeof row.prompt === "string" ? row.prompt.slice(0, 200) : "";
-    const known = byKey.get(key);
+    // Mixed rounds use a trusted set slug + original key. Resolve back to the
+    // actual bank entry, never to another theme sharing the same key.
+    const [sourceId, sourceKey] = key.split("::");
+    const sourceQuestion = sourceKey ? findQuizSet(sourceId)?.questions.find((q) => q.key === sourceKey) : undefined;
+    const known = sourceQuestion ? { ...sourceQuestion, key } : byKey.get(key);
     if (known) {
       out.push(known);
       continue;

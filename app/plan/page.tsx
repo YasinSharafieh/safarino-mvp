@@ -1,5 +1,7 @@
 "use client";
 
+import LiveLoading from "@/components/visual/LiveLoading";
+
 import Link from "next/link";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -1529,6 +1531,7 @@ export default function PlanPage() {
                 {poiLoading ? "در حال خواندن منابع…" : `${formatNumber(poiData?.pois.length ?? 0)} جاذبه · ${formatNumber(poiData?.poisWithArticle ?? 0)} دارای مقالهٔ ویکی‌پدیا`}
               </span>
             </div>
+            {poiLoading ? <LiveLoading scene="places" className="mt-4" /> : null}
             {poiData?.pois.length ? (
               <PlaceToolbar
                 places={cardPlaces}

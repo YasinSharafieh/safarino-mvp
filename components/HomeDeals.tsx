@@ -1,5 +1,7 @@
 "use client";
 
+import LiveLoading from "@/components/visual/LiveLoading";
+
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
@@ -447,19 +449,7 @@ export default function HomeDeals() {
         </div>
       ) : null}
 
-      {loading && !packages.length ? (
-        <div className="mt-8">
-          <p className="flex items-center gap-2 text-[10px] text-slate-400">
-            <LoaderCircle className="h-3.5 w-3.5 animate-spin text-cyan-700" />
-            در حال ساختن سفرهای واقعی از {origin}: بلیت و اقامت از منابع رسمی خوانده می‌شود — چند ثانیه صبر کنید.
-          </p>
-          <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="glass h-72 animate-pulse p-0" />
-            ))}
-          </div>
-        </div>
-      ) : null}
+      {loading && !packages.length ? <LiveLoading scene="deals" className="mt-8" /> : null}
 
       {!loading && (error || !packages.length) ? (
         <div className="glass mt-8 flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">

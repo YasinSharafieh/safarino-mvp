@@ -7,6 +7,7 @@ import {
   usageCostMicros,
 } from "../../../lib/ai-budget";
 import { resolveAiKey, usingUserKey } from "../../../lib/ai-key-server";
+import { chainFor, modelSpec } from "../../../lib/ai-models";
 import {
   assembleItinerary,
   sanitizePois,
@@ -301,7 +302,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const models = Array.from(new Set([PRIMARY_MODEL, FALLBACK_MODEL]));
+  const models = usingUserKey() ? Array.from(new Set([PRIMARY_MODEL, FALLBACK_MODEL])) : chainFor("plan").models.filter((model) => modelSpec(model)?.free);
   let lastError = "Unknown AI provider error";
 
   for (const model of models) {

@@ -6,7 +6,7 @@
  * sentence said back to the traveller. These checks pin that promise, so a
  * hand-edit to the bank can never quietly break the quiz or the ranking.
  */
-import { QUIZ_SETS, drawQuizSet, findQuizSet } from "../lib/quiz-sets";
+import { QUIZ_SETS, drawQuizSet, drawMixedQuiz, findQuizSet } from "../lib/quiz-sets";
 import { sanitizeQuestions } from "../lib/quiz-ai";
 import { scoreAnswers, drawQuestions } from "../lib/start-flow";
 import { DISCOVER_MOODS } from "../lib/discover";
@@ -60,6 +60,14 @@ check("the last set is never drawn twice in a row", avoided.id !== drawn.id, `${
 check("a set is found by its slug", findQuizSet(drawn.id)?.id === drawn.id);
 check("an unknown slug finds nothing", findQuizSet("no-such-set") === undefined);
 check("the legacy loose pool still works for other flows", drawQuestions(Math.random, 5).length === 5);
+
+console.log("Mixed rounds draw ten different themes and preserve their exact answers");
+for (let i = 0; i < 100; i++) {
+  const mixed = drawMixedQuiz();
+  const ids = mixed.questions.map((q) => q.key.split("::")[0]);
+  if (mixed.questions.length !== 10 || new Set(ids).size !== 10 || new Set(mixed.questions.map(q => q.key)).size !== 10 || !mixed.questions.every(q => { const [set, key] = q.key.split("::"); const original = findQuizSet(set)?.questions.find(x => x.key === key); return original && JSON.stringify(original.options) === JSON.stringify(q.options); })) failures++;
+}
+check("100 draws have ten unique themes and authentic options", failures === 0);
 
 if (failures) {
   console.error(`\n❌ ${failures} بررسی شکست خورد`);

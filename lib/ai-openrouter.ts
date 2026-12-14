@@ -67,7 +67,10 @@ export async function askJsonWithMeta(options: AskJsonOptions): Promise<AskResul
   const models = options.image
     ? chain.models.filter((id) => modelSpec(id)?.vision)
     : chain.models;
-  const attemptModels = models.length ? models : ["google/gemini-2.5-flash-lite"];
+  // Owner-funded end-user traffic must never fall through to a paid model.
+  // If the free pool is exhausted, callers use their existing local fallback.
+  const attemptModels = chargeOwner ? models.filter((id) => modelSpec(id)?.free) : models;
+  if (!attemptModels.length) throw new Error("No eligible free AI model is available");
   let lastError: unknown = null;
 
   const messages = [

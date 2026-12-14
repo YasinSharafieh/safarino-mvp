@@ -2436,3 +2436,21 @@ export function findQuizSet(id: string | null | undefined): QuizSet | undefined 
   if (typeof id !== "string") return undefined;
   return QUIZ_SETS.find((set) => set.id === id);
 }
+
+/** Draw ten different themes, one authentic question per theme. The namespaced
+ * key retains provenance even when different sets reuse the same question key. */
+export function drawMixedQuiz(random: () => number = Math.random): QuizSet {
+  const sets = [...QUIZ_SETS];
+  for (let i = sets.length - 1; i > 0; i--) {
+    const j = Math.max(0, Math.min(i, Math.floor(random() * (i + 1))));
+    [sets[i], sets[j]] = [sets[j], sets[i]];
+  }
+  return {
+    id: "mixed", title: "سفر از چند نگاه", intro: "ده پرسش از موضوع‌های متفاوت، برای شناخت سلیقهٔ سفر تو.",
+    questions: sets.slice(0, 10).map((set) => {
+      const index = Math.max(0, Math.min(set.questions.length - 1, Math.floor(random() * set.questions.length)));
+      const question = set.questions[index];
+      return { ...question, key: `${set.id}::${question.key}` };
+    }),
+  };
+}

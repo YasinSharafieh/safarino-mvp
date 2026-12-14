@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import BrandMark from "@/components/BrandMark";
 import { Bus, Loader2, Plane, TrainFront } from "lucide-react";
 
 /**
@@ -55,7 +56,7 @@ export default function SearchJourney({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cyan-50 text-cyan-700 ring-1 ring-cyan-500/15">
-            <Icon className="h-5 w-5" strokeWidth={2.2} />
+            <BrandMark size={32} />
           </span>
           <div>
             <b className="block text-[13px] font-black text-slate-900">

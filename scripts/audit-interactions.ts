@@ -218,7 +218,7 @@ const unusedServerOnly = unusedRoutes.filter((route) =>
   // Server-only or public-status endpoints. `/api/status` is read by the status
   // page on the server (it imports the same functions), so no browser calls it
   // directly — the same reason the cron and health routes are listed here.
-  /^\/api\/(cron|provider-assets|providers|health|status|ai\/usage|route\/neshan-check)/.test(route),
+  /^\/api\/(cron|provider-assets|providers|health|status|ai\/usage|route\/neshan-check)/.test(route) || route === "/api/quiz/questions", // Legacy public API retained for older clients; mixed quiz draws locally.
 );
 const unusedReal = unusedRoutes.filter((route) => !unusedServerOnly.includes(route));
 check("no user-facing API route is orphaned", unusedReal.length === 0, unusedReal.join(" · ") || "none");

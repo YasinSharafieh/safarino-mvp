@@ -1,5 +1,7 @@
 "use client";
 
+import LiveLoading from "@/components/visual/LiveLoading";
+
 import { useEffect, useMemo, useState } from "react";
 import { faText } from "@/lib/persian-text";
 import Link from "next/link";
@@ -108,10 +110,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
       </div>
 
       {loading ? (
-        <div className="mt-4 flex items-center gap-2 text-[10.5px] text-cyan-800">
-          <LoaderCircle className="h-4 w-4 animate-spin" />
-          در حال خواندن جاذبه‌ها از منابع عمومی…
-        </div>
+        <LiveLoading scene="places" className="mt-4" />
       ) : null}
 
       {error ? (
