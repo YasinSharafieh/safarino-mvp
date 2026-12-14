@@ -108,6 +108,27 @@ export const AI_MODELS: Record<string, ModelSpec> = {
   },
 
   // ── the paid safety net (all under $0.50 / M input) ───────────────────────
+  /**
+   * «برای تحلیل، وقتی رایگان‌ها جواب ندادند، یک مدل واقعاً دقیق‌تر.»
+   *
+   * The owner asked for a more accurate analysis than the cheapest net gives.
+   * This is the one paid model that passed the live strict-JSON test with a
+   * better Persian reading, and it sits *last* in the two analysis ladders — so a
+   * traveller's request still costs nothing whenever a free model answers, and
+   * the extra accuracy is only bought on the rare minute when they all refuse.
+   * At $0.20/$1.20 per million it is still the cheapest reliable option above
+   * the lite tier.
+   */
+  "openai/gpt-5.6-luna": {
+    id: "openai/gpt-5.6-luna",
+    label: "GPT-5.6 Luna",
+    inputPerMillion: 0.2,
+    outputPerMillion: 1.2,
+    contextTokens: 400_000,
+    vision: true,
+    free: false,
+    goodAt: "دقیق‌ترین مدل ارزان در آزمون زندهٔ JSON فارسی؛ تور نجات تحلیل سلیقه",
+  },
   "google/gemini-3.1-flash-lite": {
     id: "google/gemini-3.1-flash-lite",
     label: "Gemini 3.1 Flash Lite",
@@ -158,13 +179,13 @@ export const TASK_CHAINS: Record<AiTask, { models: string[]; maxTokens: number; 
   // strongest free reasoner leads, and the net is the model that passed the
   // live JSON test.
   suggest: {
-    models: ["nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free", "google/gemini-3.1-flash-lite"],
+    models: ["nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free", "google/gemini-3.1-flash-lite", "openai/gpt-5.6-luna"],
     maxTokens: 420,
     temperature: 0.4,
   },
   // Reading the quiz answers / the traveller's own words into a taste profile.
   taste: {
-    models: ["nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free", "google/gemini-3.1-flash-lite"],
+    models: ["nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free", "google/gemini-3.1-flash-lite", "openai/gpt-5.6-luna"],
     maxTokens: 380,
     temperature: 0.3,
   },
