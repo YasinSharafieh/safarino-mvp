@@ -8,7 +8,7 @@ import Image from "next/image";
  * curves of the road are the brand. It ships at three sizes so a 32 px header
  * never downloads the 512 px file.
  */
-const SIZES = { 32: "/brand/safarino-mark-96.png", 48: "/brand/safarino-mark-96.png", 96: "/brand/safarino-mark-192.png", 192: "/brand/safarino-mark-512.png" } as const;
+const SIZES = { small: "/brand/mark-96.png", medium: "/brand/mark-192.png", large: "/brand/mark-512.png" } as const;
 
 export default function BrandMark({
   size = 40,
@@ -19,7 +19,9 @@ export default function BrandMark({
   className?: string;
   priority?: boolean;
 }) {
-  const src = size <= 48 ? SIZES[32] : size <= 96 ? SIZES[96] : SIZES[192];
+  /* The cropped mark — the wordmark and the tagline are not baked into the
+     artwork any more (they read as noise at 26 px), so the icon is only the road. */
+  const src = size <= 48 ? SIZES.small : size <= 96 ? SIZES.medium : SIZES.large;
   return (
     <Image
       src={src}

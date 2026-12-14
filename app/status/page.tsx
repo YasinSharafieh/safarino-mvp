@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, BadgeCheck, Clock3, Database, Layers, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 import AiKeySettings from "@/components/AiKeySettings";
+import SiteHeader from "@/components/SiteHeader";
 import { TASK_LABEL, modelSpec, modelTable } from "@/lib/ai-models";
 
 /**
@@ -86,7 +87,9 @@ export default async function StatusPage() {
   const models = modelTable().map((row) => ({ ...row, why: modelSpec(row.model)?.goodAt || "" }));
 
   return (
-    <main id="main" className="mx-auto w-full max-w-4xl px-4 pb-16 pt-10 sm:px-6">
+    <div className="page-sky min-h-screen">
+      <SiteHeader />
+      <main id="main" className="mx-auto w-full max-w-4xl px-4 pb-16 pt-8 sm:px-6">
       <span className="chip border-emerald-400/25 bg-emerald-400/10 !text-emerald-700">
         <BadgeCheck className="h-3.5 w-3.5" />
         شفافیت داده
@@ -204,6 +207,7 @@ export default async function StatusPage() {
         بازگشت به سفرینو
         <ArrowLeft className="h-3.5 w-3.5" />
       </Link>
-    </main>
+      </main>
+    </div>
   );
 }

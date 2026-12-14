@@ -1012,7 +1012,7 @@ export default function PlanPage() {
   .screen-only { display: none !important; }
 }`}</style>
         <div className="pointer-events-none absolute inset-0 -z-10 print:hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
+          <div className="absolute inset-0 page-sky" />
           <div className="absolute inset-0 grid-lines opacity-60" />
           <div className="aurora">
             <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />

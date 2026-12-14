@@ -38,7 +38,7 @@
   --sky-top: #e6f1ff;
   --ink: #0c1b33;
   --ink-soft: #3f5573;
-  --ink-muted: #6b7f9b;
+  --ink-muted: #5a6f8c;
   --line: rgba(12, 27, 51, 0.1);
   --surface: rgba(255, 255, 255, 0.86);
   --surface-strong: #ffffff;
@@ -55,9 +55,9 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --page-bg: #081a35;
-  --page-bg-deep: #04101f;
-  --sky-top: #0d2b55;
+  --page-bg: #071426;
+  --page-bg-deep: #040c18;
+  --sky-top: #0b2340;
   --ink: #f2f7ff;
   --ink-soft: #c3d5ec;
   --ink-muted: #8ea7c6;
@@ -239,6 +239,95 @@ body {
 
 [data-theme="dark"] .field::placeholder {
   color: #8ea7c6;
+}
+
+/* Accent inks are picked for paper; at midnight the same hue must be lifted or it
+   disappears into the navy. One block, every accent, both roles (text + chip). */
+[data-theme="dark"] .text-cyan-700,
+[data-theme="dark"] .text-cyan-800,
+[data-theme="dark"] .text-cyan-600 {
+  color: #86b9f7;
+}
+
+[data-theme="dark"] .text-sky-600,
+[data-theme="dark"] .text-sky-700 {
+  color: #8fc0fb;
+}
+
+[data-theme="dark"] .text-teal-600,
+[data-theme="dark"] .text-teal-700,
+[data-theme="dark"] .text-teal-800 {
+  color: #ffab73;
+}
+
+[data-theme="dark"] .text-emerald-600,
+[data-theme="dark"] .text-emerald-700,
+[data-theme="dark"] .text-emerald-800 {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .text-amber-600,
+[data-theme="dark"] .text-amber-700,
+[data-theme="dark"] .text-amber-800,
+[data-theme="dark"] .text-amber-700\/90 {
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .text-rose-600,
+[data-theme="dark"] .text-rose-700 {
+  color: #fda4af;
+}
+
+[data-theme="dark"] .text-turquoise-700,
+[data-theme="dark"] .text-turquoise-800 {
+  color: #ffd04a;
+}
+
+[data-theme="dark"] .text-saffron-600 {
+  color: #ffc98a;
+}
+
+/* The search strip on the front page keeps its own surfaces at night: a navy
+   card whose fields are one shade lighter than the card. */
+[data-theme="dark"] .bg-slate-50\/80,
+[data-theme="dark"] .bg-slate-50\/70,
+[data-theme="dark"] .bg-cyan-50,
+[data-theme="dark"] .bg-cyan-50\/70,
+[data-theme="dark"] .bg-teal-50,
+[data-theme="dark"] .bg-amber-50,
+[data-theme="dark"] .bg-emerald-50 {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* A component that writes `!text-cyan-700` outranks a plain selector on purpose —
+   it is a component's deliberate choice — so the night palette answers it with the
+   same weight, never with a second `!important` arms race. */
+[data-theme="dark"] [class*="!text-cyan-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #86b9f7 !important;
+}
+
+[data-theme="dark"] [class*="!text-teal-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffab73 !important;
+}
+
+[data-theme="dark"] [class*="!text-emerald-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] [class*="!text-turquoise-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffd04a !important;
+}
+
+[data-theme="dark"] [class*="!text-amber-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fcd34d !important;
+}
+
+[data-theme="dark"] [class*="!text-rose-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fda4af !important;
+}
+
+[data-theme="dark"] [class*="!text-slate-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #dbe8f8 !important;
 }
 
 [data-theme="dark"] .chip {
@@ -802,66 +891,623 @@ select.field-sm {
 }
 
 /* ==========================================================================
-   «همهٔ صفحه‌ها، یک زبان» — theme compatibility
+   «هر متن، روی هر پس‌زمینه» — one contrast contract
    --------------------------------------------------------------------------
-   The product is authored in daylight: white paper, blue ink, orange accent.
-   Fifteen pages still carry the utility names of the old dark build
-   (`text-white`, `bg-white/5`, `border-white/10`). Rather than rewrite every
-   page — and leave one panel behind — the names are re-pointed here.
+   The product is authored in daylight: white paper, blue ink. But the *same*
+   class names appear on three kinds of background, and each needs the opposite
+   answer:
 
-   Two exceptions, both real content:
-     · `.scene` / `.on-media` sit on a photograph with a dark scrim, so their
-       white type is correct and must not be darkened;
-     · the dark theme (`[data-theme="dark"]`) flips everything back, from the
-       same tokens, so the two themes can never drift apart.
+     · on a card (white paper)      → dark ink    — the daylight default
+     · on a photograph              → white ink   — `.scene`, `.on-media`
+     · on a filled brand surface    → white ink   — `.solid`, `.btn-primary`
+
+   So the contract has two halves:
+
+     DAYLIGHT (below)   a pale utility used as *text* on a pale wash would be
+                        invisible, so it is re-pointed at the ink token. On a
+                        photograph or a brand fill, the white answers are
+                        restored — those two surfaces are masked by class.
+
+     MIDNIGHT (next)    every surface and every ink that was authored for paper
+                        is re-pointed at the night tokens. Photographs and brand
+                        fills are masked again, so a picture keeps its white type
+                        and a blue button keeps its white label.
+
+   Everything is written against `var(--…)`, never a fixed hex, so the palette
+   still lives in exactly one place. The block sits after Tailwind's utilities on
+   purpose: one declaration repaints all fifteen pages, and a component can still
+   override anything deliberately.
    ========================================================================== */
 
-:is(.text-white, [class*="text-slate-50"], [class*="text-slate-100"], [class*="text-slate-200"], [class*="text-slate-300"]) {
+/* Daytime: a pale utility used as text is ink, not a whisper. */
+.text-slate-900,
+.text-slate-800,
+.text-slate-700,
+.text-slate-600,
+.text-slate-500,
+.text-slate-400,
+.text-slate-300 {
   color: var(--ink);
 }
 
-:is([class*="text-slate-400"], [class*="text-slate-500"]) {
+.text-slate-600,
+.text-slate-500,
+.text-slate-400 {
+  color: var(--ink-soft);
+}
+
+.text-slate-400,
+.text-slate-300 {
   color: var(--ink-muted);
 }
 
-[class*="border-white"] {
-  border-color: var(--line);
+/* The brand navy is unreadable as text on a navy wash; the ink tokens are not. */
+.text-cyan-800,
+.text-cyan-700 {
+  color: var(--brand);
+  color: #0a4aa8;
 }
 
-/* A translucent white wash was a *panel* on the dark build; on paper it is a
-   whisper, so it becomes a faint blue instead of disappearing. */
-/* Scoped to translucent surfaces only: a *solid* `bg-white` is paper, and must
-   stay paper (the search bar of the front page is one). */
-.bg-white\/5, .bg-white\/10, .bg-white\/20, .bg-white\/15, .bg-white\/\[0\.0,
-[class*="bg-white/5"], [class*="bg-white/10"], [class*="bg-white/15"], [class*="bg-white/20"], [class*="bg-white/\[0"] {
-  background-color: rgba(11, 79, 179, 0.05);
+/* White glyphs authored for a photograph must not vanish on paper either. */
+.text-white:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *, [data-keep-white], [data-keep-white] *)) {
+  color: var(--ink);
 }
 
-/* …except where white is the point: labels on a photograph or a solid accent. */
-.scene :is(.text-white, [class*="text-slate-50"], [class*="text-slate-100"], [class*="text-slate-200"], [class*="text-slate-300"]),
-.on-media :is(.text-white, [class*="text-slate-50"], [class*="text-slate-100"], [class*="text-slate-200"], [class*="text-slate-300"]) {
+.text-slate-50:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)),
+.text-slate-100:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)),
+.text-slate-200:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)) {
+  color: var(--ink-soft);
+}
+
+.text-rose-50,
+.text-rose-100 {
+  color: var(--ink-soft);
+}
+
+[data-theme="dark"] .text-rose-50:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] .text-rose-100:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fecdd3;
+}
+
+/* A filled brand surface keeps its white label. */
+.solid,
+.solid *,
+.btn-primary,
+.btn-primary * {
   color: #ffffff;
 }
 
-.on-media :is([class*="text-slate-400"], [class*="text-slate-500"]) {
-  color: rgba(255, 255, 255, 0.82);
+/* A photograph carries its own scrim: white type is correct there, in both
+   themes. The marker may sit on the element itself or on any ancestor. */
+.scene.text-white,
+.scene.text-slate-100,
+.on-media.text-white,
+.on-media.text-slate-100,
+.on-media.text-slate-200,
+.on-media.text-slate-300,
+.scene .text-white,
+.scene .text-slate-50,
+.scene .text-slate-100,
+.scene .text-slate-200,
+.scene .text-slate-300,
+.scene .text-slate-400,
+.scene .text-slate-500,
+.on-media .text-white,
+.on-media .text-slate-50,
+.on-media .text-slate-100,
+.on-media .text-slate-200,
+.on-media .text-slate-300 {
+  color: #ffffff;
 }
 
-[data-theme="dark"] :is(.text-white, [class*="text-slate-50"], [class*="text-slate-100"], [class*="text-slate-200"], [class*="text-slate-300"]) {
-  color: #f1f6ff;
+.scene .text-slate-400,
+.scene .text-slate-500,
+.on-media .text-slate-400,
+.on-media .text-slate-500,
+.scene.text-white\/80,
+.on-media.text-white\/80,
+.scene .text-white\/80,
+.on-media .text-white\/80,
+.scene .text-white\/70,
+.on-media .text-white\/70,
+.scene .text-white\/85,
+.on-media .text-white\/85 {
+  color: rgba(255, 255, 255, 0.86);
 }
 
-[data-theme="dark"] [class*="border-white"] {
-  border-color: rgba(255, 255, 255, 0.14);
+/* A white surface must be white, not a whisper of blue: the search strip of the
+   front page and the stat tiles depend on it. */
+.bg-white {
+  background-color: #ffffff;
 }
 
-[data-theme="dark"] :is([class*="bg-white/5"], [class*="bg-white/10"], [class*="bg-white/15"], [class*="bg-white/20"], [class*="bg-white/\[0"]) {
+/* ==========================================================================
+   NIGHT INK — the dark theme is an overlay, not a second design
+   --------------------------------------------------------------------------
+   At night exactly three kinds of utility change, and nothing else:
+
+     1. the surfaces  (bg-white, bg-white/5, bg-slate-50, the pale washes)
+     2. the inks      (text-slate-*, text-white, the accent text colours)
+     3. the borders   (border-*-50, border-slate-100/200)
+
+   `body` only carries `color` — a `background-color` or a `border-color` on the
+   root would beat every descendant's own `bg-*`/`border-*` utility, because
+   inherited values lose to any declaration on the element itself. The page paper
+   is painted by `.page-sky` and by the body's own declaration in the layer above.
+   ========================================================================== */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] body {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- surfaces */
+[data-theme="dark"] .bg-white:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)) {
+  background-color: #0d2b55;
+}
+
+/* A pale film (`bg-white/60`, `bg-white/90`) is a *surface* on paper: at night it
+   has to become a sheet of navy, not a sheet of light. */
+[data-theme="dark"] [class*="bg-white/"]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)) {
+  background-color: rgba(13, 43, 85, 0.88);
+}
+
+[data-theme="dark"] .bg-white\/5:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .bg-white\/\[0\.06\]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .bg-white\/10:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .bg-white\/15:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .bg-white\/20:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .bg-white\/25:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)) {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+[data-theme="dark"] .bg-slate-50:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)),
+[data-theme="dark"] .bg-slate-100:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .bg-slate-50\/80:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
   background-color: rgba(255, 255, 255, 0.06);
 }
 
-/* The old page shells painted a night gradient; on paper the same gradient is a
-   pale sky, which the hex re-map already did — this just guarantees the body
-   never falls back to the dark token. */
+/* the pale tinted chips (cyan-50, emerald-50, …) are the same wash on paper */
+[data-theme="dark"] [class*="bg-cyan-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] [class*="bg-sky-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="bg-teal-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="bg-emerald-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="bg-turquoise-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* A wash that carries a *status* keeps its hue — a warning must still read as a
+   warning at midnight, only darker. */
+[data-theme="dark"] [class*="bg-amber-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  background-color: rgba(251, 191, 36, 0.14);
+}
+
+[data-theme="dark"] [class*="bg-rose-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  background-color: rgba(251, 113, 133, 0.16);
+}
+
+/* ---------------------------------------------------------------- washes */
+/* A gradient built on paper tints keeps its hue at night, at whisper opacity. */
+[data-theme="dark"] [class*="from-cyan-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="from-sky-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="from-teal-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="from-emerald-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="from-violet-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="from-turquoise-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="from-saffron-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  --tw-gradient-from: rgba(255, 255, 255, 0.03) var(--tw-gradient-from-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-stops);
+}
+
+[data-theme="dark"] [class*="via-sky-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="via-teal-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  --tw-gradient-via: rgba(255, 255, 255, 0.05) var(--tw-gradient-via-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-via), var(--tw-gradient-to);
+}
+
+[data-theme="dark"] [class*="to-sky-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="to-teal-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="to-saffron-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  --tw-gradient-to: rgba(255, 255, 255, 0.02) var(--tw-gradient-to-position);
+}
+
+/* A filled gradient is a *surface*: when the element also paints a background
+   image, the theme must not pour a solid colour into it. */
+[data-theme="dark"] [class*="bg-gradient"]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)) {
+  background-color: transparent;
+}
+
+/* ---------------------------------------------------------------- borders */
+[data-theme="dark"] [class*="border-cyan-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] [class*="border-sky-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="border-teal-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="border-emerald-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="border-turquoise-50"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-slate-100 {
+  border-color: rgba(255, 255, 255, 0.11);
+}
+
+/* ---------------------------------------------------------------- inks */
+[data-theme="dark"] .text-slate-900:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)),
+[data-theme="dark"] .text-slate-800:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .text-slate-700:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)) {
+  color: var(--ink);
+}
+
+[data-theme="dark"] .text-slate-600:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .text-slate-500:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)) {
+  color: #b9cde5;
+}
+
+[data-theme="dark"] .text-slate-400:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)),
+[data-theme="dark"] .text-slate-300:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *)) {
+  color: #9fb8d6;
+}
+
+/* A white glyph is the *paper* glyph: at night it becomes the page ink, unless it
+   is standing on a photograph or a saturated fill. */
+[data-theme="dark"] .text-white:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *, [data-keep-white], [data-keep-white] *)) {
+  color: #eef5ff;
+}
+
+/* Accent inks are picked for paper; at midnight the same hue is lifted, or it
+   disappears into the navy. */
+[data-theme="dark"] [class*="text-cyan-"]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *)),
+[data-theme="dark"] [class*="text-sky-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="text-teal-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="text-turquoise-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #86b9f7;
+}
+
+/* The saffron accent is lifted by name, after the family rule above. */
+[data-theme="dark"] .text-teal-600:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] .text-teal-700:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] .text-teal-800:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="text-teal-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffab73;
+}
+
+[data-theme="dark"] [class*="text-turquoise-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffd04a;
+}
+
+[data-theme="dark"] [class*="text-emerald-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="text-green-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] [class*="text-amber-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
+[data-theme="dark"] [class*="text-yellow-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fcd34d;
+}
+
+[data-theme="dark"] [class*="text-rose-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fda4af;
+}
+
+[data-theme="dark"] .text-saffron-600:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffc98a;
+}
+
+/* A component that writes `!text-cyan-700` outranks a plain selector on purpose —
+   it is a component's deliberate choice — so the night palette answers it with the
+   same weight, never with a second `!important` arms race. */
+[data-theme="dark"] [class*="!text-cyan-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #86b9f7 !important;
+}
+
+[data-theme="dark"] [class*="!text-teal-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffab73 !important;
+}
+
+[data-theme="dark"] [class*="!text-emerald-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] [class*="!text-turquoise-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffd04a !important;
+}
+
+[data-theme="dark"] [class*="!text-amber-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fcd34d !important;
+}
+
+[data-theme="dark"] [class*="!text-rose-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fda4af !important;
+}
+
+[data-theme="dark"] [class*="!text-slate-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #dbe8f8 !important;
+}
+
+[data-theme="dark"] .chip {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #bcd2ea;
+}
+
+[data-theme="dark"] .section-title {
+  color: #f2f7ff;
+}
+
+[data-theme="dark"] .glass,
+[data-theme="dark"] .glass-soft {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="dark"] .glass-hover:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme="dark"] .btn-ghost {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #eef5ff;
+}
+
+[data-theme="dark"] .btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+[data-theme="dark"] .field,
+[data-theme="dark"] input:not(*:is(.scene *, .on-media *)),
+[data-theme="dark"] textarea,
+[data-theme="dark"] select {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #eef5ff;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder,
+[data-theme="dark"] .field::placeholder {
+  color: #8ea7c6;
+}
+
+[data-theme="dark"] select option,
+[data-theme="dark"] select optgroup {
+  background-color: #0d2b55;
+  color: #eef5ff;
+}
+
+
+
+/* A white surface must be white, not a whisper of blue: the search strip of the
+   front page and the stat tiles depend on it. */
+.bg-white {
+  background-color: #ffffff;
+}
+
+/* ------------------------------------------------------------ midnight ink */
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-800,
+[data-theme="dark"] .text-slate-700,
+[data-theme="dark"] .text-slate-600 {
+  color: #e9f1ff;
+}
+
+[data-theme="dark"] .text-slate-500,
+[data-theme="dark"] .text-slate-400 {
+  color: #a9c1dd;
+}
+
+[data-theme="dark"] .text-white,
+[data-theme="dark"] .text-slate-50,
+[data-theme="dark"] .text-slate-100,
+[data-theme="dark"] .text-slate-200,
+[data-theme="dark"] .text-slate-300 {
+  color: #f4f8ff;
+}
+
+[data-theme="dark"] .solid .text-white,
+[data-theme="dark"] .solid.text-white,
+[data-theme="dark"] .btn-primary,
+[data-theme="dark"] .btn-primary * {
+  color: #ffffff;
+}
+
+/* Surfaces: paper becomes navy glass — same radius, same shadow logic. */
+[data-theme="dark"] .glass,
+[data-theme="dark"] .glass-soft {
+  background-color: rgba(13, 43, 85, 0.72);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02));
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -36px rgba(0, 8, 20, 0.9);
+}
+
+[data-theme="dark"] .bg-white {
+  background-color: #0d2b55;
+}
+
+[data-theme="dark"] .bg-slate-50,
+[data-theme="dark"] .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="dark"] .btn-ghost {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #eef5ff;
+}
+
+[data-theme="dark"] .field,
+[data-theme="dark"] input,
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #eef5ff;
+}
+
+[data-theme="dark"] .field::placeholder,
+[data-theme="dark"] input::placeholder {
+  color: #8ea7c6;
+}
+
+/* Accent inks are picked for paper; at midnight the same hue must be lifted or it
+   disappears into the navy. One block, every accent, both roles (text + chip). */
+[data-theme="dark"] .text-cyan-700,
+[data-theme="dark"] .text-cyan-800,
+[data-theme="dark"] .text-cyan-600 {
+  color: #86b9f7;
+}
+
+[data-theme="dark"] .text-sky-600,
+[data-theme="dark"] .text-sky-700 {
+  color: #8fc0fb;
+}
+
+[data-theme="dark"] .text-teal-600,
+[data-theme="dark"] .text-teal-700,
+[data-theme="dark"] .text-teal-800 {
+  color: #ffab73;
+}
+
+[data-theme="dark"] .text-emerald-600,
+[data-theme="dark"] .text-emerald-700,
+[data-theme="dark"] .text-emerald-800 {
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] .text-amber-600,
+[data-theme="dark"] .text-amber-700,
+[data-theme="dark"] .text-amber-800,
+[data-theme="dark"] .text-amber-700\/90 {
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .text-rose-600,
+[data-theme="dark"] .text-rose-700 {
+  color: #fda4af;
+}
+
+[data-theme="dark"] .text-turquoise-700,
+[data-theme="dark"] .text-turquoise-800 {
+  color: #ffd04a;
+}
+
+[data-theme="dark"] .text-saffron-600 {
+  color: #ffc98a;
+}
+
+/* The search strip on the front page keeps its own surfaces at night: a navy
+   card whose fields are one shade lighter than the card. */
+[data-theme="dark"] .bg-slate-50\/80,
+[data-theme="dark"] .bg-slate-50\/70,
+[data-theme="dark"] .bg-cyan-50,
+[data-theme="dark"] .bg-cyan-50\/70,
+[data-theme="dark"] .bg-teal-50,
+[data-theme="dark"] .bg-amber-50,
+[data-theme="dark"] .bg-emerald-50 {
+  background-color: rgba(255, 255, 255, 0.07);
+}
+
+/* A component that writes `!text-cyan-700` outranks a plain selector on purpose —
+   it is a component's deliberate choice — so the night palette answers it with the
+   same weight, never with a second `!important` arms race. */
+[data-theme="dark"] [class*="!text-cyan-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #86b9f7 !important;
+}
+
+[data-theme="dark"] [class*="!text-teal-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffab73 !important;
+}
+
+[data-theme="dark"] [class*="!text-emerald-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #6ee7b7 !important;
+}
+
+[data-theme="dark"] [class*="!text-turquoise-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #ffd04a !important;
+}
+
+[data-theme="dark"] [class*="!text-amber-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fcd34d !important;
+}
+
+[data-theme="dark"] [class*="!text-rose-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #fda4af !important;
+}
+
+[data-theme="dark"] [class*="!text-slate-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
+  color: #dbe8f8 !important;
+}
+
+[data-theme="dark"] .chip {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #c3d6ee;
+}
+
+[data-theme="dark"] .section-title {
+  color: #f2f7ff;
+}
+
+[data-theme="dark"] .border-slate-900\/10,
+[data-theme="dark"] .border-slate-900\/\[0\.07\],
+[data-theme="dark"] .border-slate-900\/\[0\.06\],
+[data-theme="dark"] .border-slate-900\/\[0\.08\],
+[data-theme="dark"] .border-slate-900\/\[0\.05\] {
+  border-color: rgba(255, 255, 255, 0.13);
+}
+
+[data-theme="dark"] .bg-slate-900\/\[0\.06\],
+[data-theme="dark"] .bg-slate-900\/\[0\.04\] {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* The body of every page reads from the tokens, so the switch repaints the whole
+   document in one frame — no page carries its own colours. */
 body {
   background-color: var(--page-bg);
+  color: var(--ink);
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* The sky every page stands on. It is a token, not a colour, so the theme switch
+   repaints the background of fifteen pages in the same frame as the text. */
+.page-sky {
+  background-image: radial-gradient(ellipse at top, var(--sky-top) 0%, var(--page-bg) 62%);
+}
+
+/* ==========================================================================
+   The mark and its lockup
+   --------------------------------------------------------------------------
+   The logo is one branded object: the mark is artwork, and the letters beside it
+   are drawn in the site's own navy and saffron. It is never theme-flipped into a
+   different colour on a different page — a brand that changes clothes is not a
+   brand. On a navy surface the letters go white, and the saffron stays saffron.
+   ========================================================================== */
+[data-theme="dark"] .site-header:not(.site-header *) {
+  background-color: rgba(7, 20, 38, 0.86);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+/* A gradient paint is a *surface*, so the element can never be re-inked by a
+   later rule in the same cascade layer. */
+[class*="bg-gradient-to"] {
+  background-color: transparent;
+}
+
+[data-theme="dark"] .site-header {
+  background-color: rgba(7, 20, 38, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.brand-lockup .brand-word {
+  color: #0b4fb3;
+}
+[data-theme="dark"] .brand-lockup .brand-word {
+  color: #eef5ff;
+}
+[data-theme="dark"] .brand-lockup .brand-word .text-teal-700 {
+  color: #ffa766;
 }

@@ -74,10 +74,8 @@ export default function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-8 border-t border-slate-900/[0.06] px-5 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <Link href="/" className="flex items-center gap-2.5" aria-label="سفرینو — صفحهٔ اصلی">
-            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-900/[0.06]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/safarino-mark-96.png" alt="" width={26} height={26} className="h-6 w-6 object-contain" />
-            </span>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/mark-96.png" alt="" width={34} height={34} className="h-[34px] w-[34px] object-contain" />
             <span className="flex flex-col leading-none">
               <b className="text-base font-black text-slate-900">سفرینو</b>
               <small className="mt-0.5 text-[10px] font-bold tracking-[0.22em] text-cyan-700">PLAN · GO · EXPERIENCE</small>

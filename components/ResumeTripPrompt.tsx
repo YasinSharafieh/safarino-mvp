@@ -86,14 +86,19 @@ export default function ResumeTripPrompt({ className = "" }: { className?: strin
   };
 
   return (
-    <section className={`glass relative overflow-hidden border-amber-300/30 p-4 sm:p-5 ${className}`} aria-label="سفر نیمه‌کارهٔ قبلی">
+    <section
+      className={`relative overflow-hidden rounded-2xl border border-teal-600/25 bg-white p-3.5 shadow-card sm:p-4 ${className}`}
+      aria-label="سفر نیمه‌کارهٔ قبلی"
+    >
+      {/* A warm edge, so the card reads as «your own trip» and not as an error. */}
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-1 bg-gradient-to-b from-teal-500 to-saffron-500" />
       <div className="flex flex-wrap items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-300/15 text-amber-700">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-teal-600/15">
           <CircleAlert className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
-          <b className="block text-sm font-black text-white">یک سفر نیمه‌کاره از قبل داری</b>
-          <p className="mt-1 text-[11px] leading-6 text-slate-300">
+          <b className="block text-[12.5px] font-black text-slate-900">یک سفر نیمه‌کاره از قبل داری</b>
+          <p className="mt-1 text-[11px] leading-6 text-slate-600">
             {saved.destination ? `مقصد ${saved.destination}` : "مقصدت انتخاب شده"}
             {saved.origin ? ` از ${saved.origin}` : ""}
             {saved.departureDate ? ` · تاریخ ${formatJalaliDate(saved.departureDate)}` : ""}
@@ -110,7 +115,7 @@ export default function ResumeTripPrompt({ className = "" }: { className?: strin
               <Trash2 className="h-3.5 w-3.5" />
               سفر تازه را از صفر شروع کن
             </button>
-            <button type="button" onClick={dismiss} className="inline-flex items-center gap-1 px-2 py-2.5 text-[10.5px] font-bold text-slate-400 hover:text-white">
+            <button type="button" onClick={dismiss} className="inline-flex items-center gap-1 px-2 py-2.5 text-[10.5px] font-bold text-slate-500 hover:text-cyan-700">
               <RotateCcw className="h-3 w-3" />
               فعلاً نمی‌خواهم تصمیم بگیرم
             </button>

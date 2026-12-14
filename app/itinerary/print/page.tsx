@@ -173,7 +173,7 @@ export default function ItineraryPrintPage() {
     <main id="main" dir="rtl" className="min-h-screen bg-slate-100 pb-16 print:bg-white print:pb-0">
       {/* The print sheet is still part of the site: the way home is one tap away. */}
       <div className="print:hidden">
-        <div className="bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)] px-4 pb-4 pt-6 sm:px-6">
+        <div className="page-sky px-4 pb-4 pt-6 sm:px-6">
           <SiteHeader minimal />
         </div>
       </div>

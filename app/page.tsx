@@ -21,6 +21,7 @@ import {
   Wallet,
 } from "lucide-react";
 import SnapshotKeeper from "@/components/SnapshotKeeper";
+import SiteHeader from "@/components/SiteHeader";
 import ResumeTripPrompt from "@/components/ResumeTripPrompt";
 import BrandMark from "@/components/BrandMark";
 import InViewMount from "@/components/visual/InViewMount";
@@ -111,6 +112,10 @@ export default function HomePage() {
     <main id="main" className="relative">
       <SnapshotKeeper />
 
+      {/* The same bar as every other page — here it floats on the photograph,
+          which is why it is the first element and the hero sits beneath it. */}
+      <SiteHeader />
+
       {/* ============================================================ hero */}
       <section className="on-media relative overflow-hidden">
         {/* The photograph carries the mood; the gradient keeps white type legible. */}
@@ -130,7 +135,7 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-t from-[#04101f]/95 via-[#062a5c]/80 to-[#0b4fb3]/65" />
         </div>
 
-        <div className="mx-auto max-w-6xl px-5 pb-10 pt-10 sm:pb-14 sm:pt-16">
+        <div className="mx-auto max-w-6xl px-5 pb-10 pt-8 sm:pb-14 sm:pt-12">
           <div className="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="text-center lg:text-right">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1 text-[10.5px] font-black text-white backdrop-blur">
@@ -203,15 +208,37 @@ export default function HomePage() {
               </ul>
             </div>
 
-            {/* the mark, big, over the photo — the brand is the first image */}
-            <div className="relative hidden justify-center lg:flex">
-              <div className="pointer-events-none absolute inset-0 rounded-[2rem] bg-white/10 backdrop-blur-sm" />
-              <div className="relative grid place-items-center rounded-[2rem] border border-white/25 bg-white/90 p-6 shadow-[0_30px_80px_-30px_rgba(4,16,31,0.9)]">
-                <BrandMark size={192} priority />
-                <b className="mt-3 block text-center text-[15px] font-black !text-cyan-800">
-                  سفری<span className="text-teal-500">نو</span>
+            {/*
+              The mark, standing on the photograph — no white frame.
+
+              A white card around a blue mark, on a blue page, read as a sticker
+              someone forgot to remove. Here the mark sits on the photo itself,
+              inside a hairline of light, with the flight path of the paper plane
+              drawn as the line that connects the two halves of the hero: the
+              road (left) and the question (right).
+            */}
+            <div className="relative hidden items-center justify-center lg:flex">
+              {/* the halo: the mark is lit, not boxed */}
+              <span
+                aria-hidden
+                className="absolute h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.28),transparent_68%)] blur-xl"
+              />
+              {/* the flight path, drawn from the plane's nose towards the search */}
+              <svg
+                aria-hidden
+                viewBox="0 0 240 120"
+                className="pointer-events-none absolute -right-6 top-1/2 h-24 w-52 -translate-y-1/2 text-white/45"
+                fill="none"
+              >
+                <path d="M4 96 C 60 78, 96 44, 232 16" stroke="currentColor" strokeWidth="1.6" strokeDasharray="7 9" strokeLinecap="round" />
+                <circle cx="4" cy="96" r="3.2" fill="#ff6b18" />
+              </svg>
+              <div className="relative">
+                <BrandMark size={232} priority className="drop-shadow-[0_22px_40px_rgba(4,16,31,0.55)]" />
+                <b className="mt-1 block text-center text-[17px] font-black text-white drop-shadow-[0_4px_18px_rgba(4,16,31,0.7)]">
+                  سفری<span className="text-turquoise-400">نو</span>
                 </b>
-                <small className="mt-1 block text-center text-[9px] font-bold tracking-[0.3em] !text-slate-400">
+                <small className="mt-1 block text-center text-[9px] font-bold tracking-[0.34em] text-white/70">
                   PLAN · GO · EXPERIENCE
                 </small>
               </div>

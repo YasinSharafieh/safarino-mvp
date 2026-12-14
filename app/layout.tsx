@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { TravelProvider } from "./context/TravelContext";
 import ServiceWorkerRegistrar from "@/components/ServiceWorkerRegistrar";
 import TripCompanion from "@/components/visual/LazyCompanion";
-import TripStatus from "@/components/TripStatus";
 import InsideNavigationWatcher from "@/components/InsideNavigationWatcher";
 import Reveal from "@/components/visual/Reveal";
 import ScrollProgress from "@/components/visual/ScrollProgress";
@@ -109,8 +108,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <TravelProvider>
           {/* Distinguishes «رفرش» from «رفتن به صفحهٔ دیگر» — one place, one listener. */}
           <InsideNavigationWatcher />
-          {/* «کجای سفری؟» — one bar, on every phase, built from the shared trip. */}
-          <TripStatus />
+          {/* «کجای سفری؟» is mounted inside SiteHeader, so it sits directly under
+              the bar it belongs to on every page instead of above it. */}
           {children}
           {/* The orb lives outside every page, so it follows the traveller everywhere. */}
           <TripCompanion />
