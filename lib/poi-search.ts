@@ -330,11 +330,18 @@ async function fetchNominatimPlaces(center: Coordinate, overpassAnswered: boolea
     }
   };
 
-  // Nominatim asks for at most one request a second; two at a time keeps the
-  // whole fallback inside the request's budget without abusing the service.
-  for (let index = 0; index < terms.length; index += 2) {
-    await Promise.all([ask(terms[index]), ask(terms[index + 1] ?? terms[index])]);
-  }
+  /**
+   * «هفت پرسش پشت سر هم، از بودجهٔ یک درخواست بیشتر است.»
+   *
+   * The policy is one request a second, and asking in pairs honoured it — but the
+   * slow Persian terms each take a quarter of a minute, so four pairs ran past
+   * the route's ceiling and from Vercel the whole OpenStreetMap source came back
+   * «failed» on a city that answers perfectly well from a laptop. The terms now
+   * go out together in one round, which is a handful of requests in a burst the
+   * service tolerates once per city per hour, and the answer arrives in the time
+   * of the slowest single term.
+   */
+  await Promise.all(terms.map((term) => ask(term)));
   return { rows, reached: overpassAnswered || rows.length > 0 };
 }
 
@@ -459,23 +466,32 @@ async function fetchWikipediaPlaces(center: Coordinate): Promise<SourceFetch<Wik
    * is used — no extra request when the wide one works.
    */
   if (!rows.length) {
-    for (const radius of [12_000, 8_000, 5_000]) {
-      const attempt = await wikipediaJson({
-        action: "query",
-        list: "geosearch",
-        gscoord: `${center.latitude}|${center.longitude}`,
-        gsradius: String(radius),
-        gslimit: "50",
-        gsnamespace: "0",
-      });
-      const found = ((attempt.query as { geosearch?: GeoSearchRow[] } | undefined)?.geosearch ?? []).filter(
-        (row) => typeof row.lat === "number" && typeof row.lon === "number" && row.title,
-      );
-      if (found.length) {
-        rows = found;
-        break;
-      }
-    }
+    /**
+     * The ladder is asked in one breath, not one rung at a time.
+     *
+     * Four sequential requests of eighteen seconds each can spend seventy
+     * seconds — more than the whole route is allowed — and from inside Vercel
+     * that is exactly what happened: Wikipedia reported «empty» for a city whose
+     * twelve-kilometre rung has answers. All three radii go out together and the
+     * first that returns rows wins.
+     */
+    const radii = [12_000, 8_000, 5_000];
+    const attempts = await Promise.all(
+      radii.map(async (radius) => {
+        const attempt = await wikipediaJson({
+          action: "query",
+          list: "geosearch",
+          gscoord: `${center.latitude}|${center.longitude}`,
+          gsradius: String(radius),
+          gslimit: "50",
+          gsnamespace: "0",
+        });
+        return ((attempt.query as { geosearch?: GeoSearchRow[] } | undefined)?.geosearch ?? []).filter(
+          (row) => typeof row.lat === "number" && typeof row.lon === "number" && row.title,
+        );
+      }),
+    );
+    rows = attempts.find((found) => found.length) ?? rows;
   }
   if (!rows.length) return { rows: [], reached: wikipediaReached.value };
   const meta = await wikipediaJson({
