@@ -197,6 +197,19 @@ out center tags 400;`;
 
 type SourceFetch<T> = { rows: T[]; reached: boolean };
 
+/**
+ * «چرا خالی؟» باید جواب داشته باشد.
+ *
+ * The site used to report only «failed» or «empty» for each source, which is the
+ * truth and not the reason: a 403, a 429, a DNS failure and a 7-second timeout
+ * all read the same. The reason travels with the answer as `diagnostics` so the
+ * live site can be interrogated instead of guessed at.
+ */
+const sourceNotes: Record<string, string> = {};
+function note(key: string, value: string) {
+  sourceNotes[key] = value;
+}
+
 async function fetchOverpass(center: Coordinate): Promise<SourceFetch<OverpassTagged>> {
   const query = overpassQuery(center);
   // Both mirrors are asked at the same time with a short deadline: this source is
@@ -211,7 +224,10 @@ async function fetchOverpass(center: Coordinate): Promise<SourceFetch<OverpassTa
           signal: AbortSignal.timeout(7_000),
           cache: "no-store",
         });
-        if (!response.ok) return { rows: [], reached: false };
+        if (!response.ok) {
+          note("overpass", `http_${response.status}`);
+          return { rows: [], reached: false };
+        }
         /**
          * A mirror can answer 200 with an HTML error page. Parsing it as JSON
          * used to throw and count as «not reached» — correct — but the message
@@ -223,13 +239,16 @@ async function fetchOverpass(center: Coordinate): Promise<SourceFetch<OverpassTa
         try {
           payload = JSON.parse(text) as { elements?: OverpassTagged[]; remark?: string };
         } catch {
+          note("overpass", "not_json");
           return { rows: [], reached: false };
         }
         if (payload.remark && /error|timeout|out of memory/i.test(payload.remark)) {
+          note("overpass", payload.remark.slice(0, 80));
           return { rows: [], reached: false };
         }
         return { rows: Array.isArray(payload.elements) ? payload.elements : [], reached: true };
-      } catch {
+      } catch (error) {
+        note("overpass", `fetch:${(error as Error)?.name || "error"}`);
         return { rows: [], reached: false };
       }
     }),
@@ -394,7 +413,11 @@ SELECT ?item ?label ?coord ?kindLabel (COUNT(?sl) AS ?links) WHERE {
       signal: AbortSignal.timeout(25_000),
       cache: "no-store",
     });
-    if (!response.ok) return { rows: [], reached: false };
+    if (!response.ok) {
+      note("wikidataMirror", `http_${response.status}`);
+      return { rows: [], reached: false };
+    }
+    note("wikidataMirror", "ok");
     const payload = (await response.json()) as { results?: { bindings?: Record<string, { value?: string }>[] } };
     const rows: WikidataRow[] = (payload.results?.bindings ?? []).map((raw) => ({
       item: { value: raw.item?.value ?? "" },
@@ -416,7 +439,10 @@ async function fetchFamousPlaces(center: Coordinate, minLinks = 3): Promise<Sour
       signal: AbortSignal.timeout(25_000),
       cache: "no-store",
     });
-    if (!response.ok) return { rows: [], reached: false };
+    if (!response.ok) {
+      note("wikidata", `http_${response.status}`);
+      return { rows: [], reached: false };
+    }
     const payload = (await response.json()) as { results?: { bindings?: WikidataRow[] } };
     return { rows: Array.isArray(payload.results?.bindings) ? payload.results.bindings : [], reached: true };
   } catch {
@@ -433,10 +459,15 @@ async function wikipediaJson(params: Record<string, string>): Promise<Record<str
       signal: AbortSignal.timeout(18_000),
       cache: "no-store",
     });
-    if (!response.ok) return {};
+    if (!response.ok) {
+      note("wikipedia", `http_${response.status}`);
+      return {};
+    }
     wikipediaReached.value = true;
+    note("wikipedia", "ok");
     return (await response.json()) as Record<string, unknown>;
-  } catch {
+  } catch (error) {
+    note("wikipedia", `fetch:${(error as Error)?.name || "error"}`);
     return {};
   }
 }
@@ -581,7 +612,7 @@ function poisNote(count: number, states: Record<string, SourceState>): string {
   return silent.length ? `${head} ${silent.join(" و ")} در این بررسی پاسخ نداد.` : head;
 }
 
-export async function searchCityPois(city: string, limit = 24): Promise<PoiSearchResult> {
+export async function searchCityPois(city: string, limit = 24): Promise<PoiSearchResult & { diagnostics?: Record<string, string> }> {
   const center = cityCoordinate(city) ?? await resolveCityCoordinateFromWikipedia(city);
   if (!center) {
     return {
@@ -602,6 +633,7 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
   }
 
   wikipediaReached.value = false;
+  for (const key of Object.keys(sourceNotes)) delete sourceNotes[key];
   /**
    * Wikidata's own endpoint comes first; when it refuses us (429 from the shared
    * server address) the same question goes to the mirror — otherwise a city's
@@ -765,12 +797,13 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
     if (pois.length >= target) break;
   }
 
-  const result: PoiSearchResult & { pois: PoiWithMeta[] } = {
+  const result: PoiSearchResult & { pois: PoiWithMeta[]; diagnostics: Record<string, string> } = {
     city,
     latitude: center.latitude,
     longitude: center.longitude,
     pois,
     poisWithArticle: pois.filter((poi) => poi.wikipediaUrl).length,
+    diagnostics: { ...sourceNotes },
     sources: {
       openstreetmap: sourceState(overpassRows.length, overpass.reached),
       wikidata: sourceState(famousRows.length, famous.reached),
