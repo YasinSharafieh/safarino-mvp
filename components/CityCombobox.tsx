@@ -15,9 +15,18 @@ type Props = {
   cities: IranianCity[];
   placeholder: string;
   onChange: (city: IranianCity) => void;
+  /**
+   * «برچسب کنارِ فیلد، وقتی خودِ صفحه برچسبش را نوشته.»
+   *
+   * The plan page sits its fields in a grid whose own headings are ten-pixel
+   * captions; a combobox that printed a second, bolder label above the same word
+   * made the row twice as tall as the budget beside it. `hideLabel` keeps the
+   * accessible name and drops the visible duplicate.
+   */
+  hideLabel?: boolean;
 };
 
-export default function CityCombobox({ label, value, cities, placeholder, onChange }: Props) {
+export default function CityCombobox({ label, value, cities, placeholder, onChange, hideLabel = false }: Props) {
   const selected = resolveIranianCity(value);
   const [query, setQuery] = useState(selected?.name || value);
   const [open, setOpen] = useState(false);
@@ -45,7 +54,7 @@ export default function CityCombobox({ label, value, cities, placeholder, onChan
 
   return (
     <div className="relative">
-      <span className="mb-2 block text-xs font-black text-slate-700">{label}</span>
+      <span className={hideLabel ? "sr-only" : "mb-2 block text-xs font-black text-slate-700"}>{label}</span>
       <div className={`flex min-h-14 items-center gap-2 rounded-2xl border bg-white px-3 transition ${open ? "border-cyan-500/60 shadow-glow ring-2 ring-cyan-500/15" : "border-slate-900/10"}`}>
         <MapPin className="h-4 w-4 shrink-0 text-cyan-700" />
         <input

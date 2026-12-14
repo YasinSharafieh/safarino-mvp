@@ -813,7 +813,13 @@ function TransportPageContent() {
             <SceneBanner
               scene="hero"
               eyebrow={<><Sparkles className="h-3.5 w-3.5" /> مرحلهٔ دوم: حمل‌ونقل</>}
-              title={travelData.destination ? `${travelData.origin || "مبدأ"} به ${travelData.destination}` : "راهِ رسیدن، انتخاب توست"}
+              title={
+                travelData.origin && travelData.destination
+                  ? `${travelData.origin} به ${travelData.destination}`
+                  : travelData.destination
+                    ? `سفر به ${travelData.destination}`
+                    : "راهِ رسیدن، انتخاب توست"
+              }
               subtitle="قطار، اتوبوس، هواپیما یا ماشین خودت — بلیت واقعی با قیمت و ساعت، و رفت و برگشت کاملاً جدا از هم."
             />
           </div>
@@ -827,7 +833,15 @@ function TransportPageContent() {
                     مرحلهٔ دوم: حمل‌ونقل
                   </span>
                   <span>
-                    بلیت {travelData.origin || "مبدأ"} به {travelData.destination || "مقصد"}
+                    {/* Only a route that is real gets named: «بلیت رشت به مقصد» was
+                        a sentence with a hole in it. */}
+                    {travelData.origin && travelData.destination
+                      ? `بلیت ${travelData.origin} به ${travelData.destination}`
+                      : travelData.destination
+                        ? `بلیت تا ${travelData.destination}`
+                        : travelData.origin
+                          ? `بلیت از ${travelData.origin}`
+                          : "بلیت سفر"}
                   </span>
                 </h1>
                 <span className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px]">

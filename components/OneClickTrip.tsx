@@ -173,7 +173,8 @@ export default function OneClickTrip({ className = "" }: { className?: string })
             <ul className="grid gap-1.5 text-[10.5px] text-slate-200 sm:grid-cols-2">
               <li>
                 <b className="text-slate-400">مسیر: </b>
-                {plan.origin} → {plan.destination}
+                {/* An unknown origin reads «از شهر خودت», never an invented city. */}
+                {plan.origin ? `${plan.origin} → ${plan.destination}` : `از شهر خودت → ${plan.destination}`}
               </li>
               <li>
                 <b className="text-slate-400">مدت: </b>

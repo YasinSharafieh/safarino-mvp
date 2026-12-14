@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import JalaliRangeCalendar from "@/components/JalaliRangeCalendar";
-import { addDaysToIso, formatJalaliDate, todayIso } from "@/lib/jalali";
+import { addDaysToIso, formatJalaliDate, toPersianDigits, todayIso } from "@/lib/jalali";
 import {
   ArrowLeft,
   ArrowRight,
@@ -777,13 +777,28 @@ export default function TravelQuiz() {
                       </span>
                       <span className="mt-2 flex items-center gap-2 rounded-xl border border-slate-900/10 bg-white px-3 py-2 focus-within:border-cyan-500/60">
                         <input
-                          dir="ltr"
-                          type="number"
-                          min={3}
-                          max={300}
-                          step={1}
-                          value={budgetMillions}
-                          onChange={(event) => setBudgetMillions(Math.min(300, Math.max(3, Math.round(Number(event.target.value) || 3))))}
+                          dir="rtl"
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9٠-٩۰-۹]*"
+                          value={toPersianDigits(budgetMillions)}
+                          onChange={(event) => {
+                            /**
+                             * «رقم فارسی، همان‌طور که در بقیهٔ صفحه نوشته می‌شود.»
+                             *
+                             * The budget box was a number input, so it printed Latin
+                             * digits in the middle of a Persian sentence — the one
+                             * Latin number on a page of Persian ones. A text field
+                             * shows and reads Persian digits, while accepting whatever
+                             * the phone's keyboard produces (both digit sets) and
+                             * storing a plain number underneath.
+                             */
+                            const raw = event.target.value.replace(/[^0-9٠-٩۰-۹]/g, "");
+                            const latin = raw.replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)))
+                              .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+                            const next = Number(latin);
+                            setBudgetMillions(Number.isFinite(next) && next > 0 ? Math.min(300, Math.max(3, Math.round(next))) : 3);
+                          }}
                           aria-label="بودجهٔ کل سفر به میلیون تومان"
                           className="w-24 bg-transparent text-center text-base font-black text-slate-900 outline-none"
                         />
@@ -1086,6 +1101,30 @@ export default function TravelQuiz() {
                         <LoaderCircle className="h-3 w-3 animate-spin" />
                         پاسخ‌ها خوانده می‌شود؛ داشتیم شهرها را با بودجه‌ات می‌سنجیدیم…
                       </p>
+                    ) : null}
+                    {/*
+                      «مبدأ کجاست؟» باید روی نتیجه هم پیدا باشد.
+                      The result screen names the cities but never said where the
+                      traveller sets out from, so a suggestion read as if it came
+                      from nowhere — and the next page had to guess. It is stated
+                      here, with the same control that changes it.
+                    */}
+                    {originCity ? (
+                      <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[10.5px] text-slate-600">
+                        <span>از</span>
+                        <b className="font-black text-slate-900">{originCity}</b>
+                        <span>راه می‌افتی؛</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowResult(false);
+                            setStep(moneyStep);
+                          }}
+                          className="rounded-full border border-cyan-500/30 bg-white px-2.5 py-1 text-[10.5px] font-bold text-cyan-800 transition hover:border-cyan-500/60 hover:bg-cyan-50"
+                        >
+                          تغییر مبدأ
+                        </button>
+                      </div>
                     ) : null}
                     {described ? (
                       <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">

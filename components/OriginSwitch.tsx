@@ -87,7 +87,11 @@ export default function OriginSwitch() {
       <ArrowLeft className="hidden h-3 w-3 shrink-0 text-slate-500 sm:block" />
       <span className="hidden shrink-0 text-slate-400 sm:block">به</span>
       <b className={`max-w-[5.5rem] truncate sm:max-w-none ${destination ? "text-cyan-700" : "text-amber-700/90"}`}>
-        <span className="sm:hidden">{(origin || "مبدأ").slice(0, 10)} ← </span>
+        {/*
+          On a phone the origin is only printed when it exists. «مبدأ ← انتخاب
+          نشده» was two placeholders in one breath and told the traveller nothing.
+        */}
+        {origin ? <span className="sm:hidden">{origin.slice(0, 10)} ← </span> : null}
         {destination || "انتخاب نشده"}
       </b>
       {travelData.departureDate ? (

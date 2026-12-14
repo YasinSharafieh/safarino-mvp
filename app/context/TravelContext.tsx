@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
+import { detectBrowserCity, readSavedOrigin, saveOrigin } from "@/lib/visitor-city";
+import { isKnownIranianCity } from "@/lib/start-flow";
 
 export type TravelData = {
   origin: string;
@@ -33,8 +35,18 @@ type TravelContextValue = {
 };
 
 const STORAGE_KEY = "safarino-travel-data-v1";
+/**
+ * «مبدأ را از خودِ دستگاه بردار، نه از عادتِ کد.»
+ *
+ * The initial state used Tehran, so before anything was read from storage or
+ * from the browser's location the whole site already believed the traveller was
+ * in Tehran — and a page that rendered during that instant said so. The origin
+ * now starts empty, is filled from the saved trip, then from the device's
+ * location (see `lib/visitor-city.ts`), and only ever names a city that is real
+ * and really selected.
+ */
 const INITIAL_DATA: TravelData = {
-  origin: "تهران",
+  origin: "",
   destination: "",
   budget: 15,
   days: 3,
@@ -139,6 +151,36 @@ export function TravelProvider({ children }: { children: ReactNode }) {
       };
     });
   }, [isHydrated, travelData.departureDate, travelData.returnDate, setTravelData]);
+
+  /**
+   * «اگر مبدأ را از قبل ندانیم، از دستگاه می‌پرسیم — یک بار.»
+   *
+   * The site runs on a phone in a pocket, and the traveller should not have to
+   * type the city they are sitting in. The browser's location is asked once,
+   * only when nothing is stored yet, and the answer is remembered on this device
+   * only. A refusal, a timeout or a city we do not know all leave the origin
+   * empty — the site then asks instead of guessing, which is the point.
+   */
+  useEffect(() => {
+    if (!isHydrated) return;
+    if (travelData.origin && travelData.origin.trim()) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const saved = readSavedOrigin();
+        const city = saved || (await detectBrowserCity());
+        if (cancelled || !city) return;
+        if (!isKnownIranianCity(city)) return;
+        setTravelData((current) => (current.origin && current.origin.trim() ? current : { ...current, origin: city }));
+        saveOrigin(city);
+      } catch {
+        // Location is a convenience; the origin field stays empty and editable.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isHydrated, travelData.origin, setTravelData]);
 
   const resetTravelData = useCallback(() => {
     setTravelData(INITIAL_DATA);

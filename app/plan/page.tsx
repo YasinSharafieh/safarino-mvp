@@ -39,6 +39,8 @@ import ProviderBadge from "@/components/ProviderBadge";
 import type { AccommodationProvider } from "@/lib/accommodation-types";
 import { formatJalaliDate } from "@/lib/jalali";
 import { sameCityName } from "@/lib/city-match";
+import CityCombobox from "@/components/CityCombobox";
+import { orderedTravelCities } from "@/lib/start-flow";
 import { useTravel } from "../context/TravelContext";
 import PlaceCard from "@/components/PlaceCard";
 import PlaceToolbar from "@/components/PlaceToolbar";
@@ -277,6 +279,8 @@ export default function PlanPage() {
    * trip nobody had planned. They are filled from the shared trip in the effect
    * below, which is the only source of truth for where a traveller is going.
    */
+  /** Every real Iranian city for the origin/destination list, as in step one. */
+  const planCities = useMemo(() => orderedTravelCities(), []);
   const [origin, setOrigin] = useState("");
   const [destination, setDestination] = useState("");
   const [budget, setBudget] = useState(15_000_000);
@@ -1135,8 +1139,44 @@ export default function PlanPage() {
           </div>
 
           <section className="glass mt-4 grid gap-3 p-4 print:hidden sm:grid-cols-2 lg:grid-cols-4">
-            <label><span className="mb-1.5 block text-[10px] text-slate-500">مبدأ</span><input value={origin} onChange={(event) => setOrigin(event.target.value)} className="field !py-2.5" /></label>
-            <label><span className="mb-1.5 block text-[10px] text-slate-500">مقصد</span><input value={destination} onChange={(event) => setDestination(event.target.value)} className="field !py-2.5" /></label>
+            {/* The captions above these fields are this section's own. */}
+            {/*
+              «همان لیستی که در مرحلهٔ اول بود.»
+              These two fields were free text, so the plan could be built for a
+              spelling that is not a city at all — «رشتtt» — and the trip it
+              described then disagreed with its own title. They are the same
+              searchable list of real Iranian cities the first step uses, and a
+              change here is written back into the shared trip so every page
+              follows it.
+            */}
+            <div>
+              <span className="mb-1.5 block text-[10px] text-slate-500">مبدأ</span>
+            <CityCombobox
+              label="مبدأ"
+              hideLabel
+              value={origin}
+              cities={planCities}
+              placeholder="شهر مبدأ را انتخاب کن"
+              onChange={(city) => {
+                setOrigin(city.name);
+                setTravelData((current) => ({ ...current, origin: city.name }));
+              }}
+            />
+            </div>
+            <div>
+              <span className="mb-1.5 block text-[10px] text-slate-500">مقصد</span>
+            <CityCombobox
+              label="مقصد"
+              hideLabel
+              value={destination}
+              cities={planCities.filter((city) => !sameCityName(city.name, origin))}
+              placeholder="شهر مقصد را انتخاب کن"
+              onChange={(city) => {
+                setDestination(city.name);
+                setTravelData((current) => ({ ...current, destination: city.name }));
+              }}
+            />
+            </div>
             {/*
               The budget used to be editable in two places on this very page: the
               shared control above and this field. Two controls for one number let

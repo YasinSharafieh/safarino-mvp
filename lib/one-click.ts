@@ -162,7 +162,17 @@ export type OneClickPlan = {
 };
 
 export function localProposal(parsed: ParsedTrip, fallbackOrigin: string): OneClickPlan {
-  const origin = parsed.origin || fallbackOrigin || "تهران";
+  /**
+   * «مبدأ را از خودِ آدم بپرس، نه از عادتِ کد.»
+   *
+   * The chain ended in a hard-coded تهران, so a traveller in Rasht who wrote
+   * «۴ روز کنار دریا» was quietly told they were leaving from Tehran — the very
+   * mistake this round is about. The sentence comes first, then the city the
+   * device reported, and the last resort is the city the sentence's own mood
+   * points at, never an invented capital. When nothing at all is known the
+   * origin is left empty and the caller asks; `assumed` says so out loud.
+   */
+  const origin = parsed.origin || fallbackOrigin || "";
   // A trip to the city you are already in is not a suggestion.
   const candidates = candidateCities(parsed.moods).filter((city) => city.name !== origin);
   const pool = candidates.length ? candidates : candidateCities(parsed.moods, 12).filter((city) => city.name !== origin);
@@ -172,6 +182,7 @@ export function localProposal(parsed: ParsedTrip, fallbackOrigin: string): OneCl
   if (!parsed.travelers) assumed.push("تعداد نفرات را ۲ نفر گذاشتم.");
   if (!parsed.budgetMillions) assumed.push("بودجه را ۲۰ میلیون تومان گذاشتم.");
   if (!parsed.destination) assumed.push(`مقصد را از میان شهرهای واقعی «${chosen.name}» گذاشتم.`);
+  if (!origin) assumed.push("مبدأ را ننوشتی؛ شهر مبدأ را از شهر خودت پر کن.");
   const budget = Math.min(MAX_BUDGET_MILLIONS, Math.max(MIN_BUDGET_MILLIONS, parsed.budgetMillions || 20));
   return {
     origin,
