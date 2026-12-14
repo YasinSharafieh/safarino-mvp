@@ -102,7 +102,11 @@ export default function ModeChooser({ mode, onChoose, budgetMillions: _budgetMil
                   : "border-slate-900/[0.07] bg-white hover:-translate-y-0.5 hover:border-cyan-500/40 hover:shadow-card"
               }`}
             >
-              <div className={`pointer-events-none absolute inset-0 bg-gradient-to-bl ${option.accent} opacity-70`} />
+              {/* A tint of the mode's own hue, never a paint over the card: at 70% these
+                gradients were a blue wash thick enough to drown the dark ink, so the
+                button read as an empty blue box. A tenth of the colour is enough to
+                tell four modes apart, and every word on the card stays legible. */}
+              <div className={`pointer-events-none absolute inset-0 bg-gradient-to-bl ${option.accent} opacity-25`} />
               <div className="relative">
                 <div className="flex items-start justify-between">
                   <span className={`grid h-10 w-10 place-items-center rounded-xl border transition ${isSelected ? "border-cyan-600 bg-cyan-600 text-white" : "border-slate-900/10 bg-slate-50 text-cyan-700"}`}>
