@@ -95,7 +95,7 @@ export default function SiteHeader({
             {!isHome ? (
               <Link
                 href="/"
-                className="grid h-9 w-9 place-items-center rounded-xl border border-slate-900/10 bg-white text-slate-500 transition hover:border-cyan-500/40 hover:text-cyan-700"
+                className="hidden h-9 w-9 place-items-center rounded-xl border border-slate-900/10 bg-white text-slate-500 transition hover:border-cyan-500/40 hover:text-cyan-700 sm:grid"
                 aria-label="بازگشت به صفحهٔ اصلی"
               >
                 <Home className="h-4 w-4" />

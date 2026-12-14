@@ -69,7 +69,8 @@ export default function TravelSteps({
               <a
                 href={step.href}
                 aria-current={isActive ? "step" : undefined}
-                title={step.promise}
+                title={`${step.number}. ${step.label} — ${step.promise}`}
+                aria-label={`${step.number}. ${step.label}`}
                 className={`flex h-full items-center justify-center gap-1.5 rounded-xl border px-1 py-2.5 text-center transition sm:gap-2.5 sm:px-2 ${
                   isActive
                     ? "border-cyan-600 bg-cyan-600 text-white shadow-glow"
@@ -89,7 +90,9 @@ export default function TravelSteps({
                 >
                   {isComplete && !isActive ? <Check className="h-3.5 w-3.5" /> : step.number}
                 </span>
-                <span className="min-w-0 truncate text-[10.5px] font-bold sm:text-[11px]">{step.label}</span>
+                {/* On a phone the number and the tick carry the step; the label would be
+                    truncated to three letters, which is worse than no label. */}
+                <span className="hidden min-w-0 truncate text-[10.5px] font-bold sm:inline sm:text-[11px]">{step.label}</span>
               </a>
             </li>
           );

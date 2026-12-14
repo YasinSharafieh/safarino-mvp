@@ -180,9 +180,9 @@ export default function TripStatus({ className = "" }: { className?: string }) {
             aria-expanded={open}
             aria-label={open ? "بستن جزئیات سفر" : "جزئیات سفر"}
             title="جزئیات سفر"
-            className="flex shrink-0 items-center gap-0.5 rounded-full border border-slate-900/10 bg-white px-2 py-1 text-[10.5px] font-bold text-slate-700 transition hover:border-cyan-500/40 hover:text-cyan-700"
+            className="hidden shrink-0 items-center gap-0.5 rounded-full border border-slate-900/10 bg-white px-2 py-1 text-[10.5px] font-bold text-slate-700 transition hover:border-cyan-500/40 hover:text-cyan-700 sm:flex"
           >
-            <span className="hidden sm:inline">جزئیات</span>
+            جزئیات
             <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
           </button>
         </div>
