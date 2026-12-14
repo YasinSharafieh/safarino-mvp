@@ -757,7 +757,7 @@ select.field-sm {
   height: 6px;
   flex: 1 1 0;
   border-radius: 999px;
-  background: rgba(12, 27, 51, 0.1);
+  background: var(--line);
   overflow: hidden;
 }
 
