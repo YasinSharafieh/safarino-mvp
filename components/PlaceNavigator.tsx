@@ -143,7 +143,7 @@ export default function PlaceNavigator({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`مسیریابی با نشان تا ${place.name}`}
-        className={`group/nav flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-400/25 bg-cyan-400/10 font-extrabold text-cyan-100 transition hover:border-cyan-300/50 hover:bg-cyan-400/20 ${compact ? "px-2 py-1.5 text-[10px]" : "px-3 py-2 text-[11px]"}`}
+        className={`group/nav flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-50 font-extrabold text-cyan-800 transition hover:border-cyan-300/50 hover:bg-cyan-100 ${compact ? "px-2 py-1.5 text-[10px]" : "px-3 py-2 text-[11px]"}`}
       >
         <Navigation className="h-3.5 w-3.5 transition group-hover/nav:-rotate-12" />
         مسیریابی با نشان
@@ -153,7 +153,7 @@ export default function PlaceNavigator({
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-slate-100 p-0 backdrop-blur-sm sm:items-center sm:p-6"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -173,10 +173,10 @@ export default function PlaceNavigator({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">مسیریاب نشان</span>
+                  <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">مسیریاب نشان</span>
                   <h3 className="mt-2 truncate text-lg font-black text-white">{place.name}</h3>
                   <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-400">
-                    {place.category ? <span className="rounded-md bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">{place.category}</span> : null}
+                    {place.category ? <span className="rounded-md bg-cyan-50 px-1.5 py-0.5 text-cyan-700">{place.category}</span> : null}
                     {place.address ? <span className="truncate">{place.address}</span> : null}
                   </p>
                 </div>
@@ -188,28 +188,28 @@ export default function PlaceNavigator({
               {/* Where the trip starts */}
               <div className="mt-4 grid gap-2 rounded-2xl border border-white/10 bg-white/[0.03] p-3">
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-400/15 text-[10px] font-black text-emerald-300">م</span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald-400/15 text-[10px] font-black text-emerald-600">م</span>
                   <span className="min-w-0 flex-1 truncate text-slate-200">{startLabel || "مبدأ هنوز مشخص نیست"}</span>
                   <button
                     type="button"
                     onClick={locate}
-                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-cyan-200 transition hover:bg-white/10"
+                    className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10px] font-bold text-cyan-700 transition hover:bg-white/10"
                   >
                     {phase === "locating" ? <LoaderCircle className="h-3 w-3 animate-spin" /> : <LocateFixed className="h-3 w-3" />}
                     موقعیت من
                   </button>
                 </div>
                 <div className="flex items-center gap-2 text-[11px]">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-200">ق</span>
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-700">ق</span>
                   <span className="min-w-0 flex-1 truncate text-slate-200">{place.name}</span>
                 </div>
-                {positionNote ? <p className="text-[10px] leading-5 text-amber-200/80">{positionNote}</p> : null}
+                {positionNote ? <p className="text-[10px] leading-5 text-amber-700/80">{positionNote}</p> : null}
               </div>
 
               {/* The measured route */}
               <div className="mt-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.06] p-3">
                 {phase === "routing" ? (
-                  <p className="flex items-center gap-2 text-[11px] text-cyan-100">
+                  <p className="flex items-center gap-2 text-[11px] text-cyan-800">
                     <LoaderCircle className="h-4 w-4 animate-spin" />
                     مسیر واقعی را از نشان می‌گیرم…
                   </p>
@@ -218,14 +218,14 @@ export default function PlaceNavigator({
                     <div className="flex flex-wrap items-center gap-2 text-[12px] font-black text-white">
                       <span className="rounded-lg bg-white/10 px-2 py-1">{formatNumber(route.distanceKm)} کیلومتر</span>
                       <span className="rounded-lg bg-white/10 px-2 py-1">≈ {formatNumber(route.durationMinutes)} دقیقه</span>
-                      <span className="rounded-md bg-cyan-400/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">با ترافیک زندهٔ نشان</span>
+                      <span className="rounded-md bg-cyan-400/15 px-1.5 py-0.5 text-[10px] font-bold text-cyan-700">با ترافیک زندهٔ نشان</span>
                     </div>
                     {route.steps.length ? (
                       <>
                         <button
                           type="button"
                           onClick={() => setShowSteps((value) => !value)}
-                          className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-cyan-200 underline-offset-4 hover:underline"
+                          className="mt-2 flex items-center gap-1.5 text-[10px] font-bold text-cyan-700 underline-offset-4 hover:underline"
                         >
                           <Route className="h-3.5 w-3.5" />
                           {showSteps ? "بستن مسیر گام‌به‌گام" : `دیدن مسیر گام‌به‌گام (${formatNumber(route.steps.length)} گام)`}
@@ -234,8 +234,8 @@ export default function PlaceNavigator({
                           {showSteps && (
                             <motion.ol initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="mt-2 space-y-1.5 overflow-hidden">
                               {route.steps.map((step, index) => (
-                                <li key={`${index}-${step.instruction.slice(0, 12)}`} className="flex items-start gap-2 rounded-xl bg-slate-950/30 p-2 text-[10px] leading-5 text-slate-300">
-                                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-200">{formatNumber(index + 1)}</span>
+                                <li key={`${index}-${step.instruction.slice(0, 12)}`} className="flex items-start gap-2 rounded-xl bg-slate-50 p-2 text-[10px] leading-5 text-slate-300">
+                                  <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-700">{formatNumber(index + 1)}</span>
                                   <span className="min-w-0 flex-1">
                                     {step.instruction}
                                     {step.distanceMeters > 0 ? <span className="mr-1 text-slate-500">· {formatMeters(step.distanceMeters)}</span> : null}
@@ -249,7 +249,7 @@ export default function PlaceNavigator({
                     ) : null}
                   </>
                 ) : (
-                  <p className="flex items-start gap-2 text-[10px] leading-6 text-amber-200/85">
+                  <p className="flex items-start gap-2 text-[10px] leading-6 text-amber-700/85">
                     <Compass className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                     {route?.status === "unavailable" ? route.message : "برای دیدن مسیر، دکمهٔ «موقعیت من» را بزنید."}
                   </p>
@@ -277,7 +277,7 @@ export default function PlaceNavigator({
                   onClick={copyLink}
                   className="flex items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2 text-[10px] font-bold text-slate-200 transition hover:bg-white/10"
                 >
-                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                   {copied ? "کپی شد" : "کپی لینک مسیر"}
                 </button>
                 <a
@@ -291,7 +291,7 @@ export default function PlaceNavigator({
                 </a>
               </div>
               {pinLink ? (
-                <a href={pinLink} target="_blank" rel="noreferrer noopener" className="mt-2 flex items-center justify-center gap-1.5 text-[10px] text-slate-500 underline-offset-4 hover:text-cyan-200 hover:underline">
+                <a href={pinLink} target="_blank" rel="noreferrer noopener" className="mt-2 flex items-center justify-center gap-1.5 text-[10px] text-slate-500 underline-offset-4 hover:text-cyan-700 hover:underline">
                   <Compass className="h-3.5 w-3.5" />
                   دیدن این نقطه روی نقشهٔ نشان
                 </a>

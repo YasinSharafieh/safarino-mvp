@@ -35,7 +35,7 @@ export default function ProviderBadge({
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-1 text-[10px] font-extrabold leading-none ${
-        inverse ? "border-white/20 bg-night-950/75 text-white backdrop-blur-md" : "border-white/10 bg-white/[0.055] text-slate-300"
+        inverse ? "border-white/20 bg-[#04101f]/75 text-white backdrop-blur-md" : "border-slate-900/10 bg-white text-slate-600"
       } ${className}`}
     >
       <ProviderMark provider={provider} />

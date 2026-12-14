@@ -24,10 +24,10 @@ import { tripCostBreakdown } from "@/lib/trip-costs";
 type WeatherLite = { code: number; minC: number | null; maxC: number | null; rainProbability: number | null };
 
 const TONE_STYLE: Record<CompanionTip["tone"], { ring: string; dot: string; title: string }> = {
-  alert: { ring: "border-rose-400/30 bg-rose-400/[0.08]", dot: "bg-rose-400", title: "text-rose-100" },
-  warn: { ring: "border-amber-400/30 bg-amber-400/[0.07]", dot: "bg-amber-400", title: "text-amber-100" },
-  good: { ring: "border-emerald-400/30 bg-emerald-400/[0.07]", dot: "bg-emerald-400", title: "text-emerald-100" },
-  info: { ring: "border-cyan-400/25 bg-cyan-400/[0.06]", dot: "bg-cyan-300", title: "text-cyan-100" },
+  alert: { ring: "border-rose-400/30 bg-rose-400/[0.08]", dot: "bg-rose-400", title: "text-rose-700" },
+  warn: { ring: "border-amber-400/30 bg-amber-400/[0.07]", dot: "bg-amber-400", title: "text-amber-700" },
+  good: { ring: "border-emerald-400/30 bg-emerald-400/[0.07]", dot: "bg-emerald-400", title: "text-emerald-700" },
+  info: { ring: "border-cyan-500/30 bg-cyan-400/[0.06]", dot: "bg-cyan-300", title: "text-cyan-800" },
 };
 
 function readStayCost(raw: unknown): number {
@@ -365,11 +365,11 @@ export default function TripCompanion() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 260, damping: 26 }}
-            className="mb-2 w-[min(90vw,330px)] overflow-hidden rounded-3xl border border-white/12 bg-[#0d0820]/95 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+            className="mb-2 w-[min(90vw,330px)] overflow-hidden rounded-3xl border border-white/12 bg-[#e8f1ff]/95 shadow-[0_20px_70px_rgba(0,0,0,0.55)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between gap-2 border-b border-white/10 bg-gradient-to-l from-violet-500/15 to-transparent px-3.5 py-2.5">
               <div className="flex items-center gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-xl bg-gradient-to-br from-violet-400 to-cyan-400 text-slate-950">
+                <span className="grid h-7 w-7 place-items-center rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-400 text-slate-950">
                   <Sparkles className="h-3.5 w-3.5" />
                 </span>
                 <div className="leading-tight">
@@ -395,7 +395,7 @@ export default function TripCompanion() {
             <div className="max-h-[58vh] space-y-2 overflow-y-auto p-3">
               {/* The greeting: who this is, and what it can help with. */}
               <div className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.06] p-2.5">
-                <p className="text-[10.5px] leading-6 text-cyan-50">
+                <p className="text-[10.5px] leading-6 text-cyan-800">
                   من دستیار سفرینو هستم؛ چطور کمکتون کنم؟
                 </p>
                 <p className="mt-1 text-[10.5px] leading-5 text-slate-300">
@@ -403,12 +403,12 @@ export default function TripCompanion() {
                 </p>
               </div>
               {/* «عکس بلیت را بخوان» — the companion's eyes. */}
-              <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-2.5">
+              <div className="rounded-2xl border border-cyan-500/30 bg-cyan-400/[0.06] p-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <b className="text-[10.5px] font-black text-cyan-100">عکس بلیت را بخوان</b>
-                  <span className="text-[10px] text-cyan-200/60">مبدأ، مقصد و تاریخ را خودم می‌گذارم</span>
+                  <b className="text-[10.5px] font-black text-cyan-800">عکس بلیت را بخوان</b>
+                  <span className="text-[10px] text-cyan-700/60">مبدأ، مقصد و تاریخ را خودم می‌گذارم</span>
                 </div>
-                <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-cyan-300/35 bg-slate-950/40 px-2 py-2 text-[10.5px] font-bold text-cyan-100 transition hover:bg-cyan-400/10">
+                <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-cyan-300/35 bg-slate-50 px-2 py-2 text-[10.5px] font-bold text-cyan-800 transition hover:bg-cyan-50">
                   {ticketBusy ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Camera className="h-3.5 w-3.5" />}
                   {ticketBusy ? "دارم می‌خوانم…" : "انتخاب عکس بلیت یا اسکرین‌شات"}
                   <input
@@ -422,9 +422,9 @@ export default function TripCompanion() {
                     }}
                   />
                 </label>
-                {ticketError ? <p className="mt-1 text-[10px] text-rose-200">{ticketError}</p> : null}
+                {ticketError ? <p className="mt-1 text-[10px] text-rose-700">{ticketError}</p> : null}
                 {ticketRead ? (
-                  <div className="mt-1.5 rounded-lg border border-white/10 bg-slate-950/50 p-1.5">
+                  <div className="mt-1.5 rounded-lg border border-white/10 bg-slate-50 p-1.5">
                     <ul className="space-y-0.5 text-[10px] text-slate-300">
                       <li>
                         <b className="text-slate-400">مسیر: </b>
@@ -448,7 +448,7 @@ export default function TripCompanion() {
                         </li>
                       ) : null}
                       {ticketRead.unread.length ? (
-                        <li className="text-amber-200/80">خوانده نشد: {ticketRead.unread.join("، ")}</li>
+                        <li className="text-amber-700/80">خوانده نشد: {ticketRead.unread.join("، ")}</li>
                       ) : null}
                     </ul>
                     <div className="mt-1.5 flex flex-wrap gap-1">
@@ -485,15 +485,15 @@ export default function TripCompanion() {
 
               {/* «از همسفر بپرس» — a real question, answered from the trip's own numbers. */}
               <form
-                className="rounded-2xl border border-violet-400/25 bg-violet-400/[0.07] p-2.5"
+                className="rounded-2xl border border-cyan-500/25 bg-cyan-600/[0.07] p-2.5"
                 onSubmit={(event) => {
                   event.preventDefault();
                   void ask(question);
                 }}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <b className="text-[10.5px] font-black text-violet-100">از همسفر بپرس</b>
-                  <span className="text-[10px] text-violet-200/60">هر چند تا بخواهی بپرس</span>
+                  <b className="text-[10.5px] font-black text-cyan-800">از همسفر بپرس</b>
+                  <span className="text-[10px] text-cyan-700/60">هر چند تا بخواهی بپرس</span>
                 </div>
                 <div className="mt-1.5 flex gap-1.5">
                   <input
@@ -501,13 +501,13 @@ export default function TripCompanion() {
                     onChange={(event) => setQuestion(event.target.value)}
                     placeholder="مثلاً: در اصفهان چه غذایی را از دست ندهم؟"
                     aria-label="سؤال از همسفر سفرینو"
-                    className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950/60 px-2 py-1.5 text-[10px] text-white outline-none placeholder:text-slate-600 focus:border-violet-400/50 disabled:opacity-50"
+                    className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-50 px-2 py-1.5 text-[10px] text-white outline-none placeholder:text-slate-400 focus:border-violet-400/50 disabled:opacity-50"
                   />
                   <button
                     type="submit"
                     disabled={asking || question.trim().length < 3}
                     aria-label="بفرست"
-                    className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-violet-500 text-white transition hover:bg-violet-400 disabled:opacity-50"
+                    className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-cyan-700 text-white transition hover:bg-cyan-600 disabled:opacity-50"
                   >
                     {asking ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                   </button>
@@ -528,14 +528,14 @@ export default function TripCompanion() {
                     ))}
                 </div>
                 {answer ? (
-                  <div className="mt-2 rounded-xl border border-white/10 bg-slate-950/50 p-2">
+                  <div className="mt-2 rounded-xl border border-white/10 bg-slate-50 p-2">
                     <p className="text-[10px] leading-6 text-slate-200">{answer.text}</p>
                     <div className="mt-1 flex justify-end">
                       <SpeakButton text={answer.text} label="بخوانش" />
                     </div>
                     {answer.steps?.length ? (
                       <div className="mt-1.5 rounded-lg border border-white/[0.07] bg-white/[0.02] p-1.5">
-                        <p className="text-[10px] font-black text-cyan-200/80">چه کاری کردم</p>
+                        <p className="text-[10px] font-black text-cyan-700/80">چه کاری کردم</p>
                         <ul className="mt-1 space-y-1">
                           {answer.steps.map((step, index) => (
                             <li key={`${step.tool}-${index}`} className="flex items-start gap-1 text-[10px] leading-4 text-slate-400">
@@ -562,7 +562,7 @@ export default function TripCompanion() {
                       </button>
                     ) : null}
                     <p className="mt-1 text-[10px] text-slate-500">
-                      {answer.source === "ai" ? "با هوش مصنوعی؛ از دادهٔ واقعی همین سفر، بازبینی‌شده پیش از نمایش" : "از حساب‌ها و اطلاعات واقعی همین سفر"}
+                      {answer.source === "ai" ? "از دادهٔ واقعی همین سفر، بازبینی‌شده پیش از نمایش" : "از حساب‌ها و اطلاعات واقعی همین سفر"}
                       {answer.note ? ` · ${answer.note}` : ""}
                     </p>
                   </div>
@@ -581,7 +581,7 @@ export default function TripCompanion() {
                     <p className="mt-1 text-[10px] leading-6 text-slate-300">{text || tip.body}</p>
                     <div className="mt-1.5 flex flex-wrap items-center gap-2">
                       {tip.action ? (
-                        <a href={tip.action.href} className="inline-flex items-center gap-1 text-[10.5px] font-bold text-cyan-200 hover:text-cyan-100">
+                        <a href={tip.action.href} className="inline-flex items-center gap-1 text-[10.5px] font-bold text-cyan-700 hover:text-cyan-800">
                           {tip.action.label}
                           <ArrowLeft className="h-2.5 w-2.5" />
                         </a>
@@ -597,7 +597,7 @@ export default function TripCompanion() {
                           {tipAsking === tip.id ? "در حال نوشتن…" : "بیشتر بگو"}
                         </button>
                       ) : (
-                        <span className="text-[10px] text-violet-200/70">بازنویسی‌شده با هوش مصنوعی، بر پایهٔ همان اعداد</span>
+                        <span className="text-[10px] text-cyan-700/70">نوشته‌شده بر پایهٔ همان اعداد</span>
                       )}
                     </div>
                   </div>
@@ -624,17 +624,17 @@ export default function TripCompanion() {
               setOpen(true);
               setBubble("");
             }}
-            className="mb-2 block w-[min(78vw,270px)] rounded-2xl border border-violet-300/30 bg-[#160c2c]/95 p-2.5 text-right shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur"
+            className="mb-2 block w-[min(78vw,270px)] rounded-2xl border border-violet-300/30 bg-[#f5faff]/95 p-2.5 text-right shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur"
             aria-label="پیشنهاد همسفر"
           >
-            <span className="flex items-center gap-1.5 text-[10px] font-black text-violet-100">
+            <span className="flex items-center gap-1.5 text-[10px] font-black text-cyan-800">
               <Sparkles className="h-3 w-3" />
               {urgent?.title || "یک نکته برای این سفر"}
             </span>
             <span className="mt-1 block text-[10.5px] leading-5 text-slate-300">
               {(urgent?.body || "بودجه و انتخاب‌هایت را با هم می‌سنجم؛ بزن تا بگویم.").slice(0, 130)}…
             </span>
-            <span className="mt-1 block text-[10px] font-bold text-cyan-200">بزن تا کامل توضیح بدهم →</span>
+            <span className="mt-1 block text-[10px] font-bold text-cyan-700">بزن تا کامل توضیح بدهم →</span>
           </motion.button>
         ) : null}
       </AnimatePresence>
@@ -652,10 +652,10 @@ export default function TripCompanion() {
         title={open ? "بستن" : "همسفر سفرینو"}
         className="relative grid h-10 w-10 place-items-center rounded-full bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 text-slate-950 shadow-[0_6px_22px_rgba(168,85,247,0.45)] transition hover:scale-105"
       >
-        <span className="absolute inset-0 animate-pulse rounded-full bg-violet-400/25" />
+        <span className="absolute inset-0 animate-pulse rounded-full bg-cyan-600/25" />
         <Compass className="relative h-4 w-4" strokeWidth={2.6} />
         {showBadge ? (
-          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#120a26] bg-amber-400" aria-hidden />
+          <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#eef5ff] bg-amber-400" aria-hidden />
         ) : null}
         {urgent ? <span className="sr-only">{urgent.title}</span> : null}
       </button>

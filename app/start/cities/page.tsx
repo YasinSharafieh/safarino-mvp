@@ -200,7 +200,7 @@ function StartCitiesContent() {
     return (
       <main dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
         </div>
         <SiteHeader />
         <section className="mx-auto mt-10 max-w-3xl">
@@ -214,7 +214,7 @@ function StartCitiesContent() {
                 <div key={index} className="h-16 animate-pulse rounded-xl border border-white/10 bg-white/[0.04]" />
               ))}
             </div>
-            <p className="mt-4 flex items-center gap-2 text-[11px] text-cyan-100">
+            <p className="mt-4 flex items-center gap-2 text-[11px] text-cyan-800">
               <LoaderCircle className="h-4 w-4 animate-spin" />
               خواندن سفر ذخیره‌شده روی همین دستگاه…
             </p>
@@ -227,7 +227,7 @@ function StartCitiesContent() {
   return (
     <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />
         <div className="aurora">
           <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -289,9 +289,9 @@ function StartCitiesContent() {
             />
           </div>
 
-          <div className="mt-3 rounded-2xl border border-white/10 bg-slate-950/30 p-3">
+          <div className="mt-3 rounded-2xl border border-slate-900/[0.07] bg-white p-3">
             <p className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-300">
-              <MapPin className="h-3.5 w-3.5 text-cyan-300" />
+              <MapPin className="h-3.5 w-3.5 text-cyan-700" />
               یا از شهرهای پرطرفدار انتخاب کن
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -300,7 +300,7 @@ function StartCitiesContent() {
                 onChange={(event) => setQuery(event.target.value)}
                 aria-label="جست‌وجوی سریع شهر مقصد"
                 placeholder="جست‌وجوی شهر…"
-                className="min-w-[130px] flex-1 rounded-lg border border-white/10 bg-slate-950/60 px-2 py-1.5 text-[10px] text-white outline-none placeholder:text-slate-500 focus:border-cyan-400/50"
+                className="min-w-[130px] flex-1 rounded-lg border border-white/10 bg-slate-50 px-2 py-1.5 text-[10px] text-white outline-none placeholder:text-slate-500 focus:border-cyan-500/50"
               />
               {quickPicks.map((city) => (
                 <button
@@ -309,7 +309,7 @@ function StartCitiesContent() {
                   onClick={() => setDestination(city.name)}
                   className={`rounded-full border px-2.5 py-1 text-[10px] font-bold transition ${
                     destination === city.name
-                      ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100"
+                      ? "border-cyan-500/50 bg-cyan-400/15 text-cyan-800"
                       : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
                   }`}
                 >
@@ -320,9 +320,9 @@ function StartCitiesContent() {
           </div>
 
           <div className="mt-3 grid gap-3 lg:grid-cols-[1.35fr_1fr]">
-            <div className="relative z-30 rounded-2xl border border-white/10 bg-slate-950/30 p-3">
+            <div className="relative z-30 rounded-2xl border border-white/10 bg-slate-50 p-3">
               <p className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-300">
-                <CalendarDays className="h-3.5 w-3.5 text-cyan-300" />
+                <CalendarDays className="h-3.5 w-3.5 text-cyan-700" />
                 تاریخ سفر
                 <span className="mr-auto text-[10px] font-normal text-slate-500">پیش‌فرض: فردا — روزهای گذشته انتخاب نمی‌شوند</span>
               </p>
@@ -345,7 +345,7 @@ function StartCitiesContent() {
               />
             </div>
             <div className="space-y-3">
-              <div className="rounded-2xl border border-white/10 bg-slate-950/30 p-3">
+              <div className="rounded-2xl border border-white/10 bg-slate-50 p-3">
                 <PassengerSelector
                   adults={travelers}
                   children={children}
@@ -357,15 +357,15 @@ function StartCitiesContent() {
                   }}
                 />
                 <p className="mt-2 flex items-center gap-1.5 text-[10.5px] leading-5 text-slate-500">
-                  <Users className="h-3 w-3 text-cyan-300" />
+                  <Users className="h-3 w-3 text-cyan-700" />
                   {new Intl.NumberFormat("fa-IR").format(travelers + children + infants)} نفر ·{" "}
                   {roundTrip ? (nights > 0 ? `${new Intl.NumberFormat("fa-IR").format(nights)} شب` : "تاریخ را انتخاب کنید") : "سفر یک‌طرفه"}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-slate-950/30 p-3">
+              <div className="rounded-2xl border border-white/10 bg-slate-50 p-3">
                 <p className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-300">
-                  <Wallet className="h-3.5 w-3.5 text-turquoise-300" />
+                  <Wallet className="h-3.5 w-3.5 text-turquoise-700" />
                   بودجهٔ کل سفر
                 </p>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -377,14 +377,14 @@ function StartCitiesContent() {
                       aria-pressed={budget === value}
                       className={`rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${
                         budget === value
-                          ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-100"
-                          : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"
+                          ? "border-cyan-600 bg-cyan-600 text-white shadow-glow"
+                          : "border-slate-900/10 bg-white text-slate-600 hover:border-cyan-500/40 hover:text-cyan-700"
                       }`}
                     >
                       {new Intl.NumberFormat("fa-IR").format(value)} میلیون
                     </button>
                   ))}
-                  <label className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-950/50 px-2 py-1">
+                  <label className="flex items-center gap-1 rounded-lg border border-white/10 bg-slate-50 px-2 py-1">
                     <input
                       type="number"
                       min={1}
@@ -420,7 +420,7 @@ function StartCitiesContent() {
                       aria-pressed={vehicle === option.id}
                       className={`rounded-full border px-3 py-1.5 text-[10px] font-bold transition ${
                         vehicle === option.id
-                          ? "border-cyan-300/50 bg-cyan-300/15 text-cyan-100"
+                          ? "border-cyan-300/50 bg-cyan-100 text-cyan-800"
                           : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
                       }`}
                     >
@@ -439,12 +439,12 @@ function StartCitiesContent() {
           </div>
 
           {origin && destination && (roundTrip ? nights > 0 : Boolean(departureDate)) ? (
-            <div className="mt-3 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] p-2.5 text-[10px] leading-6 text-cyan-100">
+            <div className="mt-3 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] p-2.5 text-[10px] leading-6 text-cyan-800">
               سفر شما: <b>{origin}</b> → <b>{destination}</b> ·{" "}
               {roundTrip ? `${formatJalaliDate(departureDate)} تا ${formatJalaliDate(returnDate)} · ${new Intl.NumberFormat("fa-IR").format(nights)} شب` : `${formatJalaliDate(departureDate)} · یک‌طرفه`} · {new Intl.NumberFormat("fa-IR").format(travelers + children + infants)} نفر · بودجهٔ{" "}
               {new Intl.NumberFormat("fa-IR").format(budget)} میلیون تومان
               {distance ? (
-                <span className="mt-1 block text-cyan-200/90">
+                <span className="mt-1 block text-cyan-700/90">
                   مسیر جاده‌ای: {new Intl.NumberFormat("fa-IR").format(distance.km)} کیلومتر
                   {distance.minutes ? ` · حدود ${new Intl.NumberFormat("fa-IR").format(Math.round(distance.minutes / 60))} ساعت رانندگی` : ""}
                 </span>
@@ -455,7 +455,7 @@ function StartCitiesContent() {
           ) : null}
 
           {error ? (
-            <p className="mt-3 rounded-xl border border-rose-400/25 bg-rose-400/10 p-2.5 text-[10px] leading-6 text-rose-100">{error}</p>
+            <p className="mt-3 rounded-xl border border-rose-400/25 bg-rose-400/10 p-2.5 text-[10px] leading-6 text-rose-700">{error}</p>
           ) : null}
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2">

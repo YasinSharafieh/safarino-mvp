@@ -22,7 +22,7 @@ export default function StartPage() {
   return (
     <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />
         <div className="aurora">
           <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -46,15 +46,6 @@ export default function StartPage() {
         />
       </section>
 
-      {/* The banner above carries the question itself; a second copy of the
-          same sentence right underneath it only pushed the real form down. */}
-      <section className="mx-auto mt-4 max-w-4xl px-1">
-        <p className="text-[12px] leading-7 text-slate-400">
-          اگر می‌دانی کجا می‌روی، مسیر را بگو تا وسیلهٔ سفر و اقامتگاه را با هم بچینیم. اگر هنوز مطمئن نیستی،
-          چند سؤال کوتاه می‌پرسیم و بر اساس سلیقه‌ات شهر پیشنهاد می‌دهیم.
-        </p>
-      </section>
-
       {/*
         One door, two ways to say the same thing. Before this, the page had two
         large blocks that both meant «tell me the trip in one sentence» — one typed,
@@ -66,14 +57,18 @@ export default function StartPage() {
       <section className="mx-auto mt-8 max-w-4xl" aria-labelledby="one-sentence">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h2 id="one-sentence" className="flex items-center gap-1.5 text-sm font-black text-white">
-            <Sparkles className="h-4 w-4 text-cyan-300" />
+            <Sparkles className="h-4 w-4 text-cyan-700" />
             سریع‌ترین راه: کل سفر را با یک جمله بگو
           </h2>
-          <span className="text-[10px] text-slate-500">بنویس یا میکروفون را بزن — هر دو یک کار می‌کنند</span>
+          <span className="text-[10px] text-slate-500">بنویس یا بگو</span>
         </div>
-        <OneClickTrip />
-        <div className="mt-2">
-          <VoiceTripButton variant="compact" />
+        <div className="rounded-3xl border border-slate-900/[0.07] bg-white p-3 shadow-card">
+          <OneClickTrip />
+          {/* Speaking is not a second feature: it is the same sentence, typed by
+              voice. It sits inside the box so there is one thing to use. */}
+          <div className="mt-2 border-t border-slate-900/[0.06] pt-2">
+            <VoiceTripButton variant="compact" />
+          </div>
         </div>
       </section>
 
@@ -88,15 +83,15 @@ export default function StartPage() {
           href="/start/cities"
           className="glass group relative overflow-hidden p-5 transition hover:border-cyan-400/40 hover:brightness-110"
         >
-          <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-cyan-400/10 blur-2xl transition group-hover:bg-cyan-400/20" />
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-cyan-400 to-teal-600 text-slate-950 shadow-glow">
+          <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-cyan-50 blur-2xl transition group-hover:bg-cyan-100" />
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-cyan-600 to-sky-500 text-white shadow-glow">
             <MapPin className="h-5 w-5" />
           </span>
-          <b className="mt-4 block text-base font-black text-white">مبدأ و مقصدم مشخص است</b>
-          <p className="mt-2 text-[11px] leading-6 text-slate-400">
+          <b className="mt-4 block text-base font-black text-slate-900">مبدأ و مقصدم مشخص است</b>
+          <p className="mt-2 text-[11px] leading-6 text-slate-500">
             مبدأ، مقصد، تاریخ و تعداد نفرات را انتخاب کن. بعد وسیلهٔ سفر، اقامتگاه، بودجه و برنامهٔ روزبه‌روز.
           </p>
-          <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-cyan-200">
+          <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-cyan-700">
             انتخاب مبدأ و مقصد
             <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
           </span>
@@ -107,14 +102,14 @@ export default function StartPage() {
           className="glass group relative overflow-hidden p-5 transition hover:border-cyan-400/40 hover:brightness-110"
         >
           <span className="pointer-events-none absolute -left-10 -top-10 h-40 w-40 rounded-full bg-teal-400/10 blur-2xl transition group-hover:bg-teal-400/20" />
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-400 to-sky-600 text-slate-950 shadow-glow">
+          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-teal-500 to-saffron-500 text-white shadow-warm">
             <Wand2 className="h-5 w-5" />
           </span>
-          <b className="mt-4 block text-base font-black text-white">هنوز نمی‌دانم کجا بروم</b>
-          <p className="mt-2 text-[11px] leading-6 text-slate-400">
+          <b className="mt-4 block text-base font-black text-slate-900">هنوز نمی‌دانم کجا بروم</b>
+          <p className="mt-2 text-[11px] leading-6 text-slate-500">
             چند سؤال کوتاه (هر بار متفاوت) دربارهٔ حال‌وهوای سفرت، و بعد چند شهر پیشنهادی که با سلیقه‌ات جور است.
           </p>
-          <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-teal-200">
+          <span className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-teal-700">
             پیشنهاد مقصد بر اساس سلیقه
             <ArrowLeft className="h-3.5 w-3.5 transition group-hover:-translate-x-1" />
           </span>
@@ -123,11 +118,11 @@ export default function StartPage() {
 
       <section className="mx-auto mt-8 max-w-4xl">
         <div className="glass flex flex-wrap items-center justify-between gap-3 p-4">
-          <p className="flex items-center gap-1.5 text-[10.5px] leading-6 text-slate-300">
-            <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-            هر دو مسیر به یک جا می‌رسد: برنامهٔ روزبه‌روز با فاصلهٔ واقعی، اقامتگاه واقعی، هزینه‌ها و نسخهٔ PDF.
+          <p className="flex items-center gap-1.5 text-[10.5px] leading-6 text-slate-500">
+            <Sparkles className="h-3.5 w-3.5 text-cyan-700" />
+            هر دو مسیر به یک دفترچهٔ سفر با قیمت واقعی می‌رسد.
           </p>
-          <Link href="/discover" className="text-[10.5px] font-bold text-cyan-200 hover:text-cyan-100">
+          <Link href="/discover" className="text-[10.5px] font-bold text-cyan-700 hover:text-cyan-800">
             فقط می‌خواهم مقصدها را ببینم →
           </Link>
         </div>

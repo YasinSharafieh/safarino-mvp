@@ -108,13 +108,13 @@ export default function CityCompare({ className = "" }: { className?: string }) 
     <section className={`glass overflow-hidden p-4 sm:p-5 ${className}`} aria-label="مقایسهٔ دو شهر">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="chip border-teal-400/25 bg-teal-400/10 !text-teal-200">تصمیم با داده</span>
+          <span className="chip border-teal-400/25 bg-teal-400/10 !text-teal-700">تصمیم با داده</span>
           <h2 className="mt-2 text-base font-black text-white sm:text-lg">بین دو شهر مانده‌ای؟</h2>
           <p className="mt-1 text-[11px] leading-6 text-slate-400">
             هزینهٔ روز، جنس سفر و بهترین فصل را با هم می‌سنجم و یک تصمیم با دلیل می‌دهم.
           </p>
         </div>
-        <ArrowLeftRight className="h-6 w-6 text-teal-300" />
+        <ArrowLeftRight className="h-6 w-6 text-teal-600" />
       </div>
 
       <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-center">
@@ -122,7 +122,7 @@ export default function CityCompare({ className = "" }: { className?: string }) 
           value={first}
           onChange={(event) => setFirst(event.target.value)}
           aria-label="شهر اول"
-          className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-[11.5px] text-white outline-none focus:border-teal-400/50"
+          className="rounded-xl border border-white/10 bg-slate-50 px-3 py-2 text-[11.5px] text-white outline-none focus:border-teal-400/50"
         >
           {names.map((name) => (
             <option key={name} value={name} className="bg-slate-900">
@@ -135,7 +135,7 @@ export default function CityCompare({ className = "" }: { className?: string }) 
           value={second}
           onChange={(event) => setSecond(event.target.value)}
           aria-label="شهر دوم"
-          className="rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-[11.5px] text-white outline-none focus:border-teal-400/50"
+          className="rounded-xl border border-white/10 bg-slate-50 px-3 py-2 text-[11.5px] text-white outline-none focus:border-teal-400/50"
         >
           {names.map((name) => (
             <option key={name} value={name} className="bg-slate-900">
@@ -160,7 +160,7 @@ export default function CityCompare({ className = "" }: { className?: string }) 
           حساب می‌کنم. اعداد روزانه تخمینی‌اند و همان اعدادی هستند که در صفحهٔ بودجه می‌بینی.
         </p>
       )}
-      {error ? <p className="mt-2 text-[10px] text-rose-200">{error}</p> : null}
+      {error ? <p className="mt-2 text-[10px] text-rose-700">{error}</p> : null}
 
       {result ? (
         <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3">
@@ -177,8 +177,8 @@ export default function CityCompare({ className = "" }: { className?: string }) 
                 {rows.map((row) => (
                   <tr key={row.label} className="rounded-lg bg-white/[0.03]">
                     <td className="p-1.5 text-slate-400">{row.label}</td>
-                    <td className={`p-1.5 ${row.better === "a" ? "font-black text-emerald-200" : "text-slate-200"}`}>{row.a}</td>
-                    <td className={`p-1.5 ${row.better === "b" ? "font-black text-emerald-200" : "text-slate-200"}`}>{row.b}</td>
+                    <td className={`p-1.5 ${row.better === "a" ? "font-black text-emerald-700" : "text-slate-200"}`}>{row.a}</td>
+                    <td className={`p-1.5 ${row.better === "b" ? "font-black text-emerald-700" : "text-slate-200"}`}>{row.b}</td>
                   </tr>
                 ))}
               </tbody>
@@ -190,15 +190,15 @@ export default function CityCompare({ className = "" }: { className?: string }) 
               result.verdict.winner === "tie" ? "border-white/10 bg-white/[0.03]" : "border-emerald-400/25 bg-emerald-400/[0.07]"
             }`}
           >
-            <p className="flex items-center gap-1.5 text-[11px] font-black text-emerald-100">
+            <p className="flex items-center gap-1.5 text-[11px] font-black text-emerald-700">
               <Check className="h-3.5 w-3.5" />
               {result.verdict.headline}
             </p>
             <p className="mt-1 text-[10px] leading-6 text-slate-200">{result.verdict.reason}</p>
             <p className="mt-1 text-[10px] text-slate-400">
               {result.verdict.source === "ai"
-                ? "تصمیم با هوش مصنوعی، فقط از میان اعداد همین جدول"
-                : "تصمیم از اعداد همین جدول، بدون هوش مصنوعی"}
+                ? "تصمیم سفرینو، فقط از میان اعداد همین جدول"
+                : "تصمیم از اعداد همین جدول"}
               {note ? ` · ${note}` : ""}
             </p>
           </div>

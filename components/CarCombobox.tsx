@@ -47,8 +47,8 @@ export default function CarCombobox({ value, onChange, label = "مدل خودر�
   return (
     <div className="relative">
       <span className="mb-2 block text-xs font-bold text-slate-300">{label}</span>
-      <div className={`flex min-h-12 items-center gap-2 rounded-2xl border bg-night-800/90 px-3 transition ${open ? "border-cyan-300/50 shadow-glow" : "border-white/10"}`}>
-        <CarFront className="h-4 w-4 shrink-0 text-cyan-300" />
+      <div className={`flex min-h-12 items-center gap-2 rounded-2xl border bg-white px-3 transition ${open ? "border-cyan-500/60 shadow-glow ring-2 ring-cyan-500/15" : "border-slate-900/10"}`}>
+        <CarFront className="h-4 w-4 shrink-0 text-cyan-700" />
         <input
           ref={inputRef}
           value={query}
@@ -98,7 +98,7 @@ export default function CarCombobox({ value, onChange, label = "مدل خودر�
           id="car-list"
           role="listbox"
           aria-label="فهرست خودروها"
-          className="absolute z-50 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-white/10 bg-night-800 p-1.5 shadow-2xl"
+          className="absolute z-50 mt-2 max-h-80 w-full overflow-y-auto rounded-2xl border border-slate-900/10 bg-white p-1.5 shadow-[0_24px_50px_-24px_rgba(12,42,84,0.45)]"
         >
           {results.length ? (
             results.map((car, index) => {
@@ -116,7 +116,7 @@ export default function CarCombobox({ value, onChange, label = "مدل خودر�
                     isActive ? "bg-cyan-400/15" : "hover:bg-white/5"
                   }`}
                 >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-cyan-200">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/5 text-cyan-700">
                     <CarFront className="h-3.5 w-3.5" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -128,7 +128,7 @@ export default function CarCombobox({ value, onChange, label = "مدل خودر�
                       {car.detail} · مصرف {fa.format(car.consumption)} لیتر در ۱۰۰ کیلومتر
                     </span>
                   </span>
-                  {isSelected ? <Check className="h-3.5 w-3.5 shrink-0 text-cyan-300" /> : null}
+                  {isSelected ? <Check className="h-3.5 w-3.5 shrink-0 text-cyan-700" /> : null}
                 </button>
               );
             })

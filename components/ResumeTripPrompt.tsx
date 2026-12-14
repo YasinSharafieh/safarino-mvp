@@ -88,7 +88,7 @@ export default function ResumeTripPrompt({ className = "" }: { className?: strin
   return (
     <section className={`glass relative overflow-hidden border-amber-300/30 p-4 sm:p-5 ${className}`} aria-label="سفر نیمه‌کارهٔ قبلی">
       <div className="flex flex-wrap items-start gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-300/15 text-amber-200">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-amber-300/15 text-amber-700">
           <CircleAlert className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">

@@ -26,7 +26,7 @@ export default function TripCostTable({
 }) {
   const negative = breakdown.remaining < 0;
   return (
-    <div className="rounded-2xl border border-white/10 bg-night-900/50 p-4">
+    <div className="rounded-2xl border border-slate-900/[0.07] bg-white p-4 shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-xs font-bold text-white">{title}</span>
         <span className="text-[10px] text-slate-400">
@@ -43,7 +43,7 @@ export default function TripCostTable({
                 {row.label}
                 <span
                   className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                    row.kind === "real" ? "bg-emerald-400/15 text-emerald-200" : "bg-amber-400/15 text-amber-200"
+                    row.kind === "real" ? "bg-emerald-400/15 text-emerald-700" : "bg-amber-400/15 text-amber-700"
                   }`}
                 >
                   {row.kind === "real" ? "قطعی" : "تخمین"}
@@ -51,12 +51,12 @@ export default function TripCostTable({
               </span>
               {!compact && <span className="mt-1 block text-[10.5px] leading-5 text-slate-400">{row.detail}</span>}
             </span>
-            <b className="shrink-0 text-[11px] font-black text-cyan-100">{formatToman(row.amount)}</b>
+            <b className="shrink-0 text-[11px] font-black text-cyan-800">{formatToman(row.amount)}</b>
           </li>
         ))}
         <li className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2">
           <span className="text-[11px] font-black text-white">{negative ? "بیشتر از بودجه" : "باقی‌مانده"}</span>
-          <b className={`text-xs font-black ${negative ? "text-rose-300" : "text-emerald-300"}`}>
+          <b className={`text-xs font-black ${negative ? "text-rose-600" : "text-emerald-600"}`}>
             {formatToman(Math.abs(breakdown.remaining))}
           </b>
         </li>

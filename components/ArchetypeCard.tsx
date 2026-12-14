@@ -78,20 +78,20 @@ export default function ArchetypeCard({
       <span className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-fuchsia-500/15 blur-3xl" />
       <div className="relative flex flex-wrap items-start justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-amber-300 via-fuchsia-400 to-violet-500 text-xl shadow-glow">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-amber-300 via-fuchsia-400 to-cyan-700 text-xl shadow-glow">
             <span aria-hidden>{archetype.emoji}</span>
           </span>
           <div>
-            <span className="text-[10px] font-bold tracking-wide text-fuchsia-200/80">تیپ سفر تو</span>
+            <span className="text-[10px] font-bold tracking-wide text-teal-700/80">تیپ سفر تو</span>
             <b className="block text-base font-black text-white">{archetype.name}</b>
             <span className="text-[10.5px] text-slate-400">
               {archetype.bandLabel} · آهنگ سفر: {archetype.pace}
             </span>
           </div>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/25 bg-violet-400/10 px-2 py-0.5 text-[10px] font-bold text-violet-200">
+        <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/25 bg-cyan-600/10 px-2 py-0.5 text-[10px] font-bold text-cyan-700">
           {loading ? <LoaderCircle className="h-2.5 w-2.5 animate-spin" /> : <Sparkles className="h-2.5 w-2.5" />}
-          {loading ? "در حال نوشتن…" : source === "ai" ? "توضیح با هوش مصنوعی" : "محاسبهٔ خود سفرینو"}
+          {loading ? "در حال نوشتن…" : source === "ai" ? "توضیح از سفرینو" : "محاسبهٔ خود سفرینو"}
         </span>
       </div>
 
@@ -100,7 +100,7 @@ export default function ArchetypeCard({
       {!compact ? (
         <div className="relative mt-3 grid gap-2 sm:grid-cols-2">
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-            <b className="flex items-center gap-1 text-[10.5px] font-black text-cyan-200">
+            <b className="flex items-center gap-1 text-[10.5px] font-black text-cyan-700">
               <Compass className="h-3 w-3" />
               از کجا این را فهمیدیم
             </b>
@@ -114,7 +114,7 @@ export default function ArchetypeCard({
             </ul>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
-            <b className="text-[10.5px] font-black text-amber-200">برای همین سفر</b>
+            <b className="text-[10.5px] font-black text-amber-700">برای همین سفر</b>
             <ul className="mt-1 space-y-1">
               {archetype.tips.map((line) => (
                 <li key={line} className="flex gap-1 text-[10.5px] leading-6 text-slate-300">

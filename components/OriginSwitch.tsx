@@ -75,38 +75,38 @@ export default function OriginSwitch() {
   return (
     <Link
       href="/start/cities"
-      className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[10px] font-bold text-slate-200 transition hover:border-cyan-300/40 hover:bg-white/[0.09] hover:text-white"
+      className="group inline-flex max-w-full items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-1.5 text-[10px] font-bold text-slate-200 transition hover:border-cyan-500/40 hover:bg-white/[0.09] hover:text-white"
       title="مبدأ، مقصد، تاریخ و تعداد مسافران را عوض کن"
     >
-      <MapPin className="h-3 w-3 shrink-0 text-cyan-300" />
+      <MapPin className="h-3 w-3 shrink-0 text-cyan-700" />
       <span className="shrink-0 text-slate-400">از</span>
       <b className="max-w-[5.5rem] truncate text-white sm:max-w-none">{origin || "انتخاب مبدأ"}</b>
       <ArrowLeft className="h-3 w-3 shrink-0 text-slate-500" />
       <span className="shrink-0 text-slate-400">به</span>
-      <b className={`max-w-[5.5rem] truncate sm:max-w-none ${destination ? "text-cyan-200" : "text-amber-200/90"}`}>
+      <b className={`max-w-[5.5rem] truncate sm:max-w-none ${destination ? "text-cyan-700" : "text-amber-700/90"}`}>
         {destination || "انتخاب نشده"}
       </b>
       {travelData.departureDate ? (
         <span className="hidden items-center gap-1 border-r border-white/10 pr-1.5 text-slate-400 sm:flex">
-          <CalendarDays className="h-3 w-3 text-cyan-300" />
+          <CalendarDays className="h-3 w-3 text-cyan-700" />
           {formatJalaliDate(travelData.departureDate)}
           {travelData.returnDate ? ` تا ${formatJalaliDate(travelData.returnDate)}` : ""}
         </span>
       ) : null}
       {(plane || train) && travelData.departureDate ? (
         <span className="hidden items-center gap-1 text-slate-400 md:flex">
-          <Ticket className="h-3 w-3 text-cyan-300" />
+          <Ticket className="h-3 w-3 text-cyan-700" />
           {plane ? "هواپیما" : "قطار"}
         </span>
       ) : null}
       <span className="hidden shrink-0 text-slate-400 sm:inline">{new Intl.NumberFormat("fa-IR").format(people)} نفر</span>
       <span
-        className="flex shrink-0 items-center gap-1 rounded-full border border-cyan-300/30 bg-cyan-300/10 px-1.5 py-0.5 text-[10.5px] font-black text-cyan-100"
+        className="flex shrink-0 items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-50 px-1.5 py-0.5 text-[10.5px] font-black text-cyan-800"
         title={`مرحلهٔ ${new Intl.NumberFormat("fa-IR").format(currentStep)} از ۵ · ${status.progressLabel}`}
       >
         {new Intl.NumberFormat("fa-IR").format(currentStep)} از ۵
       </span>
-      <Repeat className="h-3 w-3 shrink-0 text-cyan-200/80 transition group-hover:rotate-180" />
+      <Repeat className="h-3 w-3 shrink-0 text-cyan-700/80 transition group-hover:rotate-180" />
     </Link>
   );
 }

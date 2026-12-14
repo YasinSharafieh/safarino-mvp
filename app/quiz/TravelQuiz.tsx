@@ -485,7 +485,7 @@ export default function TravelQuiz() {
     <MotionConfig reducedMotion="user">
       <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 sm:py-8">
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_58%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_58%)]" />
           <div className="absolute inset-0 grid-lines opacity-60" />
           <div className="aurora">
             <span className="-top-20 right-0 h-80 w-80 animate-float bg-teal-500/30" />
@@ -499,7 +499,7 @@ export default function TravelQuiz() {
 
         <section className="mx-auto max-w-3xl pb-8 pt-8 sm:pt-10">
           <div className="mb-6 text-center">
-            <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+            <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">
               <Sparkles className="h-3.5 w-3.5" />
               پیشنهاد مقصد ایرانی در چند ثانیه
             </span>
@@ -510,7 +510,7 @@ export default function TravelQuiz() {
               ده سؤال کوتاه — هر دور یکی از بیست مجموعهٔ سفرینو، به‌صورت تصادفی — و در پایان بودجه، تعداد نفرات، تاریخ رفت و برگشت و طول سفر؛ تا شهر مناسب را در ایران پیدا کنیم.
             </p>
             {questionSource === "ai" ? (
-              <p className="mt-2 text-[10.5px] text-emerald-300/80">سؤال‌های این دور مخصوص همین سفر نوشته شدند؛ دور بعدی سؤال‌های دیگری دارد.</p>
+              <p className="mt-2 text-[10.5px] text-emerald-600/80">سؤال‌های این دور مخصوص همین سفر نوشته شدند؛ دور بعدی سؤال‌های دیگری دارد.</p>
             ) : null}
           </div>
 
@@ -522,21 +522,21 @@ export default function TravelQuiz() {
                 title: "چند سؤال کوتاه",
                 subtitle: "۱۰ سؤال تازه، هر دور یک مجموعهٔ متفاوت",
                 icon: <Sparkles className="h-3.5 w-3.5" />,
-                active: "bg-cyan-400/20 text-cyan-100 shadow-glow",
+                active: "bg-cyan-100 text-cyan-800 shadow-glow",
               },
               {
                 id: "text" as const,
                 title: "خودم می‌نویسم",
                 subtitle: "حال‌وهوای سفر را با کلمات خودت بنویس",
                 icon: <Wand2 className="h-3.5 w-3.5" />,
-                active: "bg-teal-400/20 text-teal-100 shadow-warm",
+                active: "bg-teal-400/20 text-teal-700 shadow-warm",
               },
               {
                 id: "voice" as const,
                 title: "با صدا می‌گویم",
                 subtitle: "دستیار صوتی می‌شنود و همان متن را می‌سازد",
                 icon: <Mic className="h-3.5 w-3.5" />,
-                active: "bg-violet-400/20 text-violet-100 shadow-glow",
+                active: "bg-cyan-600/20 text-cyan-800 shadow-glow",
               },
             ].map((entry) => (
               <button
@@ -566,7 +566,7 @@ export default function TravelQuiz() {
                   type="button"
                   onClick={() => (listening ? stopVoice() : startVoice())}
                   className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-[11px] font-black transition ${
-                    listening ? "bg-rose-500 text-white" : "bg-violet-500 text-white hover:bg-violet-400"
+                    listening ? "bg-rose-500 text-white" : "bg-cyan-700 text-white hover:bg-cyan-600"
                   }`}
                 >
                   {listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
@@ -579,10 +579,10 @@ export default function TravelQuiz() {
                   </button>
                 ) : null}
               </div>
-              <p className="mt-3 min-h-[3rem] rounded-xl border border-white/10 bg-slate-950/50 p-3 text-[11.5px] leading-7 text-white">
+              <p className="mt-3 min-h-[3rem] rounded-xl border border-white/10 bg-slate-50 p-3 text-[11.5px] leading-7 text-white">
                 {description || (listening ? "گوش می‌دهم…" : "چیزی که می‌گویی همین‌جا نوشته می‌شود.")}
               </p>
-              {voiceNote ? <p className="mt-2 text-[10px] leading-6 text-amber-200">{voiceNote}</p> : null}
+              {voiceNote ? <p className="mt-2 text-[10px] leading-6 text-amber-700">{voiceNote}</p> : null}
             </div>
           ) : mode === "text" && !described ? (
             <div className="glass mb-3 p-4 sm:p-6">
@@ -597,7 +597,7 @@ export default function TravelQuiz() {
                 rows={4}
                 aria-label="توصیف سفر با کلمات خودت"
                 placeholder="چند روز، با چند نفر، چه حالی، چه چیزی را دوست داری…"
-                className="mt-3 w-full resize-none rounded-xl border border-white/10 bg-slate-950/60 p-3 text-[11.5px] leading-7 text-white outline-none placeholder:text-slate-500 focus:border-cyan-400/50"
+                className="mt-3 w-full resize-none rounded-xl border border-white/10 bg-slate-50 p-3 text-[11.5px] leading-7 text-white outline-none placeholder:text-slate-500 focus:border-cyan-500/50"
               />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[10px] text-slate-500">{new Intl.NumberFormat("fa-IR").format(description.length)} از ۴۰۰ نویسه</span>
@@ -607,7 +607,7 @@ export default function TravelQuiz() {
                 </button>
               </div>
               {textNote ? (
-                <p className="mt-2 rounded-xl border border-amber-300/25 bg-amber-300/10 p-2.5 text-[10px] leading-6 text-amber-100">{textNote}</p>
+                <p className="mt-2 rounded-xl border border-amber-300/25 bg-amber-300/10 p-2.5 text-[10px] leading-6 text-amber-700">{textNote}</p>
               ) : null}
             </div>
           ) : null}
@@ -618,7 +618,7 @@ export default function TravelQuiz() {
                 <span aria-live="polite">
                   {resultVisible ? "نتیجه آماده است" : onMoneyStep ? "آخرین قدم · بودجه، نفرات، تاریخ و طول سفر" : `سؤال ${faNumber(step + 1)} از ${faNumber(totalQuestions)}`}
                 </span>
-                <b className="text-cyan-300">{faNumber(Math.round(progress))}٪</b>
+                <b className="text-cyan-700">{faNumber(Math.round(progress))}٪</b>
               </div>
               <div
                 className="h-1.5 overflow-hidden rounded-full bg-white/10"
@@ -665,7 +665,7 @@ export default function TravelQuiz() {
                   transition={{ duration: 0.25 }}
                 >
                   <div className="text-center">
-                    <span className="chip border-turquoise-400/30 bg-turquoise-400/10 !text-turquoise-200">
+                    <span className="chip border-turquoise-400/30 bg-turquoise-400/10 !text-turquoise-800">
                       <Banknote className="h-3.5 w-3.5" />
                       همیشه پرسیده می‌شود
                     </span>
@@ -679,9 +679,9 @@ export default function TravelQuiz() {
                     <label className="block">
                       <span className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-300">
                         <span>بودجهٔ کل سفر (برای همهٔ نفرات)</span>
-                        <b className="text-cyan-200">{faNumber(budgetMillions)} میلیون تومان</b>
+                        <b className="text-cyan-700">{faNumber(budgetMillions)} میلیون تومان</b>
                       </span>
-                      <span className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-night-800/90 px-3 py-2">
+                      <span className="mt-2 flex items-center gap-2 rounded-xl border border-slate-900/10 bg-white px-3 py-2 focus-within:border-cyan-500/60">
                         <input
                           dir="ltr"
                           type="number"
@@ -714,7 +714,7 @@ export default function TravelQuiz() {
                           onClick={() => setBudgetMillions(amount)}
                           aria-pressed={budgetMillions === amount}
                           className={`rounded-full border px-3 py-1 text-[10.5px] font-bold transition ${
-                            budgetMillions === amount ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
+                            budgetMillions === amount ? "border-cyan-500/50 bg-cyan-400/15 text-cyan-800" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
                           }`}
                         >
                           {faNumber(amount)} میلیون
@@ -725,11 +725,11 @@ export default function TravelQuiz() {
                     <div className="mt-5 border-t border-white/5 pt-4">
                       <span className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-300">
                         <span>چند نفر می‌روید؟</span>
-                        <b className="text-cyan-200">{faNumber(peopleCount)} نفر</b>
+                        <b className="text-cyan-700">{faNumber(peopleCount)} نفر</b>
                       </span>
                       <div className="mt-2 grid gap-2 sm:grid-cols-2">
                         <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2">
-                          <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300"><User className="h-3.5 w-3.5 text-cyan-300" />بزرگسال</span>
+                          <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300"><User className="h-3.5 w-3.5 text-cyan-700" />بزرگسال</span>
                           <span className="flex items-center gap-1.5">
                             <button
                               type="button"
@@ -753,7 +753,7 @@ export default function TravelQuiz() {
                           </span>
                         </div>
                         <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2">
-                          <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300"><Baby className="h-3.5 w-3.5 text-turquoise-300" />کودک</span>
+                          <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-300"><Baby className="h-3.5 w-3.5 text-turquoise-700" />کودک</span>
                           <span className="flex items-center gap-1.5">
                             <button
                               type="button"
@@ -777,9 +777,9 @@ export default function TravelQuiz() {
                           </span>
                         </div>
                       </div>
-                      <p className="mt-2 flex flex-wrap items-baseline gap-1.5 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.06] px-3 py-2 text-[10.5px] leading-6 text-cyan-100">
+                      <p className="mt-2 flex flex-wrap items-baseline gap-1.5 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.06] px-3 py-2 text-[10.5px] leading-6 text-cyan-800">
                         <span>سهم هر نفر از این بودجه:</span>
-                        <b className="text-[13px] font-black text-cyan-200">{faNumber(Math.round(perPersonMillions * 10) / 10)} میلیون تومان</b>
+                        <b className="text-[13px] font-black text-cyan-700">{faNumber(Math.round(perPersonMillions * 10) / 10)} میلیون تومان</b>
                         <span className="text-slate-400">({faNumber(perPersonToman)} تومان) — شهرها با همین سهم سنجیده می‌شوند.</span>
                       </p>
                     </div>
@@ -787,7 +787,7 @@ export default function TravelQuiz() {
                     <div className="mt-5 border-t border-white/5 pt-4">
                       <span className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-300">
                         <span>چند روز می‌خواهی بمانی؟</span>
-                        <b className="text-cyan-200">{faNumber(days)} روز · {faNumber(Math.max(1, days - 1))} شب</b>
+                        <b className="text-cyan-700">{faNumber(days)} روز · {faNumber(Math.max(1, days - 1))} شب</b>
                       </span>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {[2, 3, 4, 5, 7, 10].map((amount) => (
@@ -797,7 +797,7 @@ export default function TravelQuiz() {
                             onClick={() => setTripDays(amount)}
                             aria-pressed={days === amount}
                             className={`rounded-full border px-3 py-1 text-[10.5px] font-bold transition ${
-                              days === amount ? "border-teal-400/50 bg-teal-400/15 text-teal-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
+                              days === amount ? "border-teal-400/50 bg-teal-400/15 text-teal-700" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"
                             }`}
                           >
                             {faNumber(amount)} روز
@@ -812,7 +812,7 @@ export default function TravelQuiz() {
                     <div className="mt-5 border-t border-white/5 pt-4">
                       <span className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-slate-300">
                         <span>تاریخ رفت و برگشت</span>
-                        <b className="text-cyan-200">
+                        <b className="text-cyan-700">
                           {departureDate ? formatJalaliDate(departureDate) : "انتخاب نشده"}
                           {roundTrip && returnDate ? ` تا ${formatJalaliDate(returnDate)}` : roundTrip ? "" : " · یک‌طرفه"}
                         </b>
@@ -846,7 +846,7 @@ export default function TravelQuiz() {
                         />
                       </div>
                       {!departureDate ? (
-                        <p className="mt-2 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] px-3 py-2 text-[10px] leading-6 text-amber-100">
+                        <p className="mt-2 rounded-xl border border-amber-300/25 bg-amber-300/[0.07] px-3 py-2 text-[10px] leading-6 text-amber-700">
                           تاریخ حرکت را از تقویم انتخاب کن؛ بدون تاریخ، بلیت را نمی‌توان واقعی جست‌وجو کرد.
                         </p>
                       ) : null}
@@ -875,7 +875,7 @@ export default function TravelQuiz() {
                 >
                   {setInfo ? (
                     <div className="mb-3 text-center">
-                      <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+                      <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">
                         <ListChecks className="h-3 w-3" />
                         {setInfo.title}
                       </span>
@@ -903,15 +903,15 @@ export default function TravelQuiz() {
                           }}
                           className={`group relative flex items-start gap-2.5 rounded-2xl border p-3.5 text-right outline-none transition focus-visible:ring-2 focus-visible:ring-cyan-300/70 ${
                             isSelected
-                              ? "border-cyan-300/60 bg-cyan-300/10 shadow-glow"
+                              ? "border-cyan-600/50 bg-cyan-50 shadow-glow"
                               : "border-white/10 bg-white/[0.035] hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[0.07]"
                           }`}
                         >
                           <span
                             className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border transition ${
                               isSelected
-                                ? "border-cyan-300/30 bg-cyan-300/15 text-cyan-200"
-                                : "border-white/10 bg-white/5 text-slate-300 group-hover:text-cyan-200"
+                                ? "border-cyan-500/30 bg-cyan-100 text-cyan-700"
+                                : "border-white/10 bg-white/5 text-slate-300 group-hover:text-cyan-700"
                             }`}
                           >
                             <Icon className="h-4 w-4" />
@@ -922,7 +922,7 @@ export default function TravelQuiz() {
                               <span className="mt-0.5 block text-[10px] text-slate-500">{option.hint}</span>
                             ) : null}
                             {isSelected && option.reveals ? (
-                              <span className="mt-1.5 block rounded-lg border border-cyan-300/20 bg-cyan-300/[0.07] px-2 py-1 text-[10.5px] leading-5 text-cyan-100">
+                              <span className="mt-1.5 block rounded-lg border border-cyan-300/20 bg-cyan-300/[0.07] px-2 py-1 text-[10.5px] leading-5 text-cyan-800">
                                 {option.reveals}
                               </span>
                             ) : null}
@@ -971,7 +971,7 @@ export default function TravelQuiz() {
                   aria-live="polite"
                 >
                   <div className="text-center">
-                    <span className="chip border-emerald-400/25 bg-emerald-400/10 !text-emerald-200">
+                    <span className="chip border-emerald-400/25 bg-emerald-400/10 !text-emerald-700">
                       <Sparkles className="h-3.5 w-3.5" />
                       سلیقهٔ سفرت مشخص شد
                     </span>
@@ -988,7 +988,7 @@ export default function TravelQuiz() {
                       />
                     </div>
                     {analysing ? (
-                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-400/10 px-2.5 py-1 text-[10.5px] text-cyan-100">
+                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-cyan-400/20 bg-cyan-50 px-2.5 py-1 text-[10.5px] text-cyan-800">
                         <LoaderCircle className="h-3 w-3 animate-spin" />
                         پاسخ‌ها خوانده می‌شود؛ داشتیم شهرها را با بودجه‌ات می‌سنجیدیم…
                       </p>
@@ -997,12 +997,12 @@ export default function TravelQuiz() {
                       <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
                         <span className="text-[10.5px] text-slate-500">از نوشتهٔ خودت:</span>
                         {described.words.slice(0, 8).map((word) => (
-                          <span key={word} className="rounded-full border border-teal-400/30 bg-teal-400/10 px-2 py-0.5 text-[10px] font-bold text-teal-100">
+                          <span key={word} className="rounded-full border border-teal-400/30 bg-teal-400/10 px-2 py-0.5 text-[10px] font-bold text-teal-700">
                             {word}
                           </span>
                         ))}
                         {described.days ? (
-                          <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-bold text-cyan-100">
+                          <span className="rounded-full border border-cyan-500/30 bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-cyan-800">
                             {faNumber(described.days)} روز
                           </span>
                         ) : null}
@@ -1021,13 +1021,13 @@ export default function TravelQuiz() {
                             onClick={() => setChosen(suggestion.name)}
                             className={`flex w-full items-start gap-3 rounded-2xl border p-3 text-right transition ${
                               isChosen
-                                ? "border-cyan-300/60 bg-cyan-300/10"
+                                ? "border-cyan-600/50 bg-cyan-50"
                                 : "border-white/10 bg-white/[0.035] hover:border-white/25 hover:bg-white/[0.07]"
                             }`}
                           >
                             <span
                               className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl text-[11px] font-black ${
-                                isChosen ? "bg-cyan-300 text-slate-950" : "bg-white/5 text-cyan-200"
+                                isChosen ? "bg-cyan-300 text-slate-950" : "bg-white/5 text-cyan-700"
                               }`}
                             >
                               {faNumber(index + 1)}
@@ -1048,10 +1048,10 @@ export default function TravelQuiz() {
                               <span className="mt-1 block text-[10px] leading-5 text-slate-400">{suggestion.reason}</span>
                               <span className="mt-1 flex flex-wrap items-center gap-1.5">
                                 {index === 0 ? (
-                                  <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black text-emerald-200">پیشنهاد من</span>
+                                  <span className="rounded-full border border-emerald-400/35 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black text-emerald-700">پیشنهاد من</span>
                                 ) : null}
                                 {suggestion.estimatedToman ? (
-                                  <span className={`text-[10px] ${suggestion.overBudget ? "text-amber-300" : "text-slate-500"}`}>
+                                  <span className={`text-[10px] ${suggestion.overBudget ? "text-amber-600" : "text-slate-500"}`}>
                                     حدود {faNumber(Math.round(suggestion.estimatedToman / 1_000_000))} میلیون تومان برای {faNumber(peopleCount)} نفر و {faNumber(suggestion.days)} روز
                                     {suggestion.overBudget
                                       ? " · بیشتر از بودجه‌ات"

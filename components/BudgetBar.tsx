@@ -123,7 +123,7 @@ export default function BudgetBar({
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-cyan-400/12 text-cyan-200">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-cyan-400/12 text-cyan-700">
             <Wallet className="h-4 w-4" />
           </span>
           <div className="leading-tight">
@@ -140,7 +140,7 @@ export default function BudgetBar({
             type="button"
             onClick={() => setEditing((current) => !current)}
             aria-expanded={editing}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/35 bg-cyan-300/10 px-3 py-1.5 text-[10.5px] font-black text-cyan-100 transition hover:bg-cyan-300/20"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-300/35 bg-cyan-50 px-3 py-1.5 text-[10.5px] font-black text-cyan-800 transition hover:bg-cyan-300/20"
           >
             {editing ? <X className="h-3 w-3" /> : <Pencil className="h-3 w-3" />}
             {editing ? "بستن" : "تغییر بودجه"}
@@ -156,7 +156,7 @@ export default function BudgetBar({
             exit={{ opacity: 0, height: 0 }}
             className="overflow-hidden"
           >
-            <div className="mt-3 rounded-2xl border border-white/10 bg-slate-950/40 p-3">
+            <div className="mt-3 rounded-2xl border border-white/10 bg-slate-50 p-3">
               <p className="text-[10px] leading-6 text-slate-300">
                 بودجهٔ کل سفر را عوض کن؛ همین عدد در بلیت، اقامتگاه، برنامه و پاسخ‌های همسفر به‌کار می‌رود.
               </p>
@@ -168,7 +168,7 @@ export default function BudgetBar({
                     onClick={() => apply(value)}
                     className={`rounded-lg border px-2.5 py-1.5 text-[10px] font-bold transition ${
                       draft === value
-                        ? "border-cyan-300/50 bg-cyan-300/15 text-cyan-100"
+                        ? "border-cyan-300/50 bg-cyan-100 text-cyan-800"
                         : "border-white/10 bg-white/[0.03] text-slate-300 hover:text-white"
                     }`}
                   >
@@ -186,7 +186,7 @@ export default function BudgetBar({
                     className={`rounded-xl border px-2 py-1.5 text-right transition ${
                       Number(travelData.budget) === level.millions
                         ? "border-cyan-300/50 bg-cyan-300/12"
-                        : "border-white/10 bg-white/[0.03] hover:border-cyan-300/30 hover:bg-cyan-300/[0.06]"
+                        : "border-white/10 bg-white/[0.03] hover:border-cyan-500/30 hover:bg-cyan-300/[0.06]"
                     }`}
                   >
                     <b className="block text-[10px] font-black text-white">
@@ -231,7 +231,7 @@ export default function BudgetBar({
       {fit.tone !== "fits" ? (
         <div
           className={`mt-3 rounded-xl border px-3 py-2 text-[10px] leading-6 ${
-            fit.tone === "over" ? "border-rose-400/30 bg-rose-400/[0.08] text-rose-100" : "border-amber-300/25 bg-amber-300/[0.07] text-amber-100"
+            fit.tone === "over" ? "border-rose-400/30 bg-rose-400/[0.08] text-rose-700" : "border-amber-300/25 bg-amber-300/[0.07] text-amber-700"
           }`}
           role="alert"
         >
@@ -261,12 +261,12 @@ export default function BudgetBar({
                   >
                     <ul className="mt-2 space-y-1.5">
                       {rescue.scenarios.map((scenario) => (
-                        <li key={scenario.id} className="rounded-lg border border-white/10 bg-slate-950/40 p-2">
+                        <li key={scenario.id} className="rounded-lg border border-white/10 bg-slate-50 p-2">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
                               <b className="block text-[10px] font-black text-white">{scenario.title}</b>
                               <span className="mt-0.5 block text-[10px] leading-4 text-slate-300">{scenario.detail}</span>
-                              <span className={`mt-1 block text-[10px] ${scenario.fits ? "text-emerald-300" : "text-amber-300"}`}>
+                              <span className={`mt-1 block text-[10px] ${scenario.fits ? "text-emerald-600" : "text-amber-600"}`}>
                                 {scenario.fits
                                   ? "با این تغییر، کل سفر جا می‌شود."
                                   : `${money(scenario.stillShortToman)} هنوز کم است.`}
@@ -313,7 +313,7 @@ export default function BudgetBar({
         <motion.p
           initial={{ opacity: 0, y: -4 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1.5 text-[10.5px] leading-5 text-emerald-100"
+          className="mt-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2.5 py-1.5 text-[10.5px] leading-5 text-emerald-700"
         >
           {notice}
         </motion.p>

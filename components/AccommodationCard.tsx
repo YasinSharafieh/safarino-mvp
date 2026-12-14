@@ -70,13 +70,13 @@ export default function AccommodationCard({
       <div className="relative h-52 overflow-hidden">
         <AccommodationImage src={offer.imageUrl} alt={offer.name} />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night-950/95 via-transparent to-night-950/20" />
-        <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-night-950/70 px-3 py-1 text-[10px] font-bold text-white backdrop-blur-md">{offer.kind === "stay" ? categorizeStay(offer.typeLabel, offer.name).label || offer.typeLabel : offer.typeLabel}</span>
-        {offer.rating ? <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-night-950/70 px-2.5 py-1 text-[11px] font-black text-cyan-300 backdrop-blur-md"><Star className="h-3.5 w-3.5 fill-cyan-300" />{compactFormatter.format(offer.rating)}</span> : null}
+        <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-[#04101f]/70 px-3 py-1 text-[10px] font-bold text-white backdrop-blur-md">{offer.kind === "stay" ? categorizeStay(offer.typeLabel, offer.name).label || offer.typeLabel : offer.typeLabel}</span>
+        {offer.rating ? <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-[#04101f]/70 px-2.5 py-1 text-[11px] font-black text-white backdrop-blur-md"><Star className="h-3.5 w-3.5 fill-turquoise-300" />{compactFormatter.format(offer.rating)}</span> : null}
         <div className="absolute bottom-3 right-3 left-3">
           <div className="mb-2 flex flex-wrap items-center gap-1.5">
             <ProviderBadge provider={offer.provider} inverse />
             {isRecommended ? (
-              <span className="rounded-full border border-emerald-300/40 bg-emerald-400/20 px-2.5 py-1 text-[10.5px] font-black text-emerald-100 backdrop-blur-md">بهترین انتخاب برای تو</span>
+              <span className="rounded-full border border-emerald-300/40 bg-emerald-400/20 px-2.5 py-1 text-[10.5px] font-black text-emerald-700 backdrop-blur-md">بهترین انتخاب برای تو</span>
             ) : null}
           </div>
           <h3 className="text-base font-black leading-7 text-white">{offer.name}</h3>
@@ -89,7 +89,7 @@ export default function AccommodationCard({
             <p className="mb-2 px-1 text-[10px] leading-4 text-slate-400">یک اقامتگاه، {formatNumber(group.offers.length)} پیشنهاد واقعی؛ منبع را مقایسه کن:</p>
             <div className="flex flex-wrap gap-1.5">
               {group.offers.map((alternative) => (
-                <button key={alternative.id} type="button" onClick={() => setActiveId(alternative.id)} aria-pressed={alternative.id === offer.id} className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${alternative.id === offer.id ? "border-cyan-300/40 bg-cyan-300/15 text-cyan-100" : "border-white/10 bg-white/[0.035] text-slate-400 hover:text-white"}`}>
+                <button key={alternative.id} type="button" onClick={() => setActiveId(alternative.id)} aria-pressed={alternative.id === offer.id} className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 text-[10px] font-bold transition ${alternative.id === offer.id ? "border-cyan-500/40 bg-cyan-100 text-cyan-800" : "border-white/10 bg-white/[0.035] text-slate-400 hover:text-white"}`}>
                   <ProviderMark provider={alternative.provider} className="h-4 w-4" />
                   {PROVIDER_LABELS[alternative.provider]}
                 </button>
@@ -100,18 +100,18 @@ export default function AccommodationCard({
         <div className="flex items-start justify-between gap-3">
           <div>
             {offer.priceBeforeDiscountToman && <span className="block text-[10px] text-slate-500 line-through">{formatToman(offer.priceBeforeDiscountToman)}</span>}
-            <b className="text-lg font-black text-cyan-200">{formatToman(price.total)}</b>
+            <b className="text-lg font-black text-cyan-700">{formatToman(price.total)}</b>
             <span className="mt-1 block text-[10px] text-slate-500">
               {price.perUnit
                 ? `قیمت کل ${formatNumber(price.nights)} شب برای کل اقامتگاه`
                 : `${price.roomLabel} · قیمت کل ${formatNumber(price.nights)} شب برای ${formatNumber(price.people)} نفر`}
               {offer.priceIncludesVat === true ? " · با مالیات" : offer.priceIncludesVat === false ? " · پیش از مالیات نهایی" : ""}
             </span>
-            <span className="mt-1 block rounded-lg border border-cyan-400/15 bg-cyan-400/[0.06] px-2 py-1 text-[10.5px] leading-5 text-cyan-100/90">
+            <span className="mt-1 block rounded-lg border border-cyan-400/15 bg-cyan-400/[0.06] px-2 py-1 text-[10.5px] leading-5 text-cyan-800/90">
               {price.formula}
             </span>
             {!price.consistent && (
-              <span className="mt-1 block text-[10px] leading-5 text-amber-300/90">
+              <span className="mt-1 block text-[10px] leading-5 text-amber-600/90">
                 مبلغ اعلام‌شدهٔ منبع {formatToman(price.total)} است؛ ممکن است نوع اتاق یا مالیات متفاوت باشد.
               </span>
             )}
@@ -126,10 +126,10 @@ export default function AccommodationCard({
               });
               const tone =
                 fit.tone === "fits"
-                  ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-100"
+                  ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-700"
                   : fit.tone === "tight"
-                    ? "border-amber-300/25 bg-amber-300/[0.07] text-amber-100"
-                    : "border-rose-400/25 bg-rose-400/[0.07] text-rose-100";
+                    ? "border-amber-300/25 bg-amber-300/[0.07] text-amber-700"
+                    : "border-rose-400/25 bg-rose-400/[0.07] text-rose-700";
               return (
                 <div className={`mt-1.5 block rounded-lg border px-2 py-1.5 text-[10.5px] leading-5 ${tone}`} data-fit={fit.tone}>
                   <b className="block font-black">{fit.label}</b>
@@ -147,7 +147,7 @@ export default function AccommodationCard({
           <button type="button" onClick={() => isSelected ? onClear() : onSelect(offer)} aria-pressed={isSelected} className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold transition ${isSelected ? "bg-emerald-400 text-slate-950" : "btn-primary w-full !py-2.5"}`}>
             {isSelected && <Check className="h-4 w-4" />}{isSelected ? "انتخاب شد؛ برای لغو کلیک کنید" : "انتخاب برای سفرینو"}
           </button>
-          <Link href={`/accommodation/${encodeURIComponent(offer.id)}${detailQuery}`} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-cyan-400/15 px-3 py-2.5 text-[10px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25">
+          <Link href={`/accommodation/${encodeURIComponent(offer.id)}${detailQuery}`} className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-cyan-400/15 px-3 py-2.5 text-[10px] font-extrabold text-cyan-800 transition hover:bg-cyan-400/25">
             <Images className="h-3.5 w-3.5" />
             جزئیات، گالری و نقشه
           </Link>

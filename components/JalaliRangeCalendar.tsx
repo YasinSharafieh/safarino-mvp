@@ -155,7 +155,7 @@ export default function JalaliRangeCalendar({
     mode === "stay" ? (field === "departure" ? "تاریخ ورود" : "تاریخ خروج") : field === "departure" ? "تاریخ رفت" : "تاریخ برگشت";
 
   const inputClass =
-    "flex min-h-14 w-full items-center gap-2 rounded-2xl border border-white/10 bg-night-800/90 px-3 text-right transition hover:border-cyan-300/40";
+    "flex min-h-14 w-full items-center gap-2 rounded-2xl border border-slate-900/10 bg-white px-3 text-right transition hover:border-cyan-500/40 focus-within:border-cyan-500/60 focus-within:ring-2 focus-within:ring-cyan-500/15";
 
   return (
     <div className="relative">
@@ -189,7 +189,7 @@ export default function JalaliRangeCalendar({
           aria-expanded={activeField === "departure"}
           className={`${inputClass} ${activeField === "departure" ? "!border-cyan-300/50" : ""}`}
         >
-          <CalendarDays className="h-4 w-4 shrink-0 text-cyan-300" />
+          <CalendarDays className="h-4 w-4 shrink-0 text-cyan-700" />
           <span className="min-w-0">
             <small className="block text-[10px] text-slate-500">{fieldLabel("departure")}</small>
             <b className="block truncate text-xs text-white">
@@ -205,7 +205,7 @@ export default function JalaliRangeCalendar({
           aria-expanded={activeField === "return"}
           className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-45 ${activeField === "return" ? "!border-cyan-300/50" : ""}`}
         >
-          <CalendarDays className="h-4 w-4 shrink-0 text-cyan-300" />
+          <CalendarDays className="h-4 w-4 shrink-0 text-cyan-700" />
           <span className="min-w-0">
             <small className="block text-[10px] text-slate-500">{fieldLabel("return")}</small>
             <b className="block truncate text-xs text-white">
@@ -222,7 +222,7 @@ export default function JalaliRangeCalendar({
       {mounted && activeField
         ? createPortal(
             <div
-              className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+              className="fixed inset-0 z-[120] flex items-end justify-center bg-slate-100 p-0 backdrop-blur-sm sm:items-center sm:p-6"
               role="dialog"
               aria-modal="true"
               aria-label={fieldLabel(activeField)}
@@ -230,7 +230,7 @@ export default function JalaliRangeCalendar({
                 if (event.target === event.currentTarget) setActiveField(null);
               }}
             >
-              <div className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-night-800 p-4 shadow-2xl sm:max-h-[88vh] sm:w-[24rem] sm:rounded-3xl sm:p-5">
+              <div className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl border border-slate-900/10 bg-white p-4 shadow-[0_-20px_60px_-24px_rgba(12,42,84,0.5)] sm:max-h-[88vh] sm:w-[24rem] sm:rounded-3xl sm:p-5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <b className="block text-sm font-black text-white">{fieldLabel(activeField)} را انتخاب کن</b>
@@ -305,7 +305,7 @@ export default function JalaliRangeCalendar({
                             ? "bg-cyan-300 text-slate-950"
                             : open
                               ? "bg-emerald-400/10 text-white ring-1 ring-emerald-400/30 hover:bg-emerald-400/20"
-                              : "text-white hover:bg-cyan-300/15"
+                              : "text-white hover:bg-cyan-100"
                         } ${soldOut ? "!text-slate-600" : ""} disabled:cursor-not-allowed disabled:text-slate-700`}
                       >
                         {toPersianDigits(day)}
@@ -327,7 +327,7 @@ export default function JalaliRangeCalendar({
                           onChange("departureDate", nearestOpen);
                           setActiveField(null);
                         }}
-                        className="mr-auto rounded-lg border border-emerald-300/40 bg-emerald-300/10 px-2 py-1 text-[10.5px] font-bold text-emerald-100 transition hover:bg-emerald-300/20"
+                        className="mr-auto rounded-lg border border-emerald-300/40 bg-emerald-300/10 px-2 py-1 text-[10.5px] font-bold text-emerald-700 transition hover:bg-emerald-300/20"
                       >
                         نزدیک‌ترین روز باز: {formatJalaliDate(nearestOpen)}
                       </button>
@@ -335,7 +335,7 @@ export default function JalaliRangeCalendar({
                   </div>
                 ) : null}
 
-                <p className={`mt-3 min-h-5 text-[11px] ${error ? "text-rose-300" : "text-slate-500"}`} aria-live="polite">
+                <p className={`mt-3 min-h-5 text-[11px] ${error ? "text-rose-600" : "text-slate-500"}`} aria-live="polite">
                   {error || `روی هر روز بزن تا ${fieldLabel(activeField)} ثبت شود.`}
                 </p>
               </div>

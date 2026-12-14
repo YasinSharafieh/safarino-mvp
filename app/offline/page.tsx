@@ -72,7 +72,7 @@ export default function OfflinePage() {
   return (
     <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />
       </div>
 
@@ -86,36 +86,36 @@ export default function OfflinePage() {
           </p>
 
           {pack ? (
-            <div className="mt-4 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-black text-cyan-100">
+            <div className="mt-4 rounded-2xl border border-cyan-500/30 bg-cyan-400/[0.06] p-3">
+              <p className="flex items-center gap-1.5 text-[11px] font-black text-cyan-800">
                 <MapPin className="h-4 w-4" />
                 {pack.trip.origin} → {pack.trip.destination}
-                <span className="font-normal text-cyan-200/70">· ذخیره‌شده {packAge(pack).text}</span>
+                <span className="font-normal text-cyan-700/70">· ذخیره‌شده {packAge(pack).text}</span>
               </p>
 
               <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-                <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
+                <div className="rounded-lg border border-white/10 bg-slate-50 p-1.5">
                   <span className="block text-[10px] text-slate-400">بودجه</span>
                   <b className="block text-[10px] font-black text-white">{fa(pack.money.budgetToman)}</b>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
+                <div className="rounded-lg border border-white/10 bg-slate-50 p-1.5">
                   <span className="block text-[10px] text-slate-400">خرج شده</span>
-                  <b className="block text-[10px] font-black text-amber-200">{fa(pack.money.spentToman)}</b>
+                  <b className="block text-[10px] font-black text-amber-700">{fa(pack.money.spentToman)}</b>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
+                <div className="rounded-lg border border-white/10 bg-slate-50 p-1.5">
                   <span className="block text-[10px] text-slate-400">مانده</span>
-                  <b className={`block text-[10px] font-black ${pack.money.remainingToman < 0 ? "text-rose-200" : "text-emerald-200"}`}>
+                  <b className={`block text-[10px] font-black ${pack.money.remainingToman < 0 ? "text-rose-700" : "text-emerald-700"}`}>
                     {fa(pack.money.remainingToman)}
                   </b>
                 </div>
-                <div className="rounded-lg border border-white/10 bg-slate-950/40 p-1.5">
+                <div className="rounded-lg border border-white/10 bg-slate-50 p-1.5">
                   <span className="block text-[10px] text-slate-400">روز</span>
                   <b className="block text-[10px] font-black text-white">{fa(pack.days.length)}</b>
                 </div>
               </div>
 
               {pack.booking.transportLabel || pack.booking.stayName ? (
-                <div className="mt-2 rounded-lg border border-white/10 bg-slate-950/40 p-2 text-[10.5px] leading-5 text-slate-300">
+                <div className="mt-2 rounded-lg border border-white/10 bg-slate-50 p-2 text-[10.5px] leading-5 text-slate-300">
                   {pack.booking.transportLabel ? (
                     <p>
                       <b className="text-slate-400">بلیت: </b>
@@ -135,12 +135,12 @@ export default function OfflinePage() {
 
               <div className="mt-2 space-y-2">
                 {pack.days.map((day) => (
-                  <div key={day.day} className="rounded-xl border border-white/10 bg-slate-950/30 p-2">
+                  <div key={day.day} className="rounded-xl border border-white/10 bg-slate-50 p-2">
                     <p className="text-[10px] font-black text-white">روز {fa(day.day)} · {day.title}</p>
                     <ol className="mt-1 space-y-0.5">
                       {day.stops.map((stop, index) => (
                         <li key={`${day.day}-${stop.name}-${index}`} className="text-[10.5px] leading-5 text-slate-300">
-                          <span className="me-1 text-cyan-300">{stop.time}</span>
+                          <span className="me-1 text-cyan-700">{stop.time}</span>
                           {stop.name}
                           <span className="text-slate-500"> — {stop.category}</span>
                           {stop.latitude !== null && stop.longitude !== null ? (
@@ -154,7 +154,7 @@ export default function OfflinePage() {
               </div>
 
               {packWarnings(pack).length ? (
-                <ul className="mt-2 space-y-0.5 text-[10px] leading-5 text-amber-200/85">
+                <ul className="mt-2 space-y-0.5 text-[10px] leading-5 text-amber-700/85">
                   {packWarnings(pack).slice(0, 3).map((warning) => (
                     <li key={warning}>· {warning}</li>
                   ))}
@@ -163,7 +163,7 @@ export default function OfflinePage() {
             </div>
           ) : plan?.days?.length ? (
             <div className="mt-4 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.05] p-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-black text-cyan-100">
+              <p className="flex items-center gap-1.5 text-[11px] font-black text-cyan-800">
                 <MapPin className="h-4 w-4" />
                 آخرین برنامهٔ ذخیره‌شده روی این دستگاه: {plan.city}
               </p>
@@ -173,7 +173,7 @@ export default function OfflinePage() {
               </p>
               <div className="mt-2 space-y-2">
                 {plan.days.map((day) => (
-                  <div key={day.day} className="rounded-xl border border-white/10 bg-slate-950/30 p-2">
+                  <div key={day.day} className="rounded-xl border border-white/10 bg-slate-50 p-2">
                     <p className="flex items-center justify-between text-[10px] font-black text-white">
                       <span>روز {fa(day.day)}</span>
                       <span className="flex items-center gap-1 text-[10px] font-bold text-slate-400">
@@ -184,7 +184,7 @@ export default function OfflinePage() {
                     <ol className="mt-1 space-y-0.5">
                       {day.stops.map((stop, index) => (
                         <li key={`${day.day}-${stop.place.name}-${index}`} className="text-[10.5px] leading-5 text-slate-300">
-                          <span className="me-1 text-cyan-300">{fa(index + 1)}.</span>
+                          <span className="me-1 text-cyan-700">{fa(index + 1)}.</span>
                           {stop.place.name}
                           <span className="text-slate-500"> — {stop.place.category}</span>
                         </li>
@@ -204,7 +204,7 @@ export default function OfflinePage() {
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-xl border border-cyan-400/30 bg-cyan-400/15 px-3 py-2 text-[10.5px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25"
+              className="rounded-xl border border-cyan-500/30 bg-cyan-400/15 px-3 py-2 text-[10.5px] font-extrabold text-cyan-800 transition hover:bg-cyan-400/25"
             >
               تلاش دوباره
             </button>

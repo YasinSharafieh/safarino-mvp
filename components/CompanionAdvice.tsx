@@ -131,7 +131,7 @@ export default function CompanionAdvice({
       ? "border-rose-400/30 bg-rose-400/[0.07]"
       : advice?.tone === "tight"
         ? "border-amber-300/25 bg-amber-300/[0.06]"
-        : "border-violet-300/25 bg-violet-400/[0.07]";
+        : "border-cyan-500/25 bg-cyan-600/[0.07]";
 
   return (
     <motion.section
@@ -141,7 +141,7 @@ export default function CompanionAdvice({
       aria-label="پیشنهاد همسفر سفرینو"
     >
       <div className="flex items-start gap-2">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-400 to-cyan-400 text-slate-950">
+        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-cyan-600 to-cyan-400 text-slate-950">
           {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
         </span>
         <div className="min-w-0 flex-1">
@@ -154,7 +154,7 @@ export default function CompanionAdvice({
               <button
                 type="button"
                 onClick={() => onPick(advice.optionId as string)}
-                className="inline-flex items-center gap-1 rounded-lg bg-violet-500 px-2.5 py-1.5 text-[10.5px] font-black text-white transition hover:bg-violet-400"
+                className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-2.5 py-1.5 text-[10.5px] font-black text-white transition hover:bg-cyan-600"
               >
                 <Wand2 className="h-3 w-3" />
                 همین را انتخاب کن
@@ -167,7 +167,7 @@ export default function CompanionAdvice({
             ) : null}
             <span className="text-[10px] text-slate-400">
               {advice?.source === "ai"
-                ? "انتخاب با هوش مصنوعی، از میان همین گزینه‌های واقعی"
+                ? "انتخاب سفرینو، از میان همین گزینه‌های واقعی"
                 : "انتخاب از حساب‌های خود سفر تو"}
               {note ? ` · ${note}` : ""}
             </span>

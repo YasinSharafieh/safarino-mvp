@@ -32,7 +32,7 @@ export default function SharedPlanActions() {
         onClick={() => void copy()}
         className="flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-[11px] font-bold text-slate-200 transition hover:bg-white/10"
       >
-        {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Link2 className="h-3.5 w-3.5" />}
+        {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Link2 className="h-3.5 w-3.5" />}
         {copied ? "کپی شد" : "کپی لینک"}
       </button>
     </div>

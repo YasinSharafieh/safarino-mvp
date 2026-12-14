@@ -71,7 +71,7 @@ export default async function SharedPlanPage(props: PageProps) {
   return (
     <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />
         <div className="aurora">
           <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -83,7 +83,7 @@ export default async function SharedPlanPage(props: PageProps) {
 
       <section className="mx-auto mt-6 max-w-4xl">
         <div className="glass p-5 sm:p-7">
-          <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+          <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">
             <Share2 className="h-3 w-3" />
             برنامهٔ به‌اشتراک‌گذاشته‌شده
           </span>
@@ -100,7 +100,7 @@ export default async function SharedPlanPage(props: PageProps) {
                 <SpeakButton text={trip.intro} />
                 <p className="text-[10px] text-slate-500">
                   {trip.introSource === "ai"
-                    ? "این دو جمله با هوش مصنوعی از همین برنامه نوشته شده و با اعداد برنامه بازبینی شده است."
+                    ? "این دو جمله از همین برنامه نوشته شده و با اعداد برنامه بازبینی شده است."
                     : "این دو جمله از خودِ همین برنامه ساخته شده است."}
                 </p>
               </div>
@@ -115,7 +115,7 @@ export default async function SharedPlanPage(props: PageProps) {
               { icon: Clock3, label: "دقیقه پشت فرمان", value: fa(trip.totals.driveMinutes) },
             ].map((item) => (
               <div key={item.label} className="glass-soft flex items-center gap-2.5 p-3">
-                <span className="grid h-8 w-8 place-items-center rounded-xl bg-cyan-400/10 text-cyan-200">
+                <span className="grid h-8 w-8 place-items-center rounded-xl bg-cyan-50 text-cyan-700">
                   <item.icon className="h-4 w-4" />
                 </span>
                 <span>
@@ -128,12 +128,12 @@ export default async function SharedPlanPage(props: PageProps) {
 
           {trip.weather?.days?.length ? (
             <div className="mt-3 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.05] p-3">
-              <p className="text-[10px] font-black text-cyan-100">
+              <p className="text-[10px] font-black text-cyan-800">
                 {trip.weather.mode === "forecast" ? "هوای روزهای سفر (پیش‌بینی واقعی)" : "هوای معمول این روزها در سال‌های گذشته — نه پیش‌بینی"}
               </p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {trip.weather.days.map((item, index) => (
-                  <div key={item.date} className="rounded-xl border border-white/10 bg-slate-950/30 p-2">
+                  <div key={item.date} className="rounded-xl border border-white/10 bg-slate-50 p-2">
                     <span className="flex items-center justify-between text-[10.5px] text-slate-400">
                       <span>روز {fa(index + 1)}</span>
                       <span>{formatJalaliDate(item.date)}</span>
@@ -169,8 +169,8 @@ export default async function SharedPlanPage(props: PageProps) {
                   ) : null}
                   <ol className="mt-2 space-y-2">
                     {day.stops.map((stop, index) => (
-                      <li key={`${day.d}-${stop.n}-${index}`} className="flex items-start gap-2 rounded-xl border border-white/10 bg-slate-950/30 p-2">
-                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-200">
+                      <li key={`${day.d}-${stop.n}-${index}`} className="flex items-start gap-2 rounded-xl border border-white/10 bg-slate-50 p-2">
+                        <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-cyan-400/15 text-[10px] font-black text-cyan-700">
                           {fa(index + 1)}
                         </span>
                         {stop.i ? (
@@ -195,7 +195,7 @@ export default async function SharedPlanPage(props: PageProps) {
 
           {trip.money ? (
             <div className="mt-3 rounded-2xl border border-amber-400/20 bg-amber-400/[0.05] p-3">
-              <p className="flex items-center gap-1.5 text-[11px] font-black text-amber-100">
+              <p className="flex items-center gap-1.5 text-[11px] font-black text-amber-700">
                 <Wallet className="h-4 w-4" />
                 هزینهٔ تقریبی همین برنامه
               </p>
@@ -204,15 +204,15 @@ export default async function SharedPlanPage(props: PageProps) {
                   <li key={line.label} className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-950/25 px-2 py-1.5">
                     <span className="text-[10px] font-bold text-slate-200">
                       {line.label}
-                      <span className={`ms-1.5 rounded px-1 py-0.5 text-[10px] ${line.kind === "real" ? "bg-emerald-400/15 text-emerald-200" : line.kind === "estimate" ? "bg-cyan-400/15 text-cyan-100" : "bg-amber-400/15 text-amber-200"}`}>
+                      <span className={`ms-1.5 rounded px-1 py-0.5 text-[10px] ${line.kind === "real" ? "bg-emerald-400/15 text-emerald-700" : line.kind === "estimate" ? "bg-cyan-400/15 text-cyan-800" : "bg-amber-400/15 text-amber-700"}`}>
                         {line.kind === "real" ? "واقعی" : line.kind === "estimate" ? "تخمین" : "انتخاب نشده"}
                       </span>
                     </span>
                     <b className="text-[10px] font-black text-white">{line.amount === null ? "—" : toman(line.amount)}</b>
                   </li>
                 ))}
-                <li className="flex items-center justify-between gap-2 rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-2 py-1.5 sm:col-span-2">
-                  <span className="text-[10px] font-black text-cyan-100">جمع سفر</span>
+                <li className="flex items-center justify-between gap-2 rounded-xl border border-cyan-500/30 bg-cyan-50 px-2 py-1.5 sm:col-span-2">
+                  <span className="text-[10px] font-black text-cyan-800">جمع سفر</span>
                   <b className="text-[11px] font-black text-white">{toman(trip.money.total)}</b>
                 </li>
               </ul>
@@ -227,8 +227,8 @@ export default async function SharedPlanPage(props: PageProps) {
           </p>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] p-2.5">
-            <p className="min-w-0 flex-1 text-[10px] leading-6 text-cyan-100">می‌خواهید برنامهٔ سفر خودتان را بسازید؟</p>
-            <Link href="/" className="rounded-lg border border-cyan-400/30 bg-cyan-400/15 px-3 py-1.5 text-[10px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25">
+            <p className="min-w-0 flex-1 text-[10px] leading-6 text-cyan-800">می‌خواهید برنامهٔ سفر خودتان را بسازید؟</p>
+            <Link href="/" className="rounded-lg border border-cyan-500/30 bg-cyan-400/15 px-3 py-1.5 text-[10px] font-extrabold text-cyan-800 transition hover:bg-cyan-400/25">
               ساخت برنامه با سفرینو
             </Link>
           </div>

@@ -106,8 +106,8 @@ export default function HomeReviews() {
           سفرینو هیچ نظر ساختگی‌ای منتشر نمی‌کند. اگر سفر کرده‌اید، تجربه‌تان را بنویسید تا مسافر بعدی تصمیم بهتری بگیرد.
         </p>
         {state && state.total > 0 && state.average ? (
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1 text-[11px] font-bold text-amber-200">
-            <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-300" />
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-amber-300/20 bg-amber-300/10 px-3 py-1 text-[11px] font-bold text-amber-700">
+            <Star className="h-3.5 w-3.5 fill-amber-300 text-amber-600" />
             {new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 }).format(state.average)} از ۵
             · {new Intl.NumberFormat("fa-IR").format(state.total)} نظر ثبت‌شده
           </p>
@@ -124,7 +124,7 @@ export default function HomeReviews() {
 
       {!loading && !reviews.length ? (
         <div className="glass mx-auto mt-8 max-w-xl p-5 text-center">
-          <MessageSquarePlus className="mx-auto h-8 w-8 text-cyan-300" />
+          <MessageSquarePlus className="mx-auto h-8 w-8 text-cyan-700" />
           <b className="mt-3 block text-sm text-white">هنوز هیچ نظری ثبت نشده است</b>
           <p className="mt-2 text-[11px] leading-6 text-slate-400">
             {state?.storageUnavailable
@@ -145,7 +145,7 @@ export default function HomeReviews() {
               transition={{ duration: 0.4, delay: Math.min(index, 5) * 0.06 }}
               className="glass glass-hover flex flex-col p-5"
             >
-              <div className="flex gap-0.5 text-amber-300" aria-label={`${review.rating} از ۵`}>
+              <div className="flex gap-0.5 text-amber-600" aria-label={`${review.rating} از ۵`}>
                 {Array.from({ length: 5 }).map((_, star) => (
                   <Star key={star} className={star < review.rating ? "h-3.5 w-3.5 fill-amber-300" : "h-3.5 w-3.5 text-slate-600"} />
                 ))}
@@ -188,7 +188,7 @@ export default function HomeReviews() {
                   onChange={(event) => setName(event.target.value)}
                   maxLength={24}
                   placeholder="مثلاً سارا"
-                  className="w-full rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2 text-[11px] text-white outline-none placeholder:text-slate-600 focus:border-cyan-400/50"
+                  className="w-full rounded-xl border border-white/10 bg-slate-50 px-3 py-2 text-[11px] text-white outline-none placeholder:text-slate-400 focus:border-cyan-500/50"
                 />
               </label>
               <CityCombobox label="شهر سفر" value={city} cities={cities} placeholder="کجا سفر کردید؟" onChange={(item) => setCity(item.name)} />
@@ -206,7 +206,7 @@ export default function HomeReviews() {
                     onClick={() => setRating(value)}
                     className="rounded-lg p-1 transition hover:scale-110"
                   >
-                    <Star className={value <= rating ? "h-6 w-6 fill-amber-300 text-amber-300" : "h-6 w-6 text-slate-600"} />
+                    <Star className={value <= rating ? "h-6 w-6 fill-amber-300 text-amber-600" : "h-6 w-6 text-slate-600"} />
                   </button>
                 ))}
               </div>
@@ -220,7 +220,7 @@ export default function HomeReviews() {
                 rows={4}
                 maxLength={600}
                 placeholder="چه چیزی خوب بود؟ چه چیزی را مسافر بعدی بداند؟"
-                className="w-full resize-none rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2 text-[11px] leading-6 text-white outline-none placeholder:text-slate-600 focus:border-cyan-400/50"
+                className="w-full resize-none rounded-xl border border-white/10 bg-slate-50 px-3 py-2 text-[11px] leading-6 text-white outline-none placeholder:text-slate-400 focus:border-cyan-500/50"
               />
               <span className="mt-1 block text-[10px] text-slate-600">
                 {new Intl.NumberFormat("fa-IR").format(text.length)} از ۶۰۰ حرف · لینک و شماره تلفن حذف می‌شوند
@@ -228,7 +228,7 @@ export default function HomeReviews() {
             </label>
 
             {error ? (
-              <p className="mt-2 rounded-xl border border-rose-400/25 bg-rose-400/10 p-2 text-[10px] leading-5 text-rose-100">{error}</p>
+              <p className="mt-2 rounded-xl border border-rose-400/25 bg-rose-400/10 p-2 text-[10px] leading-5 text-rose-700">{error}</p>
             ) : null}
 
             <div className="mt-3 flex items-center justify-between gap-2">
@@ -244,7 +244,7 @@ export default function HomeReviews() {
         )}
 
         {done ? (
-          <p className="mt-3 flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-2.5 text-[10.5px] text-emerald-100">
+          <p className="mt-3 flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-2.5 text-[10.5px] text-emerald-700">
             <CheckCircle2 className="h-3.5 w-3.5" />
             {done}
           </p>

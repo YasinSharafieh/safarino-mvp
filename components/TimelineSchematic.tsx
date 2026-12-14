@@ -13,10 +13,10 @@ export type SchematicStep = {
 };
 
 const KIND: Record<SchematicStep["kind"], { icon: LucideIcon; tone: string; label: string }> = {
-  arrive: { icon: TrainFront, tone: "border-cyan-400/40 bg-cyan-400/15 text-cyan-200", label: "رسیدن" },
-  hotel: { icon: BedDouble, tone: "border-teal-400/40 bg-teal-400/15 text-teal-200", label: "اقامتگاه" },
-  visit: { icon: Camera, tone: "border-sky-400/40 bg-sky-400/15 text-sky-200", label: "بازدید" },
-  food: { icon: Utensils, tone: "border-amber-300/40 bg-amber-300/15 text-amber-200", label: "غذا" },
+  arrive: { icon: TrainFront, tone: "border-cyan-400/40 bg-cyan-400/15 text-cyan-700", label: "رسیدن" },
+  hotel: { icon: BedDouble, tone: "border-teal-400/40 bg-teal-400/15 text-teal-700", label: "اقامتگاه" },
+  visit: { icon: Camera, tone: "border-sky-400/40 bg-sky-400/15 text-cyan-700", label: "بازدید" },
+  food: { icon: Utensils, tone: "border-amber-300/40 bg-amber-300/15 text-amber-700", label: "غذا" },
   other: { icon: MapPin, tone: "border-white/15 bg-white/5 text-slate-300", label: "برنامه" },
 };
 
@@ -43,7 +43,7 @@ export default function TimelineSchematic({ steps, title }: { steps: SchematicSt
               className="flex min-w-[9.5rem] flex-1 items-stretch gap-2"
             >
               <div className={`flex w-full flex-col items-center gap-1.5 rounded-2xl border p-3 text-center ${style.tone}`}>
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-slate-950/40">
+                <span className="grid h-9 w-9 place-items-center rounded-xl bg-slate-50">
                   <Icon className="h-4 w-4" />
                 </span>
                 <b className="text-[12px] font-black text-white">{step.time}</b>

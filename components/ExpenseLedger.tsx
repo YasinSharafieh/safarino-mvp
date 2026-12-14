@@ -147,9 +147,9 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
     <section className={`glass overflow-hidden p-4 sm:p-5 ${className}`} aria-label="خرج‌های واقعی سفر">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="chip border-emerald-400/25 bg-emerald-400/10 !text-emerald-200">در سفر</span>
+          <span className="chip border-emerald-400/25 bg-emerald-400/10 !text-emerald-700">در سفر</span>
           <h2 className="mt-2 flex items-center gap-1.5 text-base font-black text-white sm:text-lg">
-            <Wallet className="h-4 w-4 text-emerald-300" />
+            <Wallet className="h-4 w-4 text-emerald-600" />
             خرج‌های واقعی این سفر
           </h2>
           <p className="mt-1 text-[11px] leading-6 text-slate-400">{sentence}</p>
@@ -164,11 +164,11 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2">
           <span className="block text-[10px] text-slate-400">خرج شده</span>
-          <b className="block text-[12px] font-black text-amber-200">{money(totals.totalToman)}</b>
+          <b className="block text-[12px] font-black text-amber-700">{money(totals.totalToman)}</b>
         </div>
         <div className={`rounded-xl border p-2 ${totals.overBudget ? "border-rose-400/30 bg-rose-400/[0.08]" : "border-emerald-400/25 bg-emerald-400/[0.06]"}`}>
           <span className="block text-[10px] text-slate-400">مانده</span>
-          <b className={`block text-[12px] font-black ${totals.overBudget ? "text-rose-100" : "text-emerald-100"}`}>{money(totals.remainingToman)}</b>
+          <b className={`block text-[12px] font-black ${totals.overBudget ? "text-rose-700" : "text-emerald-700"}`}>{money(totals.remainingToman)}</b>
         </div>
         <div className="rounded-xl border border-white/10 bg-white/[0.03] p-2">
           <span className="block text-[10px] text-slate-400">تعداد</span>
@@ -192,14 +192,14 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
       ) : null}
 
       {/* Add: type it, or photograph the receipt. */}
-      <form onSubmit={submit} className="mt-3 rounded-2xl border border-white/10 bg-slate-950/40 p-2.5">
+      <form onSubmit={submit} className="mt-3 rounded-2xl border border-white/10 bg-slate-50 p-2.5">
         <div className="grid gap-1.5 sm:grid-cols-[1fr_120px_130px_auto]">
           <input
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             placeholder="برای چه بود؟ (اختیاری)"
             aria-label="شرح خرج"
-            className="rounded-lg border border-white/10 bg-slate-950/60 px-2 py-1.5 text-[10.5px] text-white outline-none placeholder:text-slate-600 focus:border-emerald-400/50"
+            className="rounded-lg border border-white/10 bg-slate-50 px-2 py-1.5 text-[10.5px] text-white outline-none placeholder:text-slate-400 focus:border-emerald-400/50"
           />
           <input
             value={amount}
@@ -207,13 +207,13 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
             inputMode="numeric"
             placeholder="مبلغ (تومان)"
             aria-label="مبلغ به تومان"
-            className="rounded-lg border border-white/10 bg-slate-950/60 px-2 py-1.5 text-[10.5px] text-white outline-none placeholder:text-slate-600 focus:border-emerald-400/50"
+            className="rounded-lg border border-white/10 bg-slate-50 px-2 py-1.5 text-[10.5px] text-white outline-none placeholder:text-slate-400 focus:border-emerald-400/50"
           />
           <select
             value={category}
             onChange={(event) => setCategory(event.target.value as ExpenseCategory)}
             aria-label="دستهٔ خرج"
-            className="rounded-lg border border-white/10 bg-slate-950/60 px-2 py-1.5 text-[10.5px] text-white outline-none focus:border-emerald-400/50"
+            className="rounded-lg border border-white/10 bg-slate-50 px-2 py-1.5 text-[10.5px] text-white outline-none focus:border-emerald-400/50"
           >
             {CATEGORIES.map((key) => (
               <option key={key} value={key} className="bg-slate-900">
@@ -231,7 +231,7 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
         </div>
 
         <div className="mt-2 flex flex-wrap items-center gap-2">
-          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-emerald-300/35 bg-slate-950/40 px-2 py-1 text-[10.5px] font-bold text-emerald-100 transition hover:bg-emerald-400/10">
+          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-emerald-300/35 bg-slate-50 px-2 py-1 text-[10.5px] font-bold text-emerald-700 transition hover:bg-emerald-400/10">
             {busy ? <LoaderCircle className="h-3 w-3 animate-spin" /> : <Camera className="h-3 w-3" />}
             {busy ? "دارم می‌خوانم…" : "عکس رسید"}
             <input
@@ -252,7 +252,7 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
               {read.unread.length ? ` · خوانده نشد: ${read.unread.join("، ")}` : ""} — با زدن «ثبت» وارد کتاب می‌شود.
             </span>
           ) : null}
-          {error ? <span className="text-[10px] text-rose-200">{error}</span> : null}
+          {error ? <span className="text-[10px] text-rose-700">{error}</span> : null}
         </div>
       </form>
 
@@ -278,7 +278,7 @@ export default function ExpenseLedger({ className = "" }: { className?: string }
                       setEntries(readLedger(trip));
                     }}
                     aria-label={`حذف ${entry.title}`}
-                    className="grid h-5 w-5 place-items-center rounded-md text-slate-500 transition hover:bg-rose-400/15 hover:text-rose-200"
+                    className="grid h-5 w-5 place-items-center rounded-md text-slate-500 transition hover:bg-rose-400/15 hover:text-rose-700"
                   >
                     <Trash2 className="h-3 w-3" />
                   </button>

@@ -17,8 +17,8 @@ import { chosenTransport } from "@/lib/transport-selection";
 import { tripCostBreakdown } from "@/lib/trip-costs";
 
 const STYLE: Record<Reminder["severity"], { ring: string; icon: typeof AlertTriangle; tint: string }> = {
-  now: { ring: "border-rose-400/30 bg-rose-400/[0.07]", icon: AlertTriangle, tint: "text-rose-200" },
-  soon: { ring: "border-amber-300/25 bg-amber-300/[0.06]", icon: AlertTriangle, tint: "text-amber-200" },
+  now: { ring: "border-rose-400/30 bg-rose-400/[0.07]", icon: AlertTriangle, tint: "text-rose-700" },
+  soon: { ring: "border-amber-300/25 bg-amber-300/[0.06]", icon: AlertTriangle, tint: "text-amber-700" },
   info: { ring: "border-white/10 bg-white/[0.03]", icon: Info, tint: "text-slate-300" },
 };
 
@@ -81,12 +81,12 @@ export default function TripReminders({
         <ul className="space-y-1">
           {urgent.map((reminder) => (
             <li key={reminder.id} className="flex items-start gap-1.5">
-              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-rose-200" />
+              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-rose-700" />
               <span className="min-w-0 text-[10.5px] leading-5 text-rose-50">
                 <b className="font-black">{reminder.title}: </b>
                 {reminder.detail}
                 {reminder.action ? (
-                  <Link href={reminder.action.href} className="mr-1 font-black text-cyan-200 hover:text-cyan-100">
+                  <Link href={reminder.action.href} className="mr-1 font-black text-cyan-700 hover:text-cyan-800">
                     {reminder.action.label} →
                   </Link>
                 ) : null}
@@ -101,8 +101,8 @@ export default function TripReminders({
   if (!reminders.length) {
     return (
       <section className={`glass flex items-center gap-2 p-3 ${className}`} aria-label="کارهای عقب‌مانده">
-        <CheckCircle2 className="h-4 w-4 text-emerald-300" />
-        <p className="text-[10.5px] text-emerald-100">{reminderHeadline(reminders)}</p>
+        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+        <p className="text-[10.5px] text-emerald-700">{reminderHeadline(reminders)}</p>
       </section>
     );
   }
@@ -127,7 +127,7 @@ export default function TripReminders({
                   {reminder.action ? (
                     <Link
                       href={reminder.action.href}
-                      className="mt-1 inline-flex items-center gap-1 text-[10px] font-black text-cyan-200 transition hover:text-cyan-100"
+                      className="mt-1 inline-flex items-center gap-1 text-[10px] font-black text-cyan-700 transition hover:text-cyan-800"
                     >
                       {reminder.action.label}
                       <ArrowLeft className="h-2.5 w-2.5" />

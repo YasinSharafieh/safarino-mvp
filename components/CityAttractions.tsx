@@ -98,7 +98,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
   return (
     <div className="mt-3 glass p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[11px] font-black text-cyan-100">
+        <p className="flex items-center gap-1.5 text-[11px] font-black text-cyan-800">
           <Sparkles className="h-4 w-4" />
           جاذبه‌های واقعی {city}
         </p>
@@ -108,14 +108,14 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
       </div>
 
       {loading ? (
-        <div className="mt-4 flex items-center gap-2 text-[10.5px] text-cyan-100">
+        <div className="mt-4 flex items-center gap-2 text-[10.5px] text-cyan-800">
           <LoaderCircle className="h-4 w-4 animate-spin" />
           در حال خواندن جاذبه‌ها از منابع عمومی…
         </div>
       ) : null}
 
       {error ? (
-        <p className="mt-3 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-[10px] leading-6 text-amber-100">{error}</p>
+        <p className="mt-3 rounded-xl border border-amber-400/25 bg-amber-400/10 p-3 text-[10px] leading-6 text-amber-700">{error}</p>
       ) : null}
 
       {prepared.length ? (
@@ -141,7 +141,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
               const full = prepared.find((item) => item.id === place.id);
               if (!full) return null;
               return (
-                <li key={full.id} className="flex gap-2 rounded-xl border border-white/10 bg-slate-950/30 p-2">
+                <li key={full.id} className="flex gap-2 rounded-xl border border-white/10 bg-slate-50 p-2">
                   {full.imageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -159,7 +159,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
                     <b className="block truncate text-[11px] font-extrabold text-white">{faText(full.name)}</b>
                     <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
                       {/* A category name from Wikipedia can be a whole sentence; keep the chip one line. */}
-                      <span title={full.category} className="max-w-[9rem] truncate rounded bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">
+                      <span title={full.category} className="max-w-[9rem] truncate rounded bg-cyan-50 px-1.5 py-0.5 text-cyan-700">
                         {faText(full.category.split(/[(،,]/)[0].trim().slice(0, 24))}
                       </span>
                       {full.imageKind === "map" ? <span>تصویر: نقشهٔ نشان</span> : null}
@@ -172,7 +172,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
                       href={`https://nshn.ir/?lat=${full.latitude}&lng=${full.longitude}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-cyan-300 hover:text-cyan-200"
+                      className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-cyan-700 hover:text-cyan-700"
                     >
                       <MapPin className="h-2.5 w-2.5" />
                       دیدن روی نشان
@@ -184,13 +184,13 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
           </ul>
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-cyan-400/20 bg-cyan-400/[0.06] p-2.5">
-            <p className="min-w-0 flex-1 text-[10px] leading-6 text-cyan-100">
+            <p className="min-w-0 flex-1 text-[10px] leading-6 text-cyan-800">
               برنامهٔ {fa(suggestedDays)} روزهٔ {city} را بسازید: همین جاذبه‌ها، با ترتیب نزدیک به هم، فاصلهٔ واقعی و هزینه.
             </p>
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/itinerary?city=${encodeURIComponent(city)}&days=${suggestedDays}`}
-                className="flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/15 px-2.5 py-1.5 text-[10px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25"
+                className="flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-400/15 px-2.5 py-1.5 text-[10px] font-extrabold text-cyan-800 transition hover:bg-cyan-400/25"
               >
                 ساختن برنامه
                 <ArrowLeft className="h-3 w-3" />
@@ -208,7 +208,7 @@ export default function CityAttractions({ city, suggestedDays }: { city: string;
 
       {note ? (
         <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-5 text-slate-500">
-          <Info className="mt-0.5 h-2.5 w-2.5 shrink-0 text-cyan-300" />
+          <Info className="mt-0.5 h-2.5 w-2.5 shrink-0 text-cyan-700" />
           {note}
         </p>
       ) : null}

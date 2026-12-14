@@ -766,7 +766,7 @@ function TransportPageContent() {
       <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 pb-32 pt-6 sm:px-6 lg:px-8">
         <SnapshotKeeper />
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
           <div className="absolute inset-0 grid-lines opacity-60" />
           <div className="aurora">
             <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -822,7 +822,7 @@ function TransportPageContent() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="flex w-full flex-wrap items-center gap-2 text-lg font-black text-white sm:w-auto sm:text-xl">
-                  <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+                  <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">
                     <Sparkles className="h-3.5 w-3.5" />
                     مرحلهٔ دوم: حمل‌ونقل
                   </span>
@@ -831,22 +831,22 @@ function TransportPageContent() {
                   </span>
                 </h1>
                 <span className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[11px]">
-                  <MapPin className="h-3.5 w-3.5 text-cyan-300" />
+                  <MapPin className="h-3.5 w-3.5 text-cyan-700" />
                   <b className="text-white">{travelData.origin || "مبدأ؟"}</b>
                   <ArrowLeft className="h-3 w-3 text-slate-500" />
                   <b className="text-white">{travelData.destination || "مقصد؟"}</b>
                 </span>
                 <span className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10.5px] text-slate-300">
-                  <CalendarDays className="h-3.5 w-3.5 text-cyan-300" />
+                  <CalendarDays className="h-3.5 w-3.5 text-cyan-700" />
                   {travelData.departureDate ? formatJalaliDate(travelData.departureDate) : "تاریخ؟"}
                   {travelData.returnDate ? ` تا ${formatJalaliDate(travelData.returnDate)}` : ""}
                 </span>
                 <span className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10.5px] text-slate-300">
-                  <Users className="h-3.5 w-3.5 text-cyan-300" />
+                  <Users className="h-3.5 w-3.5 text-cyan-700" />
                   {fa.format(passengers)} مسافر · {fa.format(days)} روز
                 </span>
                 <span className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10.5px] text-slate-300">
-                  <Route className="h-3.5 w-3.5 text-cyan-300" />
+                  <Route className="h-3.5 w-3.5 text-cyan-700" />
                   {distanceLoading ? "…" : distanceKm ? `${fa.format(distanceKm)} کیلومتر` : "مسیر نامشخص"}
                 </span>
               </div>
@@ -959,7 +959,7 @@ function TransportPageContent() {
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
               <span className="text-[10.5px] font-black text-white">از بودجهٔ {money(budget)}:</span>
               {[
-                { label: returnLeg ? "بلیت رفت و برگشت" : "بلیت", value: transportTotal, tone: "text-cyan-200" },
+                { label: returnLeg ? "بلیت رفت و برگشت" : "بلیت", value: transportTotal, tone: "text-cyan-700" },
                 { label: "پول غذا", value: costs.food, tone: "text-slate-300" },
                 { label: "گشت‌وگذار", value: costs.activities + costs.localTransport, tone: "text-slate-300" },
               ].map((row) => (
@@ -967,7 +967,7 @@ function TransportPageContent() {
                   {row.label} <b className="text-white">{money(row.value)}</b>
                 </span>
               ))}
-              <span className={`text-[10.5px] ${activeSelection ? "text-emerald-300" : "text-slate-400"}`}>
+              <span className={`text-[10.5px] ${activeSelection ? "text-emerald-600" : "text-slate-400"}`}>
                 {activeSelection ? "باقی‌مانده برای اقامت" : "باقی‌مانده"} <b>{money(Math.max(0, budget - transportTotal - costs.food - costs.activities - costs.localTransport))}</b>
               </span>
               <span className="text-[10px] text-slate-500">پول غذا و گشت‌وگذار تخمین با نرخ هر نفر هر روز است؛ بلیت واقعی است.</span>
@@ -978,7 +978,7 @@ function TransportPageContent() {
           {packageTicket ? (
             <div className="glass mt-5 flex flex-col gap-3 border border-emerald-400/25 bg-emerald-400/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-400/15 text-emerald-300">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-emerald-400/15 text-emerald-600">
                   <Ticket className="h-5 w-5" />
                 </span>
                 <div>
@@ -988,7 +988,7 @@ function TransportPageContent() {
                     {packageTicket.service ? ` · ${packageTicket.service}` : ""} · {money(packageTicket.priceToman)} هر نفر · منبع {packageTicket.providerLabel}
                     {packageTicket.departure ? ` · حرکت ${formatJalaliDate(packageTicket.departure.slice(0, 10))} ${packageTicket.departure.slice(11, 16)}` : ""}
                   </p>
-                  <p className="mt-0.5 text-[10.5px] leading-5 text-emerald-200/80">
+                  <p className="mt-0.5 text-[10.5px] leading-5 text-emerald-700/80">
                     اقامتگاه این بسته هم ثبت شد؛ در مرحلهٔ اقامتگاه همان انتخاب می‌ماند مگر خودت عوضش کنی.
                   </p>
                 </div>
@@ -1004,7 +1004,7 @@ function TransportPageContent() {
                     selectVehicle(mode || packageTicket.mode, 0);
                     try { window.sessionStorage.removeItem(LINK_APPLIED_KEY); } catch { /* ignore */ }
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-turquoise-400/30 bg-turquoise-400/10 px-3 py-2 text-[10px] font-bold text-turquoise-100 hover:bg-turquoise-400/20"
+                  className="inline-flex items-center gap-1 rounded-xl border border-turquoise-400/30 bg-turquoise-400/10 px-3 py-2 text-[10px] font-bold text-turquoise-800 hover:bg-turquoise-400/20"
                 >
                   <X className="h-3 w-3" />
                   تغییر این بلیت
@@ -1078,7 +1078,7 @@ function TransportPageContent() {
               className="glass mt-5 flex flex-col gap-4 p-4 sm:p-5 lg:flex-row lg:items-center lg:justify-between"
             >
               <div className="flex items-start gap-3">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-400/10 text-emerald-300">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-400/10 text-emerald-600">
                   <Check className="h-5 w-5" />
                 </span>
                 <div>
@@ -1099,7 +1099,7 @@ function TransportPageContent() {
                     ] as const).map(([leg, selectionForLeg]) =>
                       selectionForLeg ? (
                         <span key={leg} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-slate-300">
-                          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">
+                          <span className="rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-[10px] font-bold text-cyan-700">
                             {LEG_LABELS[leg]}
                           </span>
                           <span className="text-white">{selectionForLeg.offerTitle || selectionForLeg.carName || "بلیت"}</span>
@@ -1122,7 +1122,7 @@ function TransportPageContent() {
                       ),
                     )}
                   </div>
-                  <span className={`mt-0.5 flex items-center gap-1 text-[10px] ${budgetDifference >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
+                  <span className={`mt-0.5 flex items-center gap-1 text-[10px] ${budgetDifference >= 0 ? "text-emerald-600" : "text-rose-600"}`}>
                     <Wallet className="h-3 w-3" />
                     {budgetDifference >= 0
                       ? `از بودجهٔ ${millions(budget)}، ${millions(budgetDifference)} باقی می‌ماند`
@@ -1131,7 +1131,7 @@ function TransportPageContent() {
                   {budgetDifference >= 0 ? (
                     <span className="mt-1 block text-[10.5px] leading-5 text-slate-400">
                       از این {millions(budgetDifference)}، پول غذا {millions(costs.food)}، گشت‌وگذار {millions(costs.activities)} و رفت‌وآمد شهری {millions(costs.localTransport)} کنار گذاشته می‌شود (هر نفر هر روز ۱٬۰۰۰٬۰۰۰ غذا و گشت‌وگذار و رفت‌وآمد، برای {fa.format(passengers)} نفر و {fa.format(days)} روز)؛
-                      یعنی برای اقامت حدود <b className={forStay >= 0 ? "text-cyan-200" : "text-rose-300"}>{millions(Math.max(0, forStay))}</b> می‌مانَد.
+                      یعنی برای اقامت حدود <b className={forStay >= 0 ? "text-cyan-700" : "text-rose-600"}>{millions(Math.max(0, forStay))}</b> می‌مانَد.
                     </span>
                   ) : null}
                 </div>

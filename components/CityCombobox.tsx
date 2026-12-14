@@ -45,9 +45,9 @@ export default function CityCombobox({ label, value, cities, placeholder, onChan
 
   return (
     <div className="relative">
-      <span className="mb-2 block text-xs font-bold text-slate-300">{label}</span>
-      <div className={`flex min-h-14 items-center gap-2 rounded-2xl border bg-night-800/90 px-3 transition ${open ? "border-cyan-300/50 shadow-glow" : "border-white/10"}`}>
-        <MapPin className="h-4 w-4 shrink-0 text-cyan-300" />
+      <span className="mb-2 block text-xs font-black text-slate-700">{label}</span>
+      <div className={`flex min-h-14 items-center gap-2 rounded-2xl border bg-white px-3 transition ${open ? "border-cyan-500/60 shadow-glow ring-2 ring-cyan-500/15" : "border-slate-900/10"}`}>
+        <MapPin className="h-4 w-4 shrink-0 text-cyan-700" />
         <input
           ref={inputRef}
           value={query}
@@ -75,14 +75,14 @@ export default function CityCombobox({ label, value, cities, placeholder, onChan
             }
           }}
           onBlur={() => window.setTimeout(() => setOpen(false), 120)}
-          className="min-w-0 flex-1 bg-transparent text-sm font-bold text-white outline-none placeholder:text-slate-500"
+          className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-900 outline-none placeholder:text-slate-400"
         />
         {open ? <Search className="h-4 w-4 text-slate-500" /> : <ChevronDown className="h-4 w-4 text-slate-500" />}
       </div>
 
       {open && (
-        <div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border border-white/15 bg-night-800 shadow-2xl">
-          <div className="border-b border-white/10 px-4 py-2 text-[10px] text-slate-400">
+        <div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-2xl border border-slate-900/10 bg-white shadow-[0_24px_50px_-24px_rgba(12,42,84,0.45)]">
+          <div className="border-b border-slate-900/[0.06] bg-slate-50 px-4 py-2 text-[10px] text-slate-500">
             {query ? `${filtered.length.toLocaleString("fa-IR")} شهر پیدا شد` : "نام فارسی، لاتین یا کد شهر را بنویس"}
           </div>
           <div id={`${label}-city-list`} role="listbox" className="max-h-72 overflow-y-auto p-2">
@@ -94,13 +94,13 @@ export default function CityCombobox({ label, value, cities, placeholder, onChan
                 aria-selected={selected?.code === city.code}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(city)}
-                className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-right transition hover:bg-cyan-300/10"
+                className="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-3 text-right transition hover:bg-cyan-50"
               >
                 <span>
-                  <b className="block text-sm text-white">{city.name}</b>
-                  {city.englishName && <small className="mt-0.5 block text-[10px] text-slate-500" dir="ltr">{city.englishName}</small>}
+                  <b className="block text-sm text-slate-900">{city.name}</b>
+                  {city.englishName && <small className="mt-0.5 block text-[10px] text-slate-400" dir="ltr">{city.englishName}</small>}
                 </span>
-                <span className="rounded-lg bg-white/5 px-2 py-1 text-[10px] text-cyan-200" dir="ltr">
+                <span className="rounded-lg bg-cyan-50 px-2 py-1 text-[10px] font-bold text-cyan-700" dir="ltr">
                   {city.flightCode || city.groundCode || city.code}
                 </span>
               </button>

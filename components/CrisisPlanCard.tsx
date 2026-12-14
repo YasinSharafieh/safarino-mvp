@@ -82,7 +82,7 @@ export default function CrisisPlanCard({
     <div className="glass mt-3 p-4 print:hidden">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <b className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />
+          <ShieldAlert className="h-3.5 w-3.5 text-amber-600" />
           حالت بحران — پلن B برای روزهای سخت
         </b>
         <span className="text-[10px] text-slate-500">
@@ -95,7 +95,7 @@ export default function CrisisPlanCard({
           پیش‌بینی هوای این روزها در دسترس نبود، پس برنامهٔ جایگزینی هم نمی‌سازم — حدس زدن دربارهٔ هوا کار درستی نیست.
         </p>
       ) : !risky.length ? (
-        <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-6 text-emerald-100/90">
+        <p className="mt-2 flex items-start gap-1.5 text-[10px] leading-6 text-emerald-700/90">
           <Umbrella className="mt-0.5 h-3 w-3 shrink-0" />
           در پیش‌بینی این روزها باران شدید، برف، سرما یا گرمای بحرانی نیست؛ برنامهٔ فعلی بدون جایگزین هم اجرا می‌شود.
         </p>
@@ -105,14 +105,14 @@ export default function CrisisPlanCard({
             {risky.map((entry) => (
               <div key={entry.day.day} className="rounded-xl border border-amber-400/25 bg-amber-400/[0.06] p-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="flex items-center gap-1.5 text-[10px] font-bold text-amber-100">
+                  <span className="flex items-center gap-1.5 text-[10px] font-bold text-amber-700">
                     <CloudRain className="h-3 w-3" />
                     {entry.day.title} — {entry.verdict.reason}
                   </span>
                   <button
                     type="button"
                     onClick={() => setOpenDay(openDay === entry.day.day ? null : entry.day.day)}
-                    className="rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-100 transition hover:bg-amber-300/25"
+                    className="rounded-full border border-amber-300/40 bg-amber-300/15 px-2.5 py-0.5 text-[10.5px] font-bold text-amber-700 transition hover:bg-amber-300/25"
                   >
                     {openDay === entry.day.day ? "بستن پلن B" : "پلن B را نشانم بده"}
                   </button>
@@ -136,7 +136,7 @@ export default function CrisisPlanCard({
                                 <span className="min-w-0">
                                   {stop.title}
                                   {stop.replaced ? (
-                                    <span className="mr-1 text-[10px] text-amber-200/80">(جای {stop.replaced})</span>
+                                    <span className="mr-1 text-[10px] text-amber-700/80">(جای {stop.replaced})</span>
                                   ) : null}
                                 </span>
                               </li>

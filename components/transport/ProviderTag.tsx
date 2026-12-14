@@ -63,12 +63,12 @@ export function AlsoAvailable({
           href={alternate.bookingUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1 rounded-full border border-cyan-400/25 bg-cyan-400/[0.07] py-0.5 pl-1.5 pr-0.5 font-bold text-cyan-100 underline decoration-cyan-400/30 underline-offset-4 hover:bg-cyan-400/15"
+          className="inline-flex items-center gap-1 rounded-full border border-cyan-500/30 bg-cyan-400/[0.07] py-0.5 pl-1.5 pr-0.5 font-bold text-cyan-800 underline decoration-cyan-400/30 underline-offset-4 hover:bg-cyan-400/15"
           title={`همین بلیت در ${alternate.providerLabel} — ${money(alternate.priceToman)}`}
         >
           <SourceLogo id={alternate.provider} size={12} rounded />
           {alternate.providerLabel}
-          <span className="font-black text-cyan-200">({money(alternate.priceToman)})</span>
+          <span className="font-black text-cyan-700">({money(alternate.priceToman)})</span>
         </a>
       ))}
     </span>

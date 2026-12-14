@@ -35,16 +35,16 @@ export default function BudgetGauge({
     <div className={`glass ${compact ? "p-3" : "p-4"}`}>
       <div className="flex items-center justify-between gap-2">
         <b className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <Activity className="h-3.5 w-3.5 text-cyan-300" />
+          <Activity className="h-3.5 w-3.5 text-cyan-700" />
           {title}
         </b>
         <span
           className={`rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${
             gauge.zone === "over"
-              ? "border-rose-400/40 bg-rose-400/15 text-rose-200"
+              ? "border-rose-400/40 bg-rose-400/15 text-rose-700"
               : gauge.zone === "watch"
-                ? "border-amber-400/40 bg-amber-400/15 text-amber-100"
-                : "border-emerald-400/40 bg-emerald-400/15 text-emerald-100"
+                ? "border-amber-400/40 bg-amber-400/15 text-amber-700"
+                : "border-emerald-400/40 bg-emerald-400/15 text-emerald-700"
           }`}
         >
           {gauge.zoneLabel} · {fa(gauge.usedPct)}٪
@@ -56,7 +56,7 @@ export default function BudgetGauge({
           <defs>
             <linearGradient id="gauge-fade" x1="0" x2="1">
               <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#a855f7" stopOpacity="0.9" />
+              <stop offset="100%" stopColor="#1a72dc" stopOpacity="0.9" />
             </linearGradient>
           </defs>
           {/* Track */}
@@ -81,14 +81,14 @@ export default function BudgetGauge({
             <line x1="120" y1="120" x2="120" y2="45" stroke={zoneColor} strokeWidth="4" strokeLinecap="round" />
             <circle cx="120" cy="45" r="5" fill={zoneColor} />
           </g>
-          <circle cx="120" cy="120" r="9" fill="#0b0718" stroke={zoneColor} strokeWidth="3" />
+          <circle cx="120" cy="120" r="9" fill="#e9f2ff" stroke={zoneColor} strokeWidth="3" />
           <text x="30" y="136" textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="9">۰٪</text>
           <text x="210" y="136" textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="9">۱۰۰٪</text>
         </svg>
 
         <div className="min-w-0 flex-1">
           <p className="text-[10px] leading-6 text-slate-300">{gauge.verdict}</p>
-          <p className="mt-1 text-[10px] leading-6 text-cyan-100/90">{gauge.hint}</p>
+          <p className="mt-1 text-[10px] leading-6 text-cyan-800/90">{gauge.hint}</p>
           {!compact ? (
             <p className="mt-1 text-[10px] leading-5 text-slate-500">
               بودجهٔ کل {fa(gauge.totalToman)} تومان · بلیت و اقامت {fa(gauge.committedToman)} تومان · پول غذا {fa(gauge.foodToman)} تومان
@@ -105,10 +105,10 @@ export function GaugePill({ gauge }: { gauge: Gauge }) {
   // Written out in full: Tailwind only ships classes it can see in the source.
   const style =
     gauge.zone === "over"
-      ? "border-rose-400/30 bg-rose-400/10 text-rose-100"
+      ? "border-rose-400/30 bg-rose-400/10 text-rose-700"
       : gauge.zone === "watch"
-        ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
-        : "border-emerald-400/30 bg-emerald-400/10 text-emerald-100";
+        ? "border-amber-400/30 bg-amber-400/10 text-amber-700"
+        : "border-emerald-400/30 bg-emerald-400/10 text-emerald-700";
   return (
     <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${style}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -121,9 +121,9 @@ export function GaugePill({ gauge }: { gauge: Gauge }) {
 export function AiBadge({ source, label }: { source: "ai" | "local" | null; label?: string }) {
   if (!source) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-violet-400/25 bg-violet-400/10 px-2 py-0.5 text-[10px] font-bold text-violet-200">
+    <span className="inline-flex items-center gap-1 rounded-full border border-cyan-500/25 bg-cyan-600/10 px-2 py-0.5 text-[10px] font-bold text-cyan-700">
       {source === "ai" ? <Sparkles className="h-2.5 w-2.5" /> : <Mic className="h-2.5 w-2.5" />}
-      {label || (source === "ai" ? "نوشتهٔ هوش مصنوعی" : "محاسبهٔ خود سفرینو")}
+      {label || (source === "ai" ? "روایت سفرینو" : "محاسبهٔ خود سفرینو")}
     </span>
   );
 }
@@ -131,7 +131,7 @@ export function AiBadge({ source, label }: { source: "ai" | "local" | null; labe
 /** The spinner used by every AI action in this round. */
 export function AiSpinner({ text }: { text: string }) {
   return (
-    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-1.5 text-[10px] text-cyan-100">
+    <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="inline-flex items-center gap-1.5 text-[10px] text-cyan-800">
       <LoaderCircle className="h-3 w-3 animate-spin" />
       {text}
     </motion.span>
@@ -141,7 +141,7 @@ export function AiSpinner({ text }: { text: string }) {
 /** «قدم بعدی» — one clear button at the end of an AI panel. */
 export function NextArrow({ href, label }: { href: string; label: string }) {
   return (
-    <a href={href} className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-200 hover:text-cyan-100">
+    <a href={href} className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-700 hover:text-cyan-800">
       {label}
       <ArrowLeft className="h-3 w-3" />
     </a>

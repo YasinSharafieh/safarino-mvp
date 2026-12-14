@@ -83,7 +83,7 @@ export default function WeatherReorder({
   if (!travelData.destination || days.length < 2) return null;
   if (loading && !weather) {
     return (
-      <div className="mt-4 flex items-center gap-2 rounded-2xl border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2 text-[10px] text-sky-100">
+      <div className="mt-4 flex items-center gap-2 rounded-2xl border border-sky-400/20 bg-sky-400/[0.05] px-3 py-2 text-[10px] text-cyan-800">
         <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
         پیش‌بینی هوای روزهای سفر را می‌خوانم تا ببینم چیدمان با هوا جور است یا نه…
       </div>
@@ -99,10 +99,10 @@ export default function WeatherReorder({
       animate={{ opacity: 1, y: 0 }}
       className="mt-4 rounded-2xl border border-sky-400/25 bg-sky-400/[0.06] p-3"
     >
-      <p className="flex items-center gap-1.5 text-[11px] font-black text-sky-100">
+      <p className="flex items-center gap-1.5 text-[11px] font-black text-cyan-800">
         {dry ? <Sun className="h-3.5 w-3.5" /> : <CloudRain className="h-3.5 w-3.5" />}
         هوا با این چیدمان جور نیست
-        <span className="font-normal text-sky-200/60">
+        <span className="font-normal text-cyan-700/60">
           ({mode === "forecast" ? "پیش‌بینی واقعی" : "میانگین پنج‌سالهٔ همین روزها"})
         </span>
       </p>
@@ -119,7 +119,7 @@ export default function WeatherReorder({
           <RotateCcw className="h-3 w-3" />
           روزها را جابه‌جا کن
         </button>
-        <span className="text-[10px] text-sky-200/70">
+        <span className="text-[10px] text-cyan-700/70">
           جاذبه‌ها و ساعت‌ها دست‌نخورده می‌مانند؛ فقط ترتیب روزها عوض می‌شود.
         </span>
       </div>

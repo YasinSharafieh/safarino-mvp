@@ -1,5 +1,7 @@
 "use client";
 
+import SearchJourney from "@/components/visual/SearchJourney";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { faText } from "@/lib/persian-text";
 import { motion } from "framer-motion";
@@ -153,10 +155,10 @@ const money = (value: number) => `${fa.format(Math.round(value))} تومان`;
 const PROVIDER_LABELS: Record<string, string> = { alibaba: "علی‌بابا", safar724: "سفر۷۲۴" };
 const PROVIDER_MARKS: Record<string, string> = { alibaba: "ع", safar724: "۷۲۴" };
 
-const MODE_COPY: Record<TicketMode, { title: string; unit: string; emoji: string; Icon: typeof Plane }> = {
-  plane: { title: "بلیت هواپیما", unit: "هر بزرگسال", emoji: "✈️", Icon: Plane },
-  train: { title: "بلیت قطار", unit: "هر بزرگسال", emoji: "🚂", Icon: TrainFront },
-  bus: { title: "بلیت اتوبوس", unit: "هر بزرگسال", emoji: "🚌", Icon: Bus },
+const MODE_COPY: Record<TicketMode, { title: string; unit: string; emoji?: string; Icon: typeof Plane }> = {
+  plane: { title: "بلیت هواپیما", unit: "هر بزرگسال", Icon: Plane },
+  train: { title: "بلیت قطار", unit: "هر بزرگسال", Icon: TrainFront },
+  bus: { title: "بلیت اتوبوس", unit: "هر بزرگسال", Icon: Bus },
 };
 
 type SortKey = "cheapest" | "earliest" | "latest" | "seats";
@@ -206,10 +208,10 @@ function journeyLength(departure: string, arrival: string | null): string {
  * does not render.
  */
 const FACT_TONES: { test: RegExp; tone: string }[] = [
-  { test: /تخفیف|٪/, tone: "border-rose-400/30 bg-rose-400/10 text-rose-100" },
-  { test: /استرداد|کنسل/, tone: "border-amber-400/25 bg-amber-400/10 text-amber-100" },
-  { test: /کوپه|صندلی|کلاس|درجه|ستاره|VIP|تخت/, tone: "border-cyan-400/25 bg-cyan-400/10 text-cyan-100" },
-  { test: /غذا|پذیرایی/, tone: "border-emerald-400/25 bg-emerald-400/10 text-emerald-100" },
+  { test: /تخفیف|٪/, tone: "border-rose-400/30 bg-rose-400/10 text-rose-700" },
+  { test: /استرداد|کنسل/, tone: "border-amber-400/25 bg-amber-400/10 text-amber-700" },
+  { test: /کوپه|صندلی|کلاس|درجه|ستاره|VIP|تخت/, tone: "border-cyan-500/30 bg-cyan-50 text-cyan-800" },
+  { test: /غذا|پذیرایی/, tone: "border-emerald-400/25 bg-emerald-400/10 text-emerald-700" },
   { test: /ایستگاه|ترمینال|پایانه|استان/, tone: "border-white/15 bg-white/[0.06] text-slate-200" },
 ];
 
@@ -774,12 +776,12 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-5 sm:p-6">
         <div>
-          <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+          <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">
             <copy.Icon className="h-3.5 w-3.5" />
             {copy.title}
           </span>
           <h2 className="mt-2.5 text-lg font-black text-white sm:text-xl">
-            {travelData.origin || "مبدأ"} <span className="text-cyan-300">←</span> {travelData.destination || "مقصد"}
+            {travelData.origin || "مبدأ"} <span className="text-cyan-700">←</span> {travelData.destination || "مقصد"}
           </h2>
           <p className="mt-1 text-[10.5px] leading-6 text-slate-400">
             قیمت، ساعت حرکت و ظرفیت از پاسخ زندهٔ منابع؛ هیچ بلیت تخمینی نمایش داده نمی‌شود.
@@ -802,7 +804,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
             <span
               key={status.provider}
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${
-                status.status === "ok" ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200" : "border-white/10 bg-white/[0.03] text-slate-400"
+                status.status === "ok" ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-700" : "border-white/10 bg-white/[0.03] text-slate-400"
               }`}
             >
               <SourceLogo id={status.provider} size={13} rounded />
@@ -843,14 +845,14 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
           */}
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] leading-5 text-slate-400">
             {selectedIds?.outbound && selectedIds?.return ? (
-              <span className="text-emerald-300">هر دو مسیر انتخاب شده‌اند — هر کدام جداگانه قابل تغییر است.</span>
+              <span className="text-emerald-600">هر دو مسیر انتخاب شده‌اند — هر کدام جداگانه قابل تغییر است.</span>
             ) : selectedIds?.outbound ? (
               <span>
-                <b className="text-emerald-300">رفت انتخاب شد.</b> برگشت جداست؛ اگر بخواهی همین‌جا انتخابش کن — انتخاب نکردنش رفت را لغو نمی‌کند.
+                <b className="text-emerald-600">رفت انتخاب شد.</b> برگشت جداست؛ اگر بخواهی همین‌جا انتخابش کن — انتخاب نکردنش رفت را لغو نمی‌کند.
               </span>
             ) : selectedIds?.return ? (
               <span>
-                <b className="text-emerald-300">برگشت انتخاب شد.</b> رفت هنوز انتخاب نشده؛ از تب «رفت» بلیت رفت را بزن.
+                <b className="text-emerald-600">برگشت انتخاب شد.</b> رفت هنوز انتخاب نشده؛ از تب «رفت» بلیت رفت را بزن.
               </span>
             ) : (
               <span>رفت و برگشت دو انتخاب جدا هستند؛ هر کدام را که بزنی فقط همان یکی ثبت می‌شود.</span>
@@ -860,13 +862,13 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       ) : null}
 
       {roundTrip && returnMissing && offers.length ? (
-        <p className="border-b border-amber-400/20 bg-amber-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-amber-100">
+        <p className="border-b border-amber-400/20 bg-amber-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-amber-700">
           بلیت رفت انتخاب شده، ولی برگشت هنوز نه. رفت چیزی را از دست نداده — از تب «برگشت» یک بلیت برای تاریخ بازگشت انتخاب کن.
         </p>
       ) : null}
 
       {!loading && (offers.length > 0 || returnOffers.length > 0) && !selectedIds?.outbound && !selectedIds?.return && !selectedId ? (
-        <p className="border-b border-cyan-400/20 bg-cyan-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-cyan-100">
+        <p className="border-b border-cyan-400/20 bg-cyan-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-cyan-800">
           هنوز هیچ بلیتی انتخاب نکرده‌ای. <b>رفت و برگشت دو انتخاب جدا هستند</b> — روی «انتخاب این بلیت» هر مسیر که خواستی بزن؛ اگر بلیت نمی‌خواهی، از دکمهٔ «این مرحله را رد کن» پایین صفحه بگذر.
         </p>
       ) : null}
@@ -875,7 +877,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         <div className="border-b border-white/10 bg-white/[0.015] px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-400">
-              <CalendarDays className="h-3 w-3 text-cyan-300" />
+              <CalendarDays className="h-3 w-3 text-cyan-700" />
               {mode === "train" ? "روزهایی که واقعاً قطار دارد" : mode === "plane" ? "روزهایی که واقعاً پرواز دارد" : "روزهایی که واقعاً اتوبوس دارد"}
               <span className="text-slate-500">— هر روز با یک جست‌وجوی واقعی اندازه‌گیری شده</span>
             </span>
@@ -893,13 +895,13 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                   onClick={() => void searchForDate(day.date)}
                   aria-pressed={active}
                   className={`shrink-0 rounded-xl border px-2.5 py-1.5 text-right transition ${
-                    active ? "border-cyan-300/60 bg-cyan-300/15" : "border-white/10 bg-white/[0.04] hover:border-cyan-300/30"
+                    active ? "border-cyan-600/50 bg-cyan-100" : "border-white/10 bg-white/[0.04] hover:border-cyan-500/30"
                   }`}
                 >
-                  <span className={`block text-[10px] font-bold ${active ? "text-cyan-100" : "text-slate-300"}`}>
+                  <span className={`block text-[10px] font-bold ${active ? "text-cyan-800" : "text-slate-300"}`}>
                     {formatJalaliDate(day.date)}
                   </span>
-                  <span className="block text-[10px] font-black text-turquoise-200">{money(day.cheapest)}</span>
+                  <span className="block text-[10px] font-black text-turquoise-800">{money(day.cheapest)}</span>
                   <span className="block text-[10px] text-slate-500">{fa.format(day.offers)} بلیت</span>
                 </button>
               );
@@ -922,8 +924,8 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                 title={`${operator.name} — ${fa.format(operator.count)} سرویس، از ${money(operator.cheapest)}`}
                 className={`flex items-center gap-1.5 rounded-full border px-1.5 py-1 text-[10px] font-bold transition ${
                   normalise(query.trim()) === normalise(operator.name)
-                    ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-100"
-                    : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-300/30 hover:text-white"
+                    ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-800"
+                    : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-cyan-500/30 hover:text-white"
                 }`}
               >
                 <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-white p-0.5">
@@ -963,7 +965,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={`جست‌وجو در ${fa.format(legOffers.length)} بلیت: نام شرکت، نوع قطار، ساعت یا منبع…`}
                 aria-label="جست‌وجو در بلیت‌های یافته‌شده"
-                className="w-full rounded-xl border border-white/10 bg-slate-950/50 py-2 pr-9 pl-8 text-[11px] text-white outline-none placeholder:text-slate-500 focus:border-cyan-400/50"
+                className="w-full rounded-xl border border-white/10 bg-slate-50 py-2 pr-9 pl-8 text-[11px] text-white outline-none placeholder:text-slate-500 focus:border-cyan-500/50"
               />
               {query ? (
                 <button
@@ -984,7 +986,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                   onClick={() => setSort(option.id)}
                   aria-pressed={sort === option.id}
                   className={`rounded-lg border px-2 py-1.5 text-[10.5px] font-bold transition ${
-                    sort === option.id ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-100" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"
+                    sort === option.id ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-800" : "border-white/10 bg-white/[0.03] text-slate-400 hover:text-white"
                   }`}
                 >
                   {option.label}
@@ -1004,7 +1006,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                   onClick={() => setMaxPrice(limit)}
                   aria-pressed={maxPrice === limit}
                   className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${
-                    maxPrice === limit ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-100" : "border-white/10 bg-white/[0.03] text-slate-400"
+                    maxPrice === limit ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-800" : "border-white/10 bg-white/[0.03] text-slate-400"
                   }`}
                 >
                   {limit === null ? "همه" : `تا ${money(limit)}`}
@@ -1019,13 +1021,13 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       ) : null}
 
       {error ? (
-        <div className="m-4 rounded-xl border border-rose-400/25 bg-rose-400/10 p-3 text-[10.5px] leading-6 text-rose-100">{error}</div>
+        <div className="m-4 rounded-xl border border-rose-400/25 bg-rose-400/10 p-3 text-[10.5px] leading-6 text-rose-700">{error}</div>
       ) : null}
 
       {!loading && hasSearched && !legOffers.length ? (
         <div className="mx-4 mt-4 rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.06] p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <b className="flex items-center gap-1.5 text-[10.5px] font-black text-cyan-100">
+            <b className="flex items-center gap-1.5 text-[10.5px] font-black text-cyan-800">
               <CalendarDays className="h-3.5 w-3.5" />
               اصلاح تاریخ سفر
             </b>
@@ -1033,7 +1035,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
               <button
                 type="button"
                 onClick={onFixDate}
-                className="rounded-lg border border-cyan-300/40 bg-cyan-300/15 px-2.5 py-1 text-[10.5px] font-bold text-cyan-50 transition hover:bg-cyan-300/25"
+                className="rounded-lg border border-cyan-500/40 bg-cyan-100 px-2.5 py-1 text-[10.5px] font-bold text-cyan-800 transition hover:bg-cyan-300/25"
               >
                 تقویم را باز کن و تاریخ را عوض کن
               </button>
@@ -1061,10 +1063,10 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                     setNearbyDates([]);
                     void searchForDate(entry.date);
                   }}
-                  className="rounded-lg border border-white/10 bg-white/[0.05] px-2 py-1 text-[10.5px] font-bold text-white transition hover:border-cyan-300/40 hover:bg-white/10"
+                  className="rounded-lg border border-white/10 bg-white/[0.05] px-2 py-1 text-[10.5px] font-bold text-white transition hover:border-cyan-500/40 hover:bg-white/10"
                 >
                   {formatJalaliDate(entry.date)}
-                  <span className="mr-1 text-cyan-300">{money(entry.cheapest)}</span>
+                  <span className="mr-1 text-cyan-700">{money(entry.cheapest)}</span>
                 </button>
               ))}
             </div>
@@ -1072,10 +1074,17 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         </div>
       ) : null}
 
+      {/* While a provider is being asked, the traveller watches the road from the
+          logo run — in the shape of the vehicle they searched for. */}
       {loading && !legOffers.length ? (
         <div className="space-y-2 p-4">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="h-16 animate-pulse rounded-xl bg-white/[0.04]" />
+          <SearchJourney
+            mode={mode}
+            from={originCity?.name}
+            to={destinationCity?.name}
+          />
+          {Array.from({ length: 2 }).map((_, index) => (
+            <div key={index} className="h-14 shimmer rounded-xl" />
           ))}
         </div>
       ) : null}
@@ -1115,7 +1124,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
           <div className={`border-b p-3.5 ${recommendation.fits ? "border-emerald-400/20 bg-emerald-400/[0.05]" : "border-turquoise-400/25 bg-turquoise-400/[0.05]"}`}>
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <p className="min-w-[14rem] flex-1 text-[10.5px] leading-6 text-slate-300">
-                <b className="text-emerald-200">پیشنهاد هوش مصنوعی برای {activeLeg === "return" ? "برگشت" : "رفت"}: </b>
+                <b className="text-emerald-700">پیشنهاد سفرینو برای {activeLeg === "return" ? "برگشت" : "رفت"}: </b>
                 {recommendation.reason} برای بلیت‌ها حدود {money(Math.max(0, ticketBudget.remaining))} از بودجهٔ {money(ticketBudget.totalBudget)} در نظر گرفته شده؛ بقیهٔ بودجه صرف اقامت، غذا و بازدید می‌شود.
               </p>
               {(() => {
@@ -1133,7 +1142,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                     onClick={() => choose(suggested)}
                     aria-pressed={already}
                     className={`shrink-0 rounded-xl px-3 py-2 text-[10.5px] font-extrabold transition ${
-                      already ? "bg-emerald-300 text-slate-950" : "border border-emerald-300/40 bg-emerald-400/15 text-emerald-100 hover:bg-emerald-400/25"
+                      already ? "bg-emerald-300 text-slate-950" : "border border-emerald-300/40 bg-emerald-400/15 text-emerald-700 hover:bg-emerald-400/25"
                     }`}
                   >
                     {already ? <Check className="ml-1 inline h-3.5 w-3.5" /> : null}
@@ -1192,7 +1201,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                   <div className="flex flex-wrap items-center gap-1.5">
                     <b className="text-[12.5px] text-white">{offer.title}</b>
                     {sort === "cheapest" && index === 0 ? <span className="badge-turquoise !py-0.5 !text-[10px]">ارزان‌ترین</span> : null}
-                    {recommendation.option?.id === offer.id ? <span className="rounded-full border border-emerald-300/40 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black text-emerald-200">بهترین انتخاب برای تو</span> : null}
+                    {recommendation.option?.id === offer.id ? <span className="rounded-full border border-emerald-300/40 bg-emerald-400/15 px-2 py-0.5 text-[10px] font-black text-emerald-700">بهترین انتخاب برای تو</span> : null}
                     {offer.provider ? <ProviderTag provider={offer.provider} label={PROVIDER_LABELS[offer.provider]} /> : null}
                   </div>
                   {offer.subtitle ? <span className="mt-0.5 block text-[10px] text-slate-400">{offer.subtitle}</span> : null}
@@ -1219,20 +1228,20 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                   {offer.arrival ? (
                     <span className="block text-[10px] text-slate-500">
                       رسیدن: {formatProviderDateTime(offer.arrival)}
-                      {arrivalDay ? <span className="text-amber-300/90"> · {arrivalDay}</span> : null}
+                      {arrivalDay ? <span className="text-amber-600/90"> · {arrivalDay}</span> : null}
                     </span>
                   ) : null}
                   {journeyLength(offer.departure, offer.arrival) ? (
-                    <span className="mt-0.5 block text-[10px] font-bold text-cyan-300/80">مدت سفر: {journeyLength(offer.departure, offer.arrival)}</span>
+                    <span className="mt-0.5 block text-[10px] font-bold text-cyan-700/80">مدت سفر: {journeyLength(offer.departure, offer.arrival)}</span>
                   ) : null}
                 </div>
                 <div className="text-left">
-                  <b className="block text-[13px] font-black text-turquoise-200">{money(offer.priceToman)}</b>
+                  <b className="block text-[13px] font-black text-turquoise-800">{money(offer.priceToman)}</b>
                   <span className="block text-[10px] text-slate-500">{copy.unit}</span>
                   {total !== null && (travelData.travelers + travelData.children + travelData.infants) > 1 ? (
                     <span className="block text-[10px] text-slate-400">کل گروه: {money(total)}</span>
                   ) : null}
-                  <span className={`block text-[10px] ${fewSeats ? "font-bold text-amber-300" : "text-slate-500"}`}>
+                  <span className={`block text-[10px] ${fewSeats ? "font-bold text-amber-600" : "text-slate-500"}`}>
                     {typeof offer.seatsLeft === "number" && offer.seatsLeft > 0
                       ? `${fa.format(offer.seatsLeft)} صندلی${fewSeats ? " — در حال پر شدن" : " خالی"}`
                       : "ظرفیت اعلام نشده"}
@@ -1256,7 +1265,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => choose(offer)}
-                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-3 py-1.5 text-[10.5px] font-bold text-cyan-100 hover:bg-cyan-400/15"
+                      className="inline-flex items-center justify-center gap-1 rounded-xl border border-cyan-500/30 bg-cyan-50 px-3 py-1.5 text-[10.5px] font-bold text-cyan-800 hover:bg-cyan-400/15"
                     >
                       خرید از {PROVIDER_LABELS[offer.provider || "alibaba"]}
                       <ExternalLink className="h-3 w-3" />
@@ -1279,16 +1288,16 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-white/[0.02] px-4 py-3">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-slate-400">
-          <Clock3 className="h-3 w-3 text-turquoise-300" />
+          <Clock3 className="h-3 w-3 text-turquoise-700" />
           {fetchedAt ? `دریافت: ${new Date(fetchedAt).toLocaleString("fa-IR")}` : "هنوز جست‌وجو نشده"}
           {freshness ? (
             <span
               className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
                 freshness.stale
-                  ? "border-rose-400/30 bg-rose-400/10 text-rose-100"
+                  ? "border-rose-400/30 bg-rose-400/10 text-rose-700"
                   : freshness.ageing
-                    ? "border-amber-400/30 bg-amber-400/10 text-amber-100"
-                    : "border-emerald-400/25 bg-emerald-400/10 text-emerald-100"
+                    ? "border-amber-400/30 bg-amber-400/10 text-amber-700"
+                    : "border-emerald-400/25 bg-emerald-400/10 text-emerald-700"
               }`}
               title={
                 freshness.stale
@@ -1305,7 +1314,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
             <button
               type="button"
               onClick={() => void search()}
-              className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-black text-cyan-100 transition hover:bg-cyan-400/20"
+              className="rounded-full border border-cyan-500/30 bg-cyan-50 px-2 py-0.5 text-[10px] font-black text-cyan-800 transition hover:bg-cyan-100"
             >
               تازه‌سازی
             </button>
@@ -1328,7 +1337,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
 export function TicketEmptyState({ message }: { message: string }) {
   return (
     <div className="glass flex items-center gap-3 p-5 text-[11px] leading-6 text-slate-300">
-      <Users className="h-4 w-4 shrink-0 text-cyan-300" />
+      <Users className="h-4 w-4 shrink-0 text-cyan-700" />
       {message}
     </div>
   );

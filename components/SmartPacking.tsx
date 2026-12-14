@@ -133,7 +133,7 @@ export default function SmartPacking({
           type="button"
           onClick={addToChecklist}
           disabled={added || loading || !plan.items.length}
-          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[10.5px] font-bold text-emerald-100 transition hover:bg-emerald-400/20 disabled:opacity-60"
+          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[10.5px] font-bold text-emerald-700 transition hover:bg-emerald-400/20 disabled:opacity-60"
         >
           {added ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
           {added ? "به چک‌لیست اضافه شد" : "افزودن به چک‌لیست"}
@@ -148,7 +148,7 @@ export default function SmartPacking({
       ) : (
         <>
           <p className="mt-2 flex items-start gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-2 text-[10.5px] leading-6 text-slate-300">
-            <CloudSun className="mt-0.5 h-3 w-3 shrink-0 text-sky-300" />
+            <CloudSun className="mt-0.5 h-3 w-3 shrink-0 text-cyan-700" />
             <span>
               <b className="text-white">{plan.summary}</b>
               <span className="mt-0.5 block text-slate-400">{plan.basis}</span>
@@ -161,7 +161,7 @@ export default function SmartPacking({
               if (!items.length) return null;
               return (
                 <div key={group.id} className="rounded-xl border border-white/10 bg-white/[0.025] p-2.5">
-                  <b className="text-[10.5px] font-black text-cyan-200">{group.label}</b>
+                  <b className="text-[10.5px] font-black text-cyan-700">{group.label}</b>
                   <ul className="mt-1 space-y-1.5">
                     {items.map((item) => (
                       <li key={item.id} className="flex gap-1.5">

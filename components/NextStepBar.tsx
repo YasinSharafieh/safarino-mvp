@@ -36,16 +36,16 @@ export default function NextStepBar({ summary, hint, href, ctaLabel, ready = tru
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 print:hidden"
     >
       <div className="pointer-events-auto mx-auto w-full max-w-6xl px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] sm:px-5">
-        <div className="relative flex flex-wrap items-center gap-2 overflow-hidden rounded-[20px] border border-white/12 bg-night-950/85 px-3 py-2.5 shadow-[0_-18px_50px_-20px_rgba(0,0,0,0.95)] backdrop-blur-2xl sm:gap-3 sm:px-4">
+        <div className="relative flex flex-wrap items-center gap-2 overflow-hidden rounded-[20px] border border-slate-900/10 bg-white/90 px-3 py-2.5 shadow-[0_-18px_50px_-26px_rgba(12,42,84,0.45)] backdrop-blur-2xl sm:gap-3 sm:px-4">
           {/* A hairline of colour along the top edge — the bar reads as one object
               with the page instead of a black strip glued to the bottom. */}
           <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-cyan-300/60 to-transparent" />
           <span className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-emerald-400/15 text-emerald-600">
               <Check className="h-4 w-4" />
             </span>
             <span className="min-w-0">
-              <b className="block truncate text-[11px] font-black text-white sm:text-xs">{summary}</b>
+              <b className="block truncate text-[11px] font-black text-slate-900 sm:text-xs">{summary}</b>
               <span className="mt-0.5 flex items-center gap-1 text-[10.5px] leading-4 text-slate-400">
                 <Info className="h-2.5 w-2.5 shrink-0" />
                 <span className="truncate">{ready ? hint || "مرحلهٔ بعد آماده است." : blockedNote || "برای ادامه یک گزینه را انتخاب کن."}</span>

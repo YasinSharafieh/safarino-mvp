@@ -143,11 +143,11 @@ const formatKm = (value: number) =>
 const formatCompact = (value: number) => `${compactFormatter.format(value / 1_000_000)} میلیون`;
 
 const ACTIVITY_STYLES: Record<ActivityType, { icon: LucideIcon; tone: string; label: string }> = {
-  sightseeing: { icon: Camera, tone: "bg-sky-400/10 text-sky-300 border-sky-400/20", label: "بازدید" },
-  food: { icon: Utensils, tone: "bg-cyan-400/10 text-cyan-300 border-cyan-400/20", label: "غذا" },
-  transport: { icon: CarFront, tone: "bg-cyan-400/10 text-cyan-300 border-cyan-400/20", label: "جابه‌جایی" },
-  rest: { icon: BedDouble, tone: "bg-emerald-400/10 text-emerald-300 border-emerald-400/20", label: "استراحت" },
-  activity: { icon: Sparkles, tone: "bg-sky-400/10 text-rose-300 border-sky-400/20", label: "تجربه" },
+  sightseeing: { icon: Camera, tone: "bg-sky-400/10 text-cyan-700 border-sky-400/20", label: "بازدید" },
+  food: { icon: Utensils, tone: "bg-cyan-50 text-cyan-700 border-cyan-400/20", label: "غذا" },
+  transport: { icon: CarFront, tone: "bg-cyan-50 text-cyan-700 border-cyan-400/20", label: "جابه‌جایی" },
+  rest: { icon: BedDouble, tone: "bg-emerald-400/10 text-emerald-600 border-emerald-400/20", label: "استراحت" },
+  activity: { icon: Sparkles, tone: "bg-sky-400/10 text-rose-600 border-sky-400/20", label: "تجربه" },
 };
 
 const LOCAL_TIMES = ["۰۹:۰۰", "۱۱:۳۰", "۱۵:۰۰", "۱۷:۳۰"];
@@ -227,7 +227,7 @@ function createLocalPlan(
       activities,
       localTransport,
       remaining,
-      summary: "این نسخه بدون هوش مصنوعی و فقط بر پایهٔ انتخاب‌های واقعی شما (حمل‌ونقل و اقامت) و جاذبه‌های تأییدشدهٔ مقصد ساخته شده است.",
+      summary: "این نسخه فقط بر پایهٔ انتخاب‌های واقعی شما (حمل‌ونقل و اقامت) و جاذبه‌های تأییدشدهٔ مقصد ساخته شده است.",
     },
     days: localDays(destination, days, pois),
     recommendations: {
@@ -262,9 +262,9 @@ const DAY_SLOTS = ["۰۸:۳۰", "۱۰:۳۰", "۱۲:۳۰", "۱۵:۰۰", "۱۷:۳�
  * so it sits in the same line as the source names.
  */
 function SourceMark({ state }: { state: "ok" | "empty" | "failed" | undefined }) {
-  if (state === "ok") return <span className="font-bold text-emerald-300">پاسخ داد</span>;
-  if (state === "empty") return <span className="font-bold text-turquoise-300">خالی بود</span>;
-  return <span className="font-bold text-rose-300">بی‌پاسخ</span>;
+  if (state === "ok") return <span className="font-bold text-emerald-600">پاسخ داد</span>;
+  if (state === "empty") return <span className="font-bold text-turquoise-700">خالی بود</span>;
+  return <span className="font-bold text-rose-600">بی‌پاسخ</span>;
 }
 
 export default function PlanPage() {
@@ -290,7 +290,7 @@ export default function PlanPage() {
   const [guideLoading, setGuideLoading] = useState(false);
   const autoBuilt = useRef(false);
   const [loading, setLoading] = useState(false);
-  const [notice, setNotice] = useState("برای دریافت برنامه اختصاصی، دکمه بازسازی هوشمند را بزنید.");
+  const [notice, setNotice] = useState("برای دریافت برنامه اختصاصی، دکمهٔ بازسازی را بزنید.");
   const [noticeTone, setNoticeTone] = useState<"info" | "success" | "warning">("info");
   const [transportDetails, setTransportDetails] = useState<Record<string, unknown>>({});
   const [accommodationDetails, setAccommodationDetails] = useState<Record<string, unknown>>({});
@@ -717,8 +717,8 @@ export default function PlanPage() {
     setLoading(true);
     setNoticeTone("info");
     setNotice(requested.length
-      ? `هوش مصنوعی دارد برنامهٔ ${formatNumber(dayCount)} روز را از ${formatNumber(requested.length)} مکان انتخابی تو می‌چیند…`
-      : "هوش مصنوعی در حال تحلیل بودجه و چیدن برنامه روزهاست…");
+      ? `داریم برنامهٔ ${formatNumber(dayCount)} روز را از ${formatNumber(requested.length)} مکان انتخابی تو می‌چینیم…`
+      : "داریم بودجه را تحلیل می‌کنیم و روزها را می‌چینیم…");
     try {
       const endpoint = process.env.NEXT_PUBLIC_AI_PLAN_ENDPOINT || "/api/plan";
       const response = await fetch(endpoint, {
@@ -746,12 +746,12 @@ export default function PlanPage() {
       setActiveDay(0);
       setScheduleSource("ai");
       setNoticeTone("success");
-      setNotice(`برنامه تازه با ${payload.meta?.model || "هوش مصنوعی"} ساخته شد.`);
+      setNotice(`برنامهٔ تازه ساخته شد.`);
     } catch {
       setPlan(createLocalPlan(destination, budget, dayCount, plan.budgetAnalysis.transport, plan.budgetAnalysis.accommodation, enrichedPois, peopleCount, destination));
       setActiveDay(0);
       setNoticeTone("warning");
-      setNotice("اتصال زنده به هوش مصنوعی برقرار نشد؛ برنامه با همان دادهٔ واقعی سفر و بدون هوش مصنوعی ساخته شد. همهٔ قیمت‌ها و ساعت‌ها همان‌هایی است که در مراحل قبل انتخاب کردی.");
+      setNotice("اتصال زنده برقرار نشد؛ برنامه با همان دادهٔ واقعی سفر ساخته شد. همهٔ قیمت‌ها و ساعت‌ها همان‌هایی است که در مراحل قبل انتخاب کردی.");
     } finally {
       setLoading(false);
     }
@@ -1012,7 +1012,7 @@ export default function PlanPage() {
   .screen-only { display: none !important; }
 }`}</style>
         <div className="pointer-events-none absolute inset-0 -z-10 print:hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
           <div className="absolute inset-0 grid-lines opacity-60" />
           <div className="aurora">
             <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -1040,7 +1040,7 @@ export default function PlanPage() {
 
         <div className="mx-auto max-w-7xl pb-16 pt-10 sm:pt-14">
           <section className="text-center print:text-right">
-            <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200 print:hidden"><Sparkles className="h-3.5 w-3.5" />برنامه‌ساز هوشمند سفر</span>
+            <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700 print:hidden"><Sparkles className="h-3.5 w-3.5" />برنامه‌ساز هوشمند سفر</span>
             <h1 className="mt-4 text-3xl font-black leading-tight text-white sm:text-5xl">برنامه سفر {origin} به <span className="gradient-text">{destination}</span></h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm leading-8 text-slate-400">بودجه، زمان و سلیقه تو؛ تبدیل به یک برنامه روزبه‌روز و قابل اجرا.</p>
           </section>
@@ -1089,7 +1089,7 @@ export default function PlanPage() {
               <span className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5">
                 <Lock className="h-3.5 w-3.5 shrink-0 text-slate-400" />
                 <b className="flex-1 text-[11px] font-black text-white">{formatToman(budget)}</b>
-                <a href="#budget-control" className="shrink-0 text-[10px] font-extrabold text-cyan-200 underline decoration-cyan-400/40 underline-offset-4">تغییر</a>
+                <a href="#budget-control" className="shrink-0 text-[10px] font-extrabold text-cyan-700 underline decoration-cyan-400/40 underline-offset-4">تغییر</a>
               </span>
               <span className="mt-1 block text-[10px] leading-4 text-slate-500">همان عددی که بالای همین صفحه با دکمهٔ «تغییر بودجه» عوض می‌شود.</span>
             </div>
@@ -1100,9 +1100,9 @@ export default function PlanPage() {
           <section className="glass print-card mt-6 border border-cyan-400/20 p-5 sm:p-7 print:hidden" aria-label="جاذبه‌های انتخابی سفر">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-xl font-black text-white">
-                <Camera className="h-5 w-5 text-cyan-300" />
+                <Camera className="h-5 w-5 text-cyan-700" />
                 مکان‌هایی که برای این سفر انتخاب کردی
-                <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 text-[10px] font-bold text-cyan-200">
+                <span className="rounded-full border border-cyan-500/30 bg-cyan-50 px-2 py-0.5 text-[10px] font-bold text-cyan-700">
                   {formatNumber(chosenPlaces.length)}
                 </span>
               </h2>
@@ -1110,7 +1110,7 @@ export default function PlanPage() {
                 <button
                   type="button"
                   onClick={() => setChosenPlaces(clearPlanPlaces())}
-                  className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10px] font-bold text-slate-300 transition hover:text-rose-200"
+                  className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-[10px] font-bold text-slate-300 transition hover:text-rose-700"
                 >
                   <Trash2 className="h-3 w-3" />
                   پاک کردن فهرست
@@ -1129,7 +1129,7 @@ export default function PlanPage() {
                       type="button"
                       onClick={() => toggleChosen(place)}
                       title="حذف از فهرست"
-                      className="flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold text-emerald-100 transition hover:border-rose-400/40 hover:text-rose-200"
+                      className="flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-bold text-emerald-700 transition hover:border-rose-400/40 hover:text-rose-700"
                     >
                       {place.name}
                       <Trash2 className="h-3 w-3" />
@@ -1143,7 +1143,7 @@ export default function PlanPage() {
                     className="btn-primary flex-1 !py-3 text-xs"
                   >
                     <Wand2 className="h-4 w-4" />
-                    چیدن برنامه از همین {formatNumber(chosenPlaces.length)} جاذبه (بدون AI)
+                    چیدن برنامه از همین {formatNumber(chosenPlaces.length)} جاذبه
                   </button>
                   <button
                     type="button"
@@ -1152,15 +1152,15 @@ export default function PlanPage() {
                     className="btn-ghost flex-1 !py-3 text-xs disabled:cursor-wait disabled:opacity-60"
                   >
                     {loading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                    ساخت روایت روزها با هوش مصنوعی
+                    ساخت روایت روزها
                   </button>
                 </div>
                 <p className="mt-2 text-[10.5px] leading-5 text-slate-500">
-                  «چیدن برنامه» همهٔ جاذبه‌های انتخابی تو را — نه کم و نه زیاد — به ترتیب نزدیکی به اقامتگاه در ساعت‌های واقعی روز می‌گذارد؛ ناهار، شام، رفت‌وآمد و ساعت رسیدن بلیت هم حساب می‌شود. «هوش مصنوعی» فقط توضیح و روایت همان مکان‌ها را می‌نویسد.
+                  همهٔ جاذبه‌های انتخابی تو — نه کم و نه زیاد — به ترتیب نزدیکی به اقامتگاه در ساعت‌های واقعی روز چیده می‌شود؛ ناهار، شام، رفت‌وآمد و ساعت رسیدن بلیت هم حساب می‌شود.
                 </p>
               </>
             ) : (
-              <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-[10.5px] leading-6 text-amber-100">
+              <p className="mt-3 rounded-xl border border-amber-300/25 bg-amber-300/10 p-3 text-[10.5px] leading-6 text-amber-700">
                 هنوز مکانی انتخاب نکرده‌ای — و لازم هم نیست: برنامهٔ پایین از سلیقه‌ات ساخته می‌شود. اگر جای خاصی را می‌خواهی، از فهرست «جاذبه‌های واقعی {destination}» یا «نزدیک‌ترین جاذبه‌ها» با «افزودن به برنامهٔ سفر» اضافه کن؛ بعد همان لحظه برنامه از فهرست خودت ساخته می‌شود.
               </p>
             )}
@@ -1168,7 +1168,7 @@ export default function PlanPage() {
 
           <section className="glass print-card mt-6 p-5 sm:p-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-xl font-black text-white"><WalletCards className="h-5 w-5 text-emerald-300" />داشبورد تحلیل بودجه</h2>
+              <h2 className="flex items-center gap-2 text-xl font-black text-white"><WalletCards className="h-5 w-5 text-emerald-600" />داشبورد تحلیل بودجه</h2>
               <span className="text-xs text-slate-400">{formatNumber(spentPercent)}٪ بودجه تخصیص یافته</span>
             </div>
             <div className="mt-5 h-3 overflow-hidden rounded-full bg-white/10">
@@ -1181,10 +1181,10 @@ export default function PlanPage() {
                   key={issue.title}
                   className={`rounded-xl border px-3 py-2 text-[10px] leading-6 ${
                     issue.tone === "problem"
-                      ? "border-rose-400/30 bg-rose-400/[0.08] text-rose-100"
+                      ? "border-rose-400/30 bg-rose-400/[0.08] text-rose-700"
                       : issue.tone === "warn"
-                        ? "border-amber-300/25 bg-amber-300/[0.07] text-amber-100"
-                        : "border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-100"
+                        ? "border-amber-300/25 bg-amber-300/[0.07] text-amber-700"
+                        : "border-emerald-400/20 bg-emerald-400/[0.06] text-emerald-700"
                   }`}
                 >
                   <b className="block text-[10.5px] font-black">{issue.title}</b>
@@ -1254,9 +1254,9 @@ export default function PlanPage() {
                 <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-3">
-                      <Ticket className="h-5 w-5 text-cyan-300" />
+                      <Ticket className="h-5 w-5 text-cyan-700" />
                       <h2 className="text-xl font-black text-white">بلیت انتخاب‌شده برای این سفر</h2>
-                      <span className="rounded-full border border-cyan-300/30 bg-cyan-400/10 px-2.5 py-0.5 text-[10.5px] font-black text-cyan-200">{picked.modeLabel}</span>
+                      <span className="rounded-full border border-cyan-500/30 bg-cyan-50 px-2.5 py-0.5 text-[10.5px] font-black text-cyan-700">{picked.modeLabel}</span>
                     </div>
                     {/**
                       * Both legs, each with its own price: a round trip is two
@@ -1266,14 +1266,14 @@ export default function PlanPage() {
                     <div className="mt-4 flex flex-col gap-2">
                       {picked.legs.outbound ? (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="rounded-md border border-cyan-300/25 bg-cyan-400/10 px-1.5 py-0.5 text-[10px] font-black text-cyan-200">رفت</span>
+                          <span className="rounded-md border border-cyan-300/25 bg-cyan-50 px-1.5 py-0.5 text-[10px] font-black text-cyan-700">رفت</span>
                           <b className="text-[13px] text-white">{picked.legs.outbound.title}</b>
                           <span className="text-[11px] text-slate-400">{formatToman(picked.legs.outbound.cost)}</span>
                         </div>
                       ) : null}
                       {picked.legs.return ? (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[10px] font-black text-turquoise-200">برگشت</span>
+                          <span className="rounded-md border border-turquoise-300/25 bg-turquoise-400/10 px-1.5 py-0.5 text-[10px] font-black text-turquoise-800">برگشت</span>
                           <b className="text-[13px] text-white">{picked.legs.return.title}</b>
                           <span className="text-[11px] text-slate-400">{formatToman(picked.legs.return.cost)}</span>
                         </div>
@@ -1291,7 +1291,7 @@ export default function PlanPage() {
                   </div>
                   <div className="shrink-0 sm:text-left">
                     <span className="block text-[10px] text-slate-500">{picked.legs.return ? "قیمت ثبت‌شده — رفت و برگشت" : "قیمت ثبت‌شده در برنامه"}</span>
-                    <b className="mt-2 block text-xl font-black text-cyan-200">{formatToman(picked.cost)}</b>
+                    <b className="mt-2 block text-xl font-black text-cyan-700">{formatToman(picked.cost)}</b>
                     <div className="mt-3 flex gap-2 sm:justify-end">
                       <Link href="/transport?change=ticket" className="btn-ghost !py-2 text-[10px]">تغییر بلیت</Link>
                       {picked.bookingUrl ? (
@@ -1308,7 +1308,7 @@ export default function PlanPage() {
             <section className="glass print-card mt-6 p-5 sm:p-7" aria-label="اقامت انتخاب‌شده">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <div className="flex flex-wrap items-center gap-3"><BedDouble className="h-5 w-5 text-cyan-300" /><h2 className="text-xl font-black text-white">اقامت انتخاب‌شده برای این سفر</h2>{typeof accommodationDetails.provider === "string" && <ProviderBadge provider={accommodationDetails.provider as AccommodationProvider} />}</div>
+                  <div className="flex flex-wrap items-center gap-3"><BedDouble className="h-5 w-5 text-cyan-700" /><h2 className="text-xl font-black text-white">اقامت انتخاب‌شده برای این سفر</h2>{typeof accommodationDetails.provider === "string" && <ProviderBadge provider={accommodationDetails.provider as AccommodationProvider} />}</div>
                   <h3 className="mt-4 text-lg font-black text-white">{accommodationDetails.name}</h3>
                   <p className="mt-2 text-xs leading-7 text-slate-400">
                     {typeof accommodationDetails.checkIn === "string" && typeof accommodationDetails.checkOut === "string" ? `${formatJalaliDate(accommodationDetails.checkIn)} تا ${formatJalaliDate(accommodationDetails.checkOut)} · ` : ""}
@@ -1316,7 +1316,7 @@ export default function PlanPage() {
                   </p>
                   {typeof accommodationDetails.priceNote === "string" && <p className="mt-3 rounded-xl bg-white/[0.035] p-3 text-[11px] leading-6 text-slate-400">{accommodationDetails.priceNote}</p>}
                 </div>
-                <div className="shrink-0 sm:text-left"><span className="block text-[10px] text-slate-500">قیمت ثبت‌شده در برنامه</span><b className="mt-2 block text-xl font-black text-cyan-200">{formatToman(Number(accommodationDetails.cost) || 0)}</b></div>
+                <div className="shrink-0 sm:text-left"><span className="block text-[10px] text-slate-500">قیمت ثبت‌شده در برنامه</span><b className="mt-2 block text-xl font-black text-cyan-700">{formatToman(Number(accommodationDetails.cost) || 0)}</b></div>
               </div>
               {typeof accommodationDetails.bookingUrl === "string" && accommodationDetails.bookingUrl && <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between"><p className="max-w-2xl text-[10px] leading-6 text-slate-500">{typeof accommodationDetails.bookingNote === "string" ? accommodationDetails.bookingNote : "لینک همان اقامتگاه در منبع انتخاب‌شده است؛ جزئیات نهایی را پیش از پرداخت کنترل کنید."}</p><a href={accommodationDetails.bookingUrl} target="_blank" rel="noreferrer noopener" className="btn-ghost shrink-0 !py-2.5 text-xs">رزرو همان اقامتگاه<ExternalLink className="h-3.5 w-3.5" /></a></div>}
             </section>
@@ -1324,7 +1324,7 @@ export default function PlanPage() {
 
           {stayCityMismatch && (
             <section className="glass print-card mt-6 border border-amber-300/25 p-5" aria-label="هشدار ناسازگاری مقصد و اقامتگاه">
-              <h2 className="flex items-center gap-2 text-sm font-black text-amber-200">
+              <h2 className="flex items-center gap-2 text-sm font-black text-amber-700">
                 <MapPin className="h-4 w-4" />
                 اقامتگاه انتخابی در «{stayCity}» است، ولی مقصد این برنامه «{destination}» است
               </h2>
@@ -1341,15 +1341,15 @@ export default function PlanPage() {
           {canMeasureFromStay && (
             <section className="glass print-card mt-6 p-5 sm:p-7" aria-label="جاذبه‌های نزدیک اقامتگاه انتخابی">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="flex items-center gap-2 text-xl font-black text-white"><MapPin className="h-5 w-5 text-cyan-300" />نزدیک‌ترین جاذبه‌ها به اقامتگاه شما</h2>
-                <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">{distanceLoading ? "در حال محاسبهٔ فاصله…" : distanceMeta?.engineLabel ? `فاصله و زمان رانندگی: ${distanceMeta.engineLabel}` : "در انتظار محاسبهٔ فاصله"}</span>
+                <h2 className="flex items-center gap-2 text-xl font-black text-white"><MapPin className="h-5 w-5 text-cyan-700" />نزدیک‌ترین جاذبه‌ها به اقامتگاه شما</h2>
+                <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">{distanceLoading ? "در حال محاسبهٔ فاصله…" : distanceMeta?.engineLabel ? `فاصله و زمان رانندگی: ${distanceMeta.engineLabel}` : "در انتظار محاسبهٔ فاصله"}</span>
               </div>
               {nearestPois.length ? (
                 <ol className="mt-4 space-y-2.5">
                   {nearestPois.map((poi, index) => (
                     <li key={poi.id} className="glass-soft flex flex-wrap items-center justify-between gap-3 p-3 transition hover:bg-white/[0.07]">
                       <a href={poi.wikipediaUrl || poi.sourceUrl} target="_blank" rel="noreferrer noopener" className="group flex min-w-0 flex-1 items-center gap-3">
-                        <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-slate-900/70">
+                        <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-slate-100">
                           {poi.imageUrl ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
@@ -1359,14 +1359,14 @@ export default function PlanPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="grid h-full w-full place-items-center rounded-full bg-cyan-400/15 text-[11px] font-black text-cyan-200">{formatNumber(index + 1)}</span>
+                            <span className="grid h-full w-full place-items-center rounded-full bg-cyan-400/15 text-[11px] font-black text-cyan-700">{formatNumber(index + 1)}</span>
                           )}
                         </span>
                         <span className="min-w-0">
                           <b className="block truncate text-xs font-extrabold text-white">{poi.name}</b>
                           <span className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
-                            <span className="rounded-md bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">{poi.category}</span>
-                            <span className="rounded-lg border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-cyan-100">{formatKm(poi.fromStayKm as number)} کیلومتر</span>
+                            <span className="rounded-md bg-cyan-50 px-1.5 py-0.5 text-cyan-700">{poi.category}</span>
+                            <span className="rounded-lg border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-cyan-800">{formatKm(poi.fromStayKm as number)} کیلومتر</span>
                             {typeof poi.fromStayMinutes === "number" && <span>≈ {formatNumber(poi.fromStayMinutes)} دقیقه</span>}
                           </span>
                         </span>
@@ -1374,7 +1374,7 @@ export default function PlanPage() {
                       <button
                         type="button"
                         onClick={() => openNeshanNavigation({ latitude: stayLatitude, longitude: stayLongitude }, { latitude: poi.latitude, longitude: poi.longitude })}
-                        className="flex shrink-0 items-center gap-1.5 rounded-xl border border-cyan-400/25 bg-cyan-400/10 px-2.5 py-1.5 text-[10px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/20"
+                        className="flex shrink-0 items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-50 px-2.5 py-1.5 text-[10px] font-extrabold text-cyan-800 transition hover:bg-cyan-100"
                         aria-label={`مسیریابی با نشان تا ${poi.name}`}
                       >
                         <Navigation className="h-3.5 w-3.5" />
@@ -1398,7 +1398,7 @@ export default function PlanPage() {
                         aria-pressed={chosenIds.has(poi.id)}
                         className={`flex shrink-0 items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-[10px] font-extrabold transition ${
                           chosenIds.has(poi.id)
-                            ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-200"
+                            ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-700"
                             : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
                         }`}
                         aria-label={`${chosenIds.has(poi.id) ? "حذف" : "افزودن"} ${poi.name} ${chosenIds.has(poi.id) ? "از" : "به"} برنامهٔ سفر`}
@@ -1426,7 +1426,7 @@ export default function PlanPage() {
 
           <section className="glass print-card mt-6 p-5 sm:p-7" aria-label="جاذبه‌های واقعی مقصد">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="flex items-center gap-2 text-xl font-black text-white"><MapPin className="h-5 w-5 text-cyan-300" />جاذبه‌های واقعی {destination}</h2>
+              <h2 className="flex items-center gap-2 text-xl font-black text-white"><MapPin className="h-5 w-5 text-cyan-700" />جاذبه‌های واقعی {destination}</h2>
               <span className="text-[10px] text-slate-500">
                 {poiLoading ? "در حال خواندن منابع…" : `${formatNumber(poiData?.pois.length ?? 0)} جاذبه · ${formatNumber(poiData?.poisWithArticle ?? 0)} دارای مقالهٔ ویکی‌پدیا`}
               </span>
@@ -1442,7 +1442,7 @@ export default function PlanPage() {
               />
             ) : null}
             {poiData?.pois.length && !visiblePlaces.length ? (
-              <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-[11px] leading-6 text-amber-100">
+              <p className="mt-3 rounded-xl border border-amber-400/20 bg-amber-400/5 p-3 text-[11px] leading-6 text-amber-700">
                 با این جست‌وجو و فیلترها مکانی پیدا نشد. یکی از فیلترها را بردارید یا نام دیگری امتحان کنید.
               </p>
             ) : null}
@@ -1506,7 +1506,7 @@ export default function PlanPage() {
               {loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <RefreshCw className="h-5 w-5" />}
               {loading ? "در حال ساخت برنامه…" : "بازسازی هوشمند برنامه"}
             </button>
-            <p role="status" className={`text-center text-[11px] leading-6 ${noticeTone === "success" ? "text-emerald-300" : noticeTone === "warning" ? "text-cyan-300" : "text-slate-400"}`}>{notice}</p>
+            <p role="status" className={`text-center text-[11px] leading-6 ${noticeTone === "success" ? "text-emerald-600" : noticeTone === "warning" ? "text-cyan-700" : "text-slate-400"}`}>{notice}</p>
           </div>
 
           <section className="mt-10">
@@ -1550,7 +1550,7 @@ export default function PlanPage() {
               aria-label="منبع برنامه"
             >
               <div className="flex items-start gap-2.5">
-                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${scheduleSource === "mine" ? "bg-emerald-400/15 text-emerald-300" : "bg-cyan-400/15 text-cyan-200"}`}>
+                <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${scheduleSource === "mine" ? "bg-emerald-400/15 text-emerald-600" : "bg-cyan-400/15 text-cyan-700"}`}>
                   {scheduleSource === "mine" ? <Check className="h-4 w-4" /> : <Wand2 className="h-4 w-4" />}
                 </span>
                 <div>
@@ -1560,7 +1560,7 @@ export default function PlanPage() {
                       : scheduleSource === "taste"
                         ? "این برنامه پیشنهاد سفرینو بر اساس سلیقهٔ توست"
                         : scheduleSource === "ai"
-                          ? "این برنامه با هوش مصنوعی از انتخاب‌های تو ساخته شد"
+                          ? "این برنامه از انتخاب‌های تو ساخته شد"
                           : "برنامهٔ روزها"}
                   </b>
                   <span className="mt-0.5 block text-[10px] leading-5 text-slate-400">
@@ -1582,7 +1582,7 @@ export default function PlanPage() {
                   className="btn-primary !px-3.5 !py-2 text-[10.5px] disabled:cursor-wait disabled:opacity-60"
                 >
                   {curateLoading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                  {curateLoading ? "در حال چیدن هوشمند…" : "چیدن هوشمند با AI"}
+                  {curateLoading ? "در حال چیدن هوشمند…" : "چیدن هوشمند"}
                 </button>
                 {chosenPois.length ? (
                   <button
@@ -1605,7 +1605,7 @@ export default function PlanPage() {
               </div>
             </div>
             {curationNote ? (
-              <p className="mt-2 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.05] px-3 py-2 text-[10px] leading-6 text-cyan-100/90">
+              <p className="mt-2 rounded-xl border border-cyan-400/15 bg-cyan-400/[0.05] px-3 py-2 text-[10px] leading-6 text-cyan-800/90">
                 <Sparkles className="ml-1 inline h-3 w-3" />
                 منطق این چیدمان: {curationNote}
               </p>
@@ -1624,13 +1624,13 @@ export default function PlanPage() {
 
             <div className="mt-5 flex gap-2 overflow-x-auto pb-2 print:hidden">
               {plan.days.map((day, index) => (
-                <button key={day.day} type="button" onClick={() => setActiveDay(index)} className={`shrink-0 rounded-xl border px-5 py-2.5 text-xs font-bold transition ${activeDay === index ? "border-cyan-300/50 bg-cyan-300/15 text-cyan-200" : "border-white/10 bg-white/5 text-slate-400 hover:text-white"}`}>روز {formatNumber(day.day)}</button>
+                <button key={day.day} type="button" onClick={() => setActiveDay(index)} className={`shrink-0 rounded-xl border px-5 py-2.5 text-xs font-bold transition ${activeDay === index ? "border-cyan-300/50 bg-cyan-100 text-cyan-700" : "border-white/10 bg-white/5 text-slate-400 hover:text-white"}`}>روز {formatNumber(day.day)}</button>
               ))}
             </div>
 
             <div className="glass mt-4 p-4 print:hidden">
               <p className="flex items-center gap-1.5 text-[11px] font-black text-white">
-                <Clock3 className="h-3.5 w-3.5 text-cyan-300" />
+                <Clock3 className="h-3.5 w-3.5 text-cyan-700" />
                 طرح‌وارهٔ روز {formatNumber(selectedDay?.day ?? 1)}
               </p>
               <TimelineSchematic steps={daySteps} />
@@ -1672,9 +1672,9 @@ export default function PlanPage() {
                 {guides[selectedDay?.day ?? 0] ? (
                   <div className="mt-3 rounded-2xl border border-turquoise-400/20 bg-gradient-to-l from-turquoise-400/[0.09] to-transparent p-3.5">
                     <div className="flex items-center gap-1.5">
-                      <span className="grid h-6 w-6 place-items-center rounded-lg bg-turquoise-400/15 text-turquoise-200"><Sparkles className="h-3.5 w-3.5" /></span>
-                      <b className="text-[10.5px] font-black text-turquoise-100">
-                        راهنمای {guideSource === "ai" ? "سفرینو (نوشتهٔ هوش مصنوعی)" : "سفرینو"}
+                      <span className="grid h-6 w-6 place-items-center rounded-lg bg-turquoise-400/15 text-turquoise-800"><Sparkles className="h-3.5 w-3.5" /></span>
+                      <b className="text-[10.5px] font-black text-turquoise-800">
+                        راهنمای {"سفرینو"}
                       </b>
                       {/* Walking around a city with the phone in your pocket:
                           the same paragraph, read aloud by the device itself. */}
@@ -1684,7 +1684,7 @@ export default function PlanPage() {
                     </div>
                     <p className="mt-2 text-[11.5px] leading-7 text-slate-200">{guides[selectedDay?.day ?? 0].text}</p>
                     {guides[selectedDay?.day ?? 0].tip ? (
-                      <p className="mt-1.5 flex items-start gap-1.5 text-[10px] leading-6 text-amber-100/90">
+                      <p className="mt-1.5 flex items-start gap-1.5 text-[10px] leading-6 text-amber-700/90">
                         <Lightbulb className="mt-0.5 h-3 w-3 shrink-0" />
                         {guides[selectedDay?.day ?? 0].tip}
                       </p>
@@ -1701,14 +1701,14 @@ export default function PlanPage() {
                       <motion.article key={`${item.time}-${index}`} initial={{ opacity: 0, x: 15 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: index * 0.05 }} className="relative flex gap-4">
                         <span className={`relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-2xl border ${style.tone}`}><Icon className="h-5 w-5" /></span>
                         <div className="glass-soft flex-1 p-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-xs font-black text-cyan-200"><Clock3 className="h-3.5 w-3.5" />{item.time}</span><span className="text-[10px] text-slate-500">{style.label}</span></div>
+                          <div className="flex flex-wrap items-center justify-between gap-2"><span className="flex items-center gap-1.5 text-xs font-black text-cyan-700"><Clock3 className="h-3.5 w-3.5" />{item.time}</span><span className="text-[10px] text-slate-500">{style.label}</span></div>
                           <h4 className="mt-2 text-sm font-extrabold text-white">{item.title}</h4>
                           <p className="mt-1.5 text-xs leading-6 text-slate-400">{item.description}</p>
                           {item.poiId && (
                             <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-slate-500">
-                              {item.poiCategory && <span className="rounded-md bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">{item.poiCategory}</span>}
+                              {item.poiCategory && <span className="rounded-md bg-cyan-50 px-1.5 py-0.5 text-cyan-700">{item.poiCategory}</span>}
                               {typeof item.poiDistanceKm === "number" && <span>{formatNumber(item.poiDistanceKm)} کیلومتر از مرکز</span>}
-                              {item.poiSourceUrl && <a href={item.poiSourceUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-slate-400 underline decoration-dotted hover:text-cyan-200">منبع اطلاعات<ExternalLink className="h-3 w-3" /></a>}
+                              {item.poiSourceUrl && <a href={item.poiSourceUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-slate-400 underline decoration-dotted hover:text-cyan-700">منبع اطلاعات<ExternalLink className="h-3 w-3" /></a>}
                             </div>
                           )}
                         </div>
@@ -1737,12 +1737,12 @@ export default function PlanPage() {
           </section>
 
           <section className="glass print-card mt-8 p-5 sm:p-7">
-            <h2 className="flex items-center gap-2 text-xl font-black text-white"><Lightbulb className="h-5 w-5 text-cyan-300" />توصیه‌های هوشمند AI</h2>
+            <h2 className="flex items-center gap-2 text-xl font-black text-white"><Lightbulb className="h-5 w-5 text-cyan-700" />توصیه‌های سفرینو</h2>
             <div className="mt-5 grid gap-4 lg:grid-cols-2">
-              <div className="glass-soft p-5"><CloudSun className="h-5 w-5 text-sky-300" /><h3 className="mt-3 text-sm font-bold text-white">آب‌وهوا</h3><p className="mt-2 text-xs leading-7 text-slate-400">{plan.recommendations.weather}</p></div>
-              <div className="glass-soft p-5"><Shirt className="h-5 w-5 text-cyan-300" /><h3 className="mt-3 text-sm font-bold text-white">لباس مناسب</h3><p className="mt-2 text-xs leading-7 text-slate-400">{plan.recommendations.clothing}</p></div>
-              <div className="glass-soft p-5"><Utensils className="h-5 w-5 text-cyan-300" /><h3 className="mt-3 text-sm font-bold text-white">رستوران و غذای مقصد</h3><ul className="mt-2 space-y-2">{plan.recommendations.restaurants.map((item) => <li key={item} className="flex gap-2 text-xs leading-6 text-slate-400"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-300" />{item}</li>)}</ul></div>
-              <div className="glass-soft p-5"><WalletCards className="h-5 w-5 text-emerald-300" /><h3 className="mt-3 text-sm font-bold text-white">کاهش هزینه‌ها</h3><ul className="mt-2 space-y-2">{plan.recommendations.costSaving.map((item) => <li key={item} className="flex gap-2 text-xs leading-6 text-slate-400"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-300" />{item}</li>)}</ul></div>
+              <div className="glass-soft p-5"><CloudSun className="h-5 w-5 text-cyan-700" /><h3 className="mt-3 text-sm font-bold text-white">آب‌وهوا</h3><p className="mt-2 text-xs leading-7 text-slate-400">{plan.recommendations.weather}</p></div>
+              <div className="glass-soft p-5"><Shirt className="h-5 w-5 text-cyan-700" /><h3 className="mt-3 text-sm font-bold text-white">لباس مناسب</h3><p className="mt-2 text-xs leading-7 text-slate-400">{plan.recommendations.clothing}</p></div>
+              <div className="glass-soft p-5"><Utensils className="h-5 w-5 text-cyan-700" /><h3 className="mt-3 text-sm font-bold text-white">رستوران و غذای مقصد</h3><ul className="mt-2 space-y-2">{plan.recommendations.restaurants.map((item) => <li key={item} className="flex gap-2 text-xs leading-6 text-slate-400"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-600" />{item}</li>)}</ul></div>
+              <div className="glass-soft p-5"><WalletCards className="h-5 w-5 text-emerald-600" /><h3 className="mt-3 text-sm font-bold text-white">کاهش هزینه‌ها</h3><ul className="mt-2 space-y-2">{plan.recommendations.costSaving.map((item) => <li key={item} className="flex gap-2 text-xs leading-6 text-slate-400"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-emerald-600" />{item}</li>)}</ul></div>
             </div>
           </section>
 

@@ -41,9 +41,9 @@ export default function RouteMap({
   );
   if (usable.length < 2) {
     return (
-      <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-4">
+      <div className="rounded-2xl border border-white/10 bg-slate-50 p-4">
         <p className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <RouteIcon className="h-4 w-4 text-cyan-300" />
+          <RouteIcon className="h-4 w-4 text-cyan-700" />
           {title || "نقشهٔ مسیر"}
         </p>
         <p className="mt-2 text-[10.5px] leading-6 text-slate-400">
@@ -78,10 +78,10 @@ export default function RouteMap({
   const firstStop = usable.find((point) => point.kind === "stop");
 
   return (
-    <div className="rounded-2xl border border-white/10 bg-slate-950/40 p-3">
+    <div className="rounded-2xl border border-white/10 bg-slate-50 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <RouteIcon className="h-4 w-4 text-cyan-300" />
+          <RouteIcon className="h-4 w-4 text-cyan-700" />
           {title || "نقشهٔ مسیر روز"}
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -94,7 +94,7 @@ export default function RouteMap({
                   { latitude: firstStop.latitude, longitude: firstStop.longitude },
                 )
               }
-              className="flex items-center gap-1 rounded-lg border border-cyan-400/30 bg-cyan-400/15 px-2 py-1 text-[10.5px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25"
+              className="flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-400/15 px-2 py-1 text-[10.5px] font-extrabold text-cyan-800 transition hover:bg-cyan-400/25"
             >
               <Navigation className="h-3 w-3" />
               مسیریابی از اقامتگاه
@@ -104,7 +104,7 @@ export default function RouteMap({
             href="https://neshan.org/maps"
             target="_blank"
             rel="noreferrer noopener"
-            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10.5px] font-bold text-slate-300 transition hover:text-cyan-200"
+            className="flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-[10.5px] font-bold text-slate-300 transition hover:text-cyan-700"
           >
             نشان
             <ExternalLink className="h-3 w-3" />
@@ -112,15 +112,15 @@ export default function RouteMap({
         </div>
       </div>
 
-      <div className="relative mt-2 overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(circle_at_30%_20%,#22123f,#0e0820_70%)]">
+      <div className="relative mt-2 overflow-hidden rounded-xl border border-white/10 bg-[radial-gradient(circle_at_30%_20%,#f2f8ff,#e6efff_70%)]">
         <svg viewBox="0 0 100 100" className="h-56 w-full" role="img" aria-label={title || "نقشهٔ مسیر روز"}>
           <defs>
             <pattern id="route-grid" width="10" height="10" patternUnits="userSpaceOnUse">
               <path d="M10 0H0V10" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="0.4" />
             </pattern>
             <linearGradient id="route-line" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#a97dff" />
-              <stop offset="100%" stopColor="#ff6f98" />
+              <stop offset="0%" stopColor="#0b4fb3" />
+              <stop offset="100%" stopColor="#ff6b18" />
             </linearGradient>
           </defs>
           <rect width="100" height="100" fill="url(#route-grid)" />
@@ -131,8 +131,8 @@ export default function RouteMap({
                 cx={item.x}
                 cy={item.y}
                 r={item.point.kind === "stay" ? 2.6 : 2.1}
-                fill={item.point.kind === "stay" ? "#ff6f98" : "#a97dff"}
-                stroke="#0e0820"
+                fill={item.point.kind === "stay" ? "#ff6b18" : "#0b4fb3"}
+                stroke="#e6efff"
                 strokeWidth="0.7"
               />
               <text
@@ -141,14 +141,14 @@ export default function RouteMap({
                 textAnchor="middle"
                 fontSize="2.1"
                 fontWeight="700"
-                fill="#0e0820"
+                fill="#e6efff"
               >
                 {item.point.kind === "stay" ? "★" : item.point.order}
               </text>
             </g>
           ))}
         </svg>
-        <span className="absolute bottom-1.5 left-2 rounded-md bg-slate-950/70 px-1.5 py-0.5 text-[10px] text-slate-300">
+        <span className="absolute bottom-1.5 left-2 rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-300">
           مختصات واقعی مکان‌ها · ترتیب بازدید روز
         </span>
       </div>
@@ -161,7 +161,7 @@ export default function RouteMap({
             <li
               key={`legend-${point.id}`}
               className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                point.kind === "stay" ? "border-rose-400/40 bg-rose-400/10 text-rose-100" : "border-cyan-400/25 bg-cyan-400/10 text-cyan-100"
+                point.kind === "stay" ? "border-rose-400/40 bg-rose-400/10 text-rose-700" : "border-cyan-500/30 bg-cyan-50 text-cyan-800"
               }`}
             >
               <span className="font-black">{point.kind === "stay" ? "★" : fa.format(point.order)}</span>

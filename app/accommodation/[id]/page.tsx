@@ -310,7 +310,7 @@ export default function AccommodationDetailPage() {
     <MotionConfig reducedMotion="user">
       <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
           <div className="absolute inset-0 grid-lines opacity-60" />
           <div className="aurora">
             <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -323,12 +323,12 @@ export default function AccommodationDetailPage() {
         <div className="mx-auto max-w-6xl pb-16 pt-8">
           {loading ? (
             <div className="glass flex items-center justify-center gap-3 p-16 text-sm text-slate-300">
-              <LoaderCircle className="h-5 w-5 animate-spin text-cyan-300" />
+              <LoaderCircle className="h-5 w-5 animate-spin text-cyan-700" />
               در حال آماده‌کردن جزئیات این اقامتگاه…
             </div>
           ) : !offer || !group ? (
             <div className="glass p-12 text-center">
-              <CircleAlert className="mx-auto h-9 w-9 text-rose-300" />
+              <CircleAlert className="mx-auto h-9 w-9 text-rose-600" />
               <h1 className="mt-4 text-lg font-black text-white">این اقامتگاه در نتایج این تب پیدا نشد</h1>
               <p className="mx-auto mt-2 max-w-lg text-xs leading-7 text-slate-400">
                 {error || "نتایج زندهٔ جستجو در همین مرورگر نگه داشته می‌شوند؛ یک‌بار جستجوی اقامت را اجرا کنید و دوباره از روی کارت وارد شوید."}
@@ -350,7 +350,7 @@ export default function AccommodationDetailPage() {
               <div className="grid gap-6 lg:grid-cols-[1.35fr_1fr]">
                 {/* Gallery */}
                 <section aria-label="گالری تصاویر" className="glass overflow-hidden p-3">
-                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-night-900">
+                  <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-slate-100">
                     {photos.length ? (
                       <button type="button" onClick={() => setLightbox(true)} aria-label="بزرگ‌کردن تصویر" className="block h-full w-full cursor-zoom-in">
                         <AccommodationImage src={photos[photoIndex]} alt={`${offer.name} — تصویر ${formatNumber(photoIndex + 1)}`} />
@@ -363,19 +363,19 @@ export default function AccommodationDetailPage() {
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-night-950/80 via-transparent to-transparent" />
                     {photos.length > 1 && (
                       <>
-                        <button type="button" onClick={() => movePhoto(-1)} aria-label="تصویر قبلی" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-night-950/70 text-white backdrop-blur transition hover:bg-night-950">
+                        <button type="button" onClick={() => movePhoto(-1)} aria-label="تصویر قبلی" className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#04101f]/60 text-white backdrop-blur transition hover:bg-[#04101f]/80">
                           <ChevronRight className="h-5 w-5" />
                         </button>
-                        <button type="button" onClick={() => movePhoto(1)} aria-label="تصویر بعدی" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-night-950/70 text-white backdrop-blur transition hover:bg-night-950">
+                        <button type="button" onClick={() => movePhoto(1)} aria-label="تصویر بعدی" className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-[#04101f]/60 text-white backdrop-blur transition hover:bg-[#04101f]/80">
                           <ChevronLeft className="h-5 w-5" />
                         </button>
                       </>
                     )}
-                    <button type="button" onClick={() => photos.length && setLightbox(true)} className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-night-950/75 px-3 py-1.5 text-[10px] font-bold text-white backdrop-blur">
+                    <button type="button" onClick={() => photos.length && setLightbox(true)} className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-full bg-[#04101f]/70 px-3 py-1.5 text-[10px] font-bold text-white backdrop-blur">
                       <Images className="h-3.5 w-3.5" />
                       {photos.length ? `${formatNumber(photos.length)} عکس واقعی` : "عکسی منتشر نشده"}
                     </button>
-                    <span className="absolute bottom-3 right-3 rounded-full bg-night-950/75 px-3 py-1.5 text-[10px] font-bold text-cyan-200 backdrop-blur">
+                    <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-bold text-cyan-800 backdrop-blur">
                       {photos.length ? `تصویر ${formatNumber(photoIndex + 1)} از ${formatNumber(photos.length)}` : "بدون تصویر"}
                     </span>
                   </div>
@@ -406,18 +406,18 @@ export default function AccommodationDetailPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <ProviderBadge provider={offer.provider} />
                     <span className="chip">{offer.kind === "stay" ? categorizeStay(offer.typeLabel, offer.name).label || offer.typeLabel : offer.typeLabel}</span>
-                    {offer.stars ? <span className="chip !text-amber-200">{formatNumber(offer.stars)} ستاره</span> : null}
+                    {offer.stars ? <span className="chip !text-amber-700">{formatNumber(offer.stars)} ستاره</span> : null}
                   </div>
                   <h1 className="mt-3 text-2xl font-black leading-9 text-white">{offer.name}</h1>
                   <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-6 text-slate-400">
-                    <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-cyan-300" />
+                    <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-cyan-700" />
                     {offer.location}
                   </p>
 
                   <div className="mt-4 grid grid-cols-3 gap-2 text-center">
                     <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
                       <span className="block text-[10px] text-slate-500">امتیاز مسافران</span>
-                      <b className="mt-1 flex items-center justify-center gap-1 text-base font-black text-cyan-200">
+                      <b className="mt-1 flex items-center justify-center gap-1 text-base font-black text-cyan-700">
                         <Star className="h-3.5 w-3.5 fill-cyan-200" />
                         {formatScore(offer.rating)}
                       </b>
@@ -436,9 +436,9 @@ export default function AccommodationDetailPage() {
                     <span className="block text-[10px] text-slate-400">
                       قیمت کل {formatNumber(snapshot?.nights || 1)} شب · {roomLabel} · {PROVIDER_LABELS[offer.provider]}
                     </span>
-                    <b className="mt-1 block text-2xl font-black text-cyan-100">{formatToman(offer.priceTotalToman)}</b>
+                    <b className="mt-1 block text-2xl font-black text-cyan-800">{formatToman(offer.priceTotalToman)}</b>
                     <span className="mt-1 block text-[10px] text-slate-400">میانگین هر شب {formatToman(offer.pricePerNightToman)}</span>
-                    <span className="mt-2 block rounded-lg border border-cyan-300/20 bg-cyan-300/[0.08] px-2 py-1.5 text-[10px] leading-5 text-cyan-100">
+                    <span className="mt-2 block rounded-lg border border-cyan-300/20 bg-cyan-300/[0.08] px-2 py-1.5 text-[10px] leading-5 text-cyan-800">
                       {formatToman(offer.pricePerNightToman)} تومان هر شب ({roomLabel}) × {formatNumber(snapshot?.nights || 1)} شب = {formatToman(offer.priceTotalToman)}
                     </span>
                     <p className="mt-2 text-[10px] leading-5 text-slate-500">{offer.priceNote}</p>
@@ -460,7 +460,7 @@ export default function AccommodationDetailPage() {
                     </a>
                     <p className="text-[10px] leading-5 text-slate-500">{offer.bookingNote}</p>
                     {(saved || selectedId === offer.id) && (
-                      <Link href="/plan" className="flex items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-2.5 text-[11px] font-bold text-emerald-200">
+                      <Link href="/plan" className="flex items-center justify-center gap-2 rounded-xl border border-emerald-400/25 bg-emerald-400/10 px-4 py-2.5 text-[11px] font-bold text-emerald-700">
                         مشاهدهٔ برنامهٔ نهایی سفر
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
@@ -474,7 +474,7 @@ export default function AccommodationDetailPage() {
                 <section aria-label="مقایسهٔ منابع" className="glass mt-6 p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="flex items-center gap-2 text-base font-black text-white">
-                      <WalletCards className="h-5 w-5 text-cyan-300" />
+                      <WalletCards className="h-5 w-5 text-cyan-700" />
                       همین اقامتگاه در {formatNumber(group.offers.length)} منبع
                     </h2>
                     <span className="chip">{group.matchReason === "shared_inventory" ? "موجودی مشترک دو منبع" : "نام و موقعیت یکسان"}</span>
@@ -485,7 +485,7 @@ export default function AccommodationDetailPage() {
                       const isSelected = selectedId === alternative.id;
                       const status = providerStatusFor(alternative.provider);
                       return (
-                        <div key={alternative.id} className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row sm:items-center sm:justify-between ${isActive ? "border-cyan-300/40 bg-cyan-300/[0.07]" : "border-white/10 bg-white/[0.025]"}`}>
+                        <div key={alternative.id} className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row sm:items-center sm:justify-between ${isActive ? "border-cyan-500/40 bg-cyan-300/[0.07]" : "border-white/10 bg-white/[0.025]"}`}>
                           <div className="flex items-center gap-3">
                             <ProviderBadge provider={alternative.provider} />
                             <div>
@@ -496,7 +496,7 @@ export default function AccommodationDetailPage() {
                             </div>
                           </div>
                           <div className="flex flex-wrap items-center gap-3">
-                            <b className="text-sm font-black text-cyan-200">{formatToman(alternative.priceTotalToman)}</b>
+                            <b className="text-sm font-black text-cyan-700">{formatToman(alternative.priceTotalToman)}</b>
                             <a href={alternative.bookingUrl} target="_blank" rel="noreferrer noopener" className="btn-ghost !px-3 !py-2 text-[10px]">
                               خرید از {PROVIDER_LABELS[alternative.provider]}
                               <ExternalLink className="h-3 w-3" />
@@ -532,13 +532,13 @@ export default function AccommodationDetailPage() {
                 {/* Amenities */}
                 <section aria-label="امکانات" className="glass p-5">
                   <h2 className="flex items-center gap-2 text-base font-black text-white">
-                    <BadgeCheck className="h-5 w-5 text-cyan-300" />
+                    <BadgeCheck className="h-5 w-5 text-cyan-700" />
                     امکانات و ویژگی‌ها
                   </h2>
                   {checklist.length ? (
                     <div className="mt-4 flex flex-wrap gap-2">
                       {checklist.map((item) => (
-                        <span key={item} className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-bold text-emerald-200">
+                        <span key={item} className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 text-[10px] font-bold text-emerald-700">
                           {item}
                         </span>
                       ))}
@@ -563,7 +563,7 @@ export default function AccommodationDetailPage() {
                 {/* Location */}
                 <section aria-label="موقعیت و نقشه" className="glass p-5">
                   <h2 className="flex items-center gap-2 text-base font-black text-white">
-                    <MapPinned className="h-5 w-5 text-cyan-300" />
+                    <MapPinned className="h-5 w-5 text-cyan-700" />
                     موقعیت روی نقشه
                   </h2>
                   <p className="mt-2 text-[11px] leading-6 text-slate-400">{offer.location}</p>
@@ -603,10 +603,10 @@ export default function AccommodationDetailPage() {
               <section aria-label="اطراف این اقامتگاه" className="glass mt-6 p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="flex items-center gap-2 text-base font-black text-white">
-                    <Navigation className="h-5 w-5 text-cyan-300" />
+                    <Navigation className="h-5 w-5 text-cyan-700" />
                     اطراف این اقامتگاه
                   </h2>
-                  <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+                  <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">
                     {nearbyLoading ? "در حال محاسبهٔ فاصله…" : nearbyMeta?.engineLabel ? `فاصله و زمان رانندگی: ${nearbyMeta.engineLabel}` : "مکان‌های واقعی اطراف"}
                   </span>
                 </div>
@@ -645,12 +645,12 @@ export default function AccommodationDetailPage() {
               {/* Honest review note */}
               <section aria-label="نظرات مسافران" className="glass mt-6 p-5">
                 <h2 className="flex items-center gap-2 text-base font-black text-white">
-                  <Star className="h-5 w-5 text-amber-300" />
+                  <Star className="h-5 w-5 text-amber-600" />
                   امتیاز و نظرات مسافران
                 </h2>
                 <div className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr] sm:items-center">
                   <div className="rounded-2xl border border-amber-300/25 bg-amber-300/[0.07] px-6 py-4 text-center">
-                    <b className="block text-3xl font-black text-amber-200">{formatScore(offer.rating)}</b>
+                    <b className="block text-3xl font-black text-amber-700">{formatScore(offer.rating)}</b>
                     <span className="mt-1 block text-[10px] text-slate-400">{offer.reviewCount ? `از ${formatNumber(offer.reviewCount)} نظر` : "بدون نظر ثبت‌شده"}</span>
                   </div>
                   <p className="text-[11px] leading-7 text-slate-400">
@@ -681,18 +681,18 @@ export default function AccommodationDetailPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[80] flex items-center justify-center bg-night-950/95 p-4"
+              className="fixed inset-0 z-[80] flex items-center justify-center bg-[#04101f]/95 p-4"
               onClick={() => setLightbox(false)}
             >
               <button type="button" onClick={() => setLightbox(false)} aria-label="بستن گالری" className="absolute left-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white">
                 <X className="h-5 w-5" />
               </button>
-              <div className="relative aspect-[16/10] max-h-[85vh] w-full max-w-4xl overflow-hidden rounded-2xl bg-night-900" onClick={(event) => event.stopPropagation()}>
+              <div className="relative aspect-[16/10] max-h-[85vh] w-full max-w-4xl overflow-hidden rounded-2xl bg-slate-100" onClick={(event) => event.stopPropagation()}>
                 <AccommodationImage src={photos[photoIndex]} alt={`${offer?.name || ""} بزرگ`} />
                 {photos.length > 1 && (
                   <>
-                    <button type="button" onClick={() => movePhoto(-1)} aria-label="تصویر قبلی" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-night-950/70 text-white"><ChevronRight className="h-5 w-5" /></button>
-                    <button type="button" onClick={() => movePhoto(1)} aria-label="تصویر بعدی" className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-night-950/70 text-white"><ChevronLeft className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => movePhoto(-1)} aria-label="تصویر قبلی" className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-[#04101f]/60 text-white"><ChevronRight className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => movePhoto(1)} aria-label="تصویر بعدی" className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-[#04101f]/60 text-white"><ChevronLeft className="h-5 w-5" /></button>
                   </>
                 )}
               </div>

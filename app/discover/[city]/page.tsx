@@ -67,7 +67,7 @@ export default function DiscoverCityPage({ params }: PageProps) {
   return (
     <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />
         <div className="aurora">
           <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -90,7 +90,7 @@ export default function DiscoverCityPage({ params }: PageProps) {
             />
             <span className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent" />
             <div className="absolute bottom-3 right-4 left-4">
-              <span className="chip border-cyan-400/25 bg-cyan-400/15 !text-cyan-100">
+              <span className="chip border-cyan-500/30 bg-cyan-400/15 !text-cyan-800">
                 <Sparkles className="h-3 w-3" />
                 {city.province}
               </span>
@@ -100,21 +100,21 @@ export default function DiscoverCityPage({ params }: PageProps) {
           </div>
 
           <div className="grid gap-2 p-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-white/10 bg-slate-950/30 p-2.5">
+            <div className="rounded-xl border border-white/10 bg-slate-50 p-2.5">
               <span className="flex items-center gap-1 text-[10.5px] text-slate-500">
-                <CalendarDays className="h-3 w-3 text-cyan-300" /> بهترین فصل
+                <CalendarDays className="h-3 w-3 text-cyan-700" /> بهترین فصل
               </span>
               <b className="mt-0.5 block text-[11px] font-black text-white">{city.bestSeason}</b>
             </div>
-            <div className="rounded-xl border border-white/10 bg-slate-950/30 p-2.5">
+            <div className="rounded-xl border border-white/10 bg-slate-50 p-2.5">
               <span className="flex items-center gap-1 text-[10.5px] text-slate-500">
-                <Compass className="h-3 w-3 text-cyan-300" /> چند روز کافی است
+                <Compass className="h-3 w-3 text-cyan-700" /> چند روز کافی است
               </span>
               <b className="mt-0.5 block text-[11px] font-black text-white">{fa(city.suggestedDays)} روز</b>
             </div>
-            <div className="rounded-xl border border-white/10 bg-slate-950/30 p-2.5">
+            <div className="rounded-xl border border-white/10 bg-slate-50 p-2.5">
               <span className="flex items-center gap-1 text-[10.5px] text-slate-500">
-                <Users className="h-3 w-3 text-cyan-300" /> مناسب برای
+                <Users className="h-3 w-3 text-cyan-700" /> مناسب برای
               </span>
               <b className="mt-0.5 block text-[11px] font-black text-white">{city.bestFor.join(" · ")}</b>
             </div>

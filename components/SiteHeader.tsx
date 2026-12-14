@@ -2,9 +2,11 @@
 
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Compass, Home, Sparkles } from "lucide-react";
 import ThemeToggle from "@/components/ThemeToggle";
 import OriginSwitch from "@/components/OriginSwitch";
+import BrandMark from "@/components/BrandMark";
 
 type Props = {
   /** Extra buttons for the page (they sit next to the theme switch). */
@@ -16,48 +18,71 @@ type Props = {
 /**
  * The same top bar on every page.
  *
- * Two things are always reachable from here — «صفحه اصلی» and the theme switch —
- * so a traveller can never get stuck in the middle of the flow.
+ * Three things are always reachable from here — the logo (home), the start of
+ * the flow, and the theme — so a traveller can never get stuck.
  *
  * The shortcuts are `next/link`, not plain anchors: an anchor throws the whole
- * app away and downloads it again (measured: the full trip status, the header and
- * the page had to be rebuilt on every tap), while `Link` keeps the shell and
- * fetches only the screen that changed. It is also what makes «داخل سایت قدم زدی»
- * a real, observable event rather than a page load that looks exactly like F5.
+ * app away and downloads it again, while `Link` keeps the shell and fetches only
+ * the screen that changed.
  */
 export default function SiteHeader({ actions, minimal = false }: Props) {
-  return (
-    <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-      <Link href="/" className="group flex items-center gap-2.5" aria-label="سفرینو — صفحه اصلی">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-cyan-400 via-sky-500 to-teal-500 text-white shadow-glow transition group-hover:scale-105">
-          <Compass className="h-5 w-5" strokeWidth={2.4} />
-        </span>
-        <span className="flex flex-col leading-none">
-          <b className="text-base font-black text-white">سفرینو</b>
-          <small className="text-[10px] tracking-[0.28em] text-cyan-200/70">SAFARINO</small>
-        </span>
-      </Link>
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <OriginSwitch />
-        {!minimal ? (
-          <>
-            <Link href="/discover" className="btn-ghost !px-2.5 !py-2 text-[11px]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">کشف مقصد</span>
+  return (
+    <header className="sticky top-0 z-50 border-b border-slate-900/[0.06] bg-white/80 backdrop-blur-xl supports-[backdrop-filter]:bg-white/65">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-5">
+        <div className="flex items-center gap-3">
+          <Link href="/" className="group flex items-center gap-2" aria-label="سفرینو — صفحهٔ اصلی">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-white ring-1 ring-slate-900/[0.06] transition group-hover:ring-cyan-500/30">
+              <BrandMark size={26} priority />
+            </span>
+            <span className="flex flex-col leading-none">
+              <b className="text-[17px] font-black tracking-tight text-cyan-700">
+                سفری<span className="text-teal-500">نو</span>
+              </b>
+              <small className="mt-0.5 hidden text-[9px] font-bold tracking-[0.2em] text-slate-400 sm:block">
+                PLAN · GO · EXPERIENCE
+              </small>
+            </span>
+          </Link>
+
+          {!minimal ? (
+            <nav aria-label="بخش‌های اصلی" className="ms-2 hidden items-center gap-0.5 md:flex">
+              <Link
+                href="/start"
+                className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[12px] font-bold text-slate-600 transition hover:bg-cyan-50 hover:text-cyan-700"
+              >
+                <Compass className="h-4 w-4" strokeWidth={2.2} />
+                برنامه‌ریزی
+              </Link>
+              <Link
+                href="/discover"
+                className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-[12px] font-bold text-slate-600 transition hover:bg-cyan-50 hover:text-cyan-700"
+              >
+                <Sparkles className="h-4 w-4" strokeWidth={2.2} />
+                کشف مقصد
+              </Link>
+            </nav>
+          ) : null}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <div className="hidden sm:block">
+            <OriginSwitch />
+          </div>
+          {actions}
+          {!isHome ? (
+            <Link
+              href="/"
+              className="grid h-9 w-9 place-items-center rounded-xl border border-slate-900/10 bg-white text-slate-500 transition hover:border-cyan-500/40 hover:text-cyan-700"
+              aria-label="بازگشت به صفحهٔ اصلی"
+            >
+              <Home className="h-4 w-4" />
             </Link>
-            <Link href="/start" className="btn-ghost !px-2.5 !py-2 text-[11px]">
-              <Compass className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">شروع برنامه‌ریزی</span>
-            </Link>
-          </>
-        ) : null}
-        {actions}
-        <Link href="/" className="btn-ghost !px-2.5 !py-2 text-[11px]" aria-label="بازگشت به صفحهٔ اصلی">
-          <Home className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">صفحهٔ اصلی</span>
-        </Link>
-        <ThemeToggle />
+          ) : null}
+          <ThemeToggle compact />
+        </div>
       </div>
     </header>
   );

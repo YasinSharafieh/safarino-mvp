@@ -212,7 +212,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
                 className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10.5px] font-bold ${
                   chip.tone === "ok"
                     ? "border-white/10 bg-white/[0.04] text-slate-200"
-                    : "border-amber-300/25 bg-amber-300/[0.06] text-amber-100"
+                    : "border-amber-300/25 bg-amber-300/[0.06] text-amber-700"
                 }`}
               >
                 <Icon className="h-2.5 w-2.5 shrink-0 opacity-70" />
@@ -225,7 +225,7 @@ export default function TripStatus({ className = "" }: { className?: string }) {
           {/* How far along the five steps are — dots, not a number to decode. */}
           <span
             className={`flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] text-slate-300 ${
-              isHome ? "border-cyan-300/25 bg-cyan-300/[0.08] text-cyan-100" : "border-white/10 bg-black/20"
+              isHome ? "border-cyan-300/25 bg-cyan-300/[0.08] text-cyan-800" : "border-white/10 bg-black/20"
             }`}
             title={status.progressLabel}
           >
@@ -243,9 +243,9 @@ export default function TripStatus({ className = "" }: { className?: string }) {
         {/* One next step, with the reason it is next. */}
         <div className="mt-1.5 flex flex-wrap items-center gap-2 rounded-xl border border-cyan-300/20 bg-cyan-300/[0.06] px-2.5 py-1.5">
           {status.next.id === "book" ? (
-            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
           ) : (
-            <CircleAlert className="h-3.5 w-3.5 shrink-0 text-cyan-200" />
+            <CircleAlert className="h-3.5 w-3.5 shrink-0 text-cyan-700" />
           )}
           <span className="min-w-0 flex-1">
             <b className="block text-[10px] font-black text-white">{status.next.title}</b>

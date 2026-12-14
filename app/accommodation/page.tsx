@@ -803,7 +803,7 @@ export default function AccommodationPage() {
       <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 pb-32 pt-6 sm:px-6 lg:px-8">
       <SnapshotKeeper />
         <div className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
           <div className="absolute inset-0 grid-lines opacity-60" />
           <div className="aurora">
             <span className="-top-24 right-[8%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -829,9 +829,9 @@ export default function AccommodationPage() {
             <div className="relative">
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                 <div>
-                  <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200"><Sparkles className="h-3.5 w-3.5" />جستجوی زنده و مقایسه در ۶ منبع اقامت</span>
+                  <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700"><Sparkles className="h-3.5 w-3.5" />جستجوی زنده و مقایسه در ۶ منبع اقامت</span>
                   <h1 className="mt-4 text-2xl font-black leading-tight text-white sm:text-4xl">جایی برای <span className="gradient-text">استراحت و خاطره‌سازی</span></h1>
-                  <p className="mt-3 flex flex-wrap items-center gap-2 text-xs leading-6 text-slate-400"><MapPin className="h-4 w-4 text-cyan-300" />مقصد: {city || travelData.destination || "انتخاب نشده"}{nights > 0 && ` · اقامت ${formatNumber(nights)} شب`} · {formatNumber(travelData.travelers + travelData.children + travelData.infants)} مسافر</p>
+                  <p className="mt-3 flex flex-wrap items-center gap-2 text-xs leading-6 text-slate-400"><MapPin className="h-4 w-4 text-cyan-700" />مقصد: {city || travelData.destination || "انتخاب نشده"}{nights > 0 && ` · اقامت ${formatNumber(nights)} شب`} · {formatNumber(travelData.travelers + travelData.children + travelData.infants)} مسافر</p>
                 </div>
                 <div className="w-full lg:max-w-sm">
                   <TripReminders compact className="mb-3" />
@@ -847,10 +847,10 @@ export default function AccommodationPage() {
                 </div>
               </div>
 
-              <div className="mt-7 rounded-2xl border border-white/10 bg-night-900/50 p-4 sm:p-5">
+              <div className="mt-7 rounded-2xl border border-slate-900/[0.07] bg-white p-4 shadow-card sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-xs font-bold text-white"><WalletCards className="h-4 w-4 text-turquoise-300" />چقدر از بودجه برنامه‌ریزی شده</span>
-                  <span className={`text-xs font-black ${remainingBudget < 0 ? "text-rose-300" : "text-emerald-300"}`}>{formatNumber(budgetPercent)}٪ از بودجه</span>
+                  <span className="flex items-center gap-2 text-xs font-bold text-white"><WalletCards className="h-4 w-4 text-turquoise-700" />چقدر از بودجه برنامه‌ریزی شده</span>
+                  <span className={`text-xs font-black ${remainingBudget < 0 ? "text-rose-600" : "text-emerald-600"}`}>{formatNumber(budgetPercent)}٪ از بودجه</span>
                 </div>
                 <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-label="سهم هزینه‌های برنامه‌ریزی‌شده از بودجهٔ کل" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(budgetPercent, 100)}>
                   <motion.div className={`h-full rounded-full ${remainingBudget < 0 ? "bg-rose-500" : "bg-emerald-400"}`} animate={{ width: `${Math.min(budgetPercent, 100)}%` }} />
@@ -863,8 +863,8 @@ export default function AccommodationPage() {
                         key={issue.title}
                         className={`rounded-xl border px-3 py-2 text-[10px] leading-6 ${
                           issue.tone === "problem"
-                            ? "border-rose-400/30 bg-rose-400/[0.08] text-rose-100"
-                            : "border-amber-300/25 bg-amber-300/[0.07] text-amber-100"
+                            ? "border-rose-400/30 bg-rose-400/[0.08] text-rose-700"
+                            : "border-amber-300/25 bg-amber-300/[0.07] text-amber-700"
                         }`}
                       >
                         <b className="block text-[10.5px] font-black">{issue.title}</b>
@@ -879,24 +879,24 @@ export default function AccommodationPage() {
                   <BudgetGauge gauge={gauge} title="کیلومترشمار بودجهٔ سفر" />
                 </div>
                 {robin ? (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-fuchsia-400/25 bg-fuchsia-400/[0.07] px-3 py-2">
-                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-fuchsia-400/15"><Users className="h-3.5 w-3.5 text-fuchsia-200" aria-hidden /></span>
-                    <p className="min-w-0 flex-1 text-[10px] leading-6 text-fuchsia-100">{robin.text}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2 rounded-xl border border-teal-500/25 bg-teal-50/70 px-3 py-2">
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-teal-50"><Users className="h-3.5 w-3.5 text-teal-700" aria-hidden /></span>
+                    <p className="min-w-0 flex-1 text-[10px] leading-6 text-teal-800">{robin.text}</p>
                     <button
                       type="button"
                       onClick={applyRobin}
-                      className="rounded-full border border-fuchsia-300/40 bg-fuchsia-300/15 px-2.5 py-1 text-[10.5px] font-bold text-fuchsia-100 transition hover:bg-fuchsia-300/25"
+                      className="rounded-full border border-teal-500/40 bg-teal-100 px-2.5 py-1 text-[10.5px] font-bold text-teal-800 transition hover:bg-teal-100"
                     >
                       همین را انتخاب کن
                     </button>
                   </div>
                 ) : null}
                 <p className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-[10.5px] leading-6 text-slate-300">
-                  بودجهٔ سفر که خودت گفتی <b className="text-cyan-200">{formatToman(totalBudget)}</b> است؛
-                  بعد از بلیت، غذا و خرج روزانه، <b className={stayBudget.remaining > 0 ? "text-emerald-300" : "text-rose-300"}>{formatToman(Math.max(0, stayBudget.remaining))}</b> برای اقامت مانده
+                  بودجهٔ سفر که خودت گفتی <b className="text-cyan-700">{formatToman(totalBudget)}</b> است؛
+                  بعد از بلیت، غذا و خرج روزانه، <b className={stayBudget.remaining > 0 ? "text-emerald-600" : "text-rose-600"}>{formatToman(Math.max(0, stayBudget.remaining))}</b> برای اقامت مانده
                   (پول غذا {formatToman(stayBudget.food)} برای {formatNumber(stayBudget.travellers)} نفر و {formatNumber(stayBudget.days)} روز با نرخ {formatToman(1_000_000)} هر نفر هر روز).
                 </p>
-                {remainingBudget < 0 && <p className="mt-3 flex items-center gap-2 text-[11px] text-rose-300"><CircleAlert className="h-4 w-4 shrink-0" />هزینه‌ها از بودجه بیشتر شده؛ اقامت اقتصادی‌تری انتخاب کنید یا بودجه را افزایش دهید.</p>}
+                {remainingBudget < 0 && <p className="mt-3 flex items-center gap-2 text-[11px] text-rose-600"><CircleAlert className="h-4 w-4 shrink-0" />هزینه‌ها از بودجه بیشتر شده؛ اقامت اقتصادی‌تری انتخاب کنید یا بودجه را افزایش دهید.</p>}
               </div>
             </div>
           </motion.section>
@@ -947,7 +947,7 @@ export default function AccommodationPage() {
           <AnimatePresence mode="wait">
             {choice === "reserved" || choice === "skipped" ? (
               <motion.section key={choice} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} className="glass mx-auto mt-8 max-w-3xl p-8 text-center sm:p-12">
-                <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-300"><Check className="h-7 w-7" /></span>
+                <span className="mx-auto grid h-16 w-16 place-items-center rounded-3xl border border-emerald-400/20 bg-emerald-400/10 text-emerald-600"><Check className="h-7 w-7" /></span>
                 <h2 className="mt-5 text-2xl font-black text-white">{choice === "reserved" ? "اقامتگاهت آماده است" : "این سفر بدون رزرو اقامتگاه ادامه دارد"}</h2>
                 <p className="mx-auto mt-3 max-w-lg text-sm leading-8 text-slate-400">هزینهٔ اقامت صفر ثبت شد و هزینهٔ حمل‌ونقل همچنان در بودجه لحاظ می‌شود. این تصمیم هنگام بازگشت به مراحل قبل حفظ خواهد شد.</p>
                 <button type="button" onClick={returnToSearch} className="btn-ghost mt-6 !py-2.5 text-xs">جستجوی اقامتگاه</button>
@@ -965,7 +965,7 @@ export default function AccommodationPage() {
 
                   <div className="relative z-40 mt-5 grid gap-5 lg:grid-cols-[1.25fr_1fr]">
                     <div className="glass-soft p-4">
-                      <label className="block"><span className="mb-2 block text-xs font-bold text-slate-300">مقصد اقامت</span><span className="flex min-h-14 items-center gap-2 rounded-2xl border border-white/10 bg-night-800/90 px-3 focus-within:border-cyan-300/50"><MapPin className="h-4 w-4 text-cyan-300" /><input value={city} onChange={(event) => changeCity(event.target.value)} list="accommodation-cities" placeholder="مثلاً مشهد، ماسوله یا رامسر" className="min-w-0 flex-1 bg-transparent text-sm font-bold text-white outline-none placeholder:text-slate-500" /></span></label>
+                      <label className="block"><span className="mb-2 block text-xs font-bold text-slate-300">مقصد اقامت</span><span className="flex min-h-14 items-center gap-2 rounded-2xl border border-slate-900/10 bg-white px-3 focus-within:border-cyan-500/60 focus-within:ring-2 focus-within:ring-cyan-500/15"><MapPin className="h-4 w-4 text-cyan-700" /><input value={city} onChange={(event) => changeCity(event.target.value)} list="accommodation-cities" placeholder="مثلاً مشهد، ماسوله یا رامسر" className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-900 outline-none placeholder:text-slate-400" /></span></label>
                       <datalist id="accommodation-cities">{IRANIAN_CITIES.map((item) => <option key={item.code} value={item.name}>{item.englishName || item.code}</option>)}</datalist>
                       <p className="mt-2 text-[10px] leading-5 text-slate-500">برای ویلا و بوم‌گردی می‌توانی نام روستا یا شهرهای نزدیک را هم بنویسی.</p>
                     </div>
@@ -987,7 +987,7 @@ export default function AccommodationPage() {
                   </div>
 
                   <button type="button" onClick={() => searchAccommodation()} disabled={loading || !isHydrated} className="btn-primary mt-5 w-full disabled:cursor-wait disabled:opacity-60">{loading ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}{loading ? "در حال دریافت قیمت‌های واقعی…" : `جستجوی ${kind === "hotel" ? "هتل" : "ویلا و اقامتگاه"}`}</button>
-                  {error && <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-rose-400/15 bg-rose-400/5 p-3 text-xs leading-6 text-rose-200"><CircleAlert className="mt-1 h-4 w-4 shrink-0" />{error}</p>}
+                  {error && <p role="alert" className="mt-4 flex items-start gap-2 rounded-xl border border-rose-400/15 bg-rose-400/5 p-3 text-xs leading-6 text-rose-700"><CircleAlert className="mt-1 h-4 w-4 shrink-0" />{error}</p>}
                 </section>
 
                 {providerStatuses.length > 0 && (
@@ -999,7 +999,7 @@ export default function AccommodationPage() {
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
                       {providerStatuses.map((status) => (
                         <div key={status.provider} title={status.message || status.label} className={`rounded-xl border p-2.5 ${status.status === "ok" ? "border-emerald-400/15 bg-emerald-400/[0.045]" : status.status === "unavailable" ? "border-rose-400/15 bg-rose-400/[0.04]" : "border-white/10 bg-white/[0.025]"}`}>
-                          <div className="flex items-center justify-between gap-1"><ProviderBadge provider={status.provider} /><span className={`text-[10px] font-bold ${status.status === "ok" ? "text-emerald-300" : status.status === "unavailable" ? "text-rose-300" : "text-slate-500"}`}>{status.status === "ok" ? `${formatNumber(status.count)} نتیجه` : status.status === "empty" ? "بدون نتیجه" : status.status === "not_supported" ? "نوع دیگر" : "در دسترس نیست"}</span></div>
+                          <div className="flex items-center justify-between gap-1"><ProviderBadge provider={status.provider} /><span className={`text-[10px] font-bold ${status.status === "ok" ? "text-emerald-600" : status.status === "unavailable" ? "text-rose-600" : "text-slate-500"}`}>{status.status === "ok" ? `${formatNumber(status.count)} نتیجه` : status.status === "empty" ? "بدون نتیجه" : status.status === "not_supported" ? "نوع دیگر" : "در دسترس نیست"}</span></div>
                           {status.message && <p className="mt-2 text-[10px] leading-4 text-slate-500">{status.message}</p>}
                         </div>
                       ))}
@@ -1009,16 +1009,16 @@ export default function AccommodationPage() {
 
                 {selected && (
                   <section className="glass mt-6 flex flex-col gap-4 border-emerald-400/25 p-5 sm:flex-row sm:items-center sm:justify-between">
-                    <div><span className="flex items-center gap-2 text-xs font-bold text-emerald-300"><Check className="h-4 w-4" />اقامتگاه در برنامهٔ سفر ذخیره شده</span><div className="mt-3 flex flex-wrap items-center gap-2"><h3 className="text-lg font-black text-white">{String(selected.name)}</h3>{typeof selected.provider === "string" && <ProviderBadge provider={selected.provider as AccommodationOffer["provider"]} />}</div><p className="mt-1 text-[11px] text-slate-400">{formatNumber(Number(selected.nights) || 0)} شب · {formatToman(Number(selected.cost) || 0)}</p></div>
+                    <div><span className="flex items-center gap-2 text-xs font-bold text-emerald-600"><Check className="h-4 w-4" />اقامتگاه در برنامهٔ سفر ذخیره شده</span><div className="mt-3 flex flex-wrap items-center gap-2"><h3 className="text-lg font-black text-white">{String(selected.name)}</h3>{typeof selected.provider === "string" && <ProviderBadge provider={selected.provider as AccommodationOffer["provider"]} />}</div><p className="mt-1 text-[11px] text-slate-400">{formatNumber(Number(selected.nights) || 0)} شب · {formatToman(Number(selected.cost) || 0)}</p></div>
                     <div className="flex flex-wrap gap-2"><a href={String(selected.bookingUrl || "#")} target="_blank" rel="noreferrer noopener" className="btn-ghost !py-2.5 text-xs">مشاهده و رزرو<ExternalLink className="h-3.5 w-3.5" /></a><button type="button" onClick={clearSelection} className="btn-ghost !py-2.5 text-xs">لغو انتخاب</button></div>
                   </section>
                 )}
 
                 <div className="mt-8 grid items-start gap-6 lg:grid-cols-[280px_1fr]">
                   <aside className="glass p-5 lg:sticky lg:top-5">
-                    <div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-black text-white"><SlidersHorizontal className="h-5 w-5 text-cyan-300" />فیلترها</h2><button type="button" onClick={resetFilters} className="text-[10px] text-slate-500 hover:text-cyan-300">پاک‌کردن</button></div>
-                    <label className="mt-6 block border-b border-white/5 pb-6"><span className="flex items-center justify-between gap-2 text-xs font-bold text-slate-300"><span>حداکثر قیمت کل</span><b className="text-cyan-200">{formatCompact(maxTotalPrice)}</b></span><input dir="ltr" type="range" min="1000000" max="100000000" step="1000000" value={maxTotalPrice} onChange={(event) => setMaxTotalPrice(Number(event.target.value))} className="mt-4 w-full accent-cyan-400" aria-label="حداکثر قیمت کل اقامت" /></label>
-                    <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-cyan-400/10 bg-cyan-400/5 p-3"><input type="checkbox" checked={budgetOnly} onChange={(event) => setBudgetOnly(event.target.checked)} className="mt-1 h-4 w-4 accent-cyan-400" /><span><b className="block text-[11px] text-cyan-100">فقط داخل بودجهٔ باقی‌مانده</b><small className="mt-1 block text-[10px] leading-5 text-slate-500">سقف: {formatToman(Math.max(0, beforeAccommodation))}</small></span></label>
+                    <div className="flex items-center justify-between gap-3"><h2 className="flex items-center gap-2 text-base font-black text-white"><SlidersHorizontal className="h-5 w-5 text-cyan-700" />فیلترها</h2><button type="button" onClick={resetFilters} className="text-[10px] text-slate-500 hover:text-cyan-700">پاک‌کردن</button></div>
+                    <label className="mt-6 block border-b border-white/5 pb-6"><span className="flex items-center justify-between gap-2 text-xs font-bold text-slate-300"><span>حداکثر قیمت کل</span><b className="text-cyan-700">{formatCompact(maxTotalPrice)}</b></span><input dir="ltr" type="range" min="1000000" max="100000000" step="1000000" value={maxTotalPrice} onChange={(event) => setMaxTotalPrice(Number(event.target.value))} className="mt-4 w-full accent-cyan-400" aria-label="حداکثر قیمت کل اقامت" /></label>
+                    <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-cyan-400/10 bg-cyan-400/5 p-3"><input type="checkbox" checked={budgetOnly} onChange={(event) => setBudgetOnly(event.target.checked)} className="mt-1 h-4 w-4 accent-cyan-400" /><span><b className="block text-[11px] text-cyan-800">فقط داخل بودجهٔ باقی‌مانده</b><small className="mt-1 block text-[10px] leading-5 text-slate-500">سقف: {formatToman(Math.max(0, beforeAccommodation))}</small></span></label>
                     <FilterSelect label="حداقل امتیاز مسافران" value={String(minRating)} onChange={(next) => setMinRating(Number(next))} options={[{ value: "0", label: "همه امتیازها" }, { value: "3", label: "۳ به بالا" }, { value: "4", label: "۴ به بالا" }, { value: "4.5", label: "۴٫۵ به بالا" }]} />
                     {kind === "hotel" ? <>
                       <FilterSelect label="حداقل ستاره هتل" value={String(minStars)} onChange={(next) => setMinStars(Number(next))} options={[{ value: "0", label: "همه هتل‌ها" }, ...[2, 3, 4, 5].map((value) => ({ value: String(value), label: `${formatNumber(value)} ستاره به بالا` }))]} />
@@ -1041,7 +1041,7 @@ export default function AccommodationPage() {
                   <section>
                     <div className="glass mb-5 flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
                       <div className="relative flex-1">
-                        <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-cyan-300/70" />
+                        <Search className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-cyan-700/70" />
                         <input
                           type="search"
                           value={nameQuery}
@@ -1060,10 +1060,10 @@ export default function AccommodationPage() {
                     <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black text-white">اقامتگاه‌های واقعی {resolvedCity || city}</h2><p className="mt-1 text-xs text-slate-500">{groups.length ? `${formatNumber(filteredGroups.length)} اقامتگاه از ${formatNumber(groups.length)} نتیجهٔ یکتا · ${formatNumber(offerCount)} پیشنهاد منابع${found > offerCount ? ` · ${formatNumber(found)} مورد اعلام‌شده در منابع` : ""}` : "قیمت‌ها همین حالا از منابع زنده خوانده می‌شود"}</p></div>{fetchedAt && <span
                       className={`chip ${
                         freshness?.stale
-                          ? "border-rose-400/25 bg-rose-400/10 !text-rose-100"
+                          ? "border-rose-400/25 bg-rose-400/10 !text-rose-700"
                           : freshness?.ageing
-                            ? "border-amber-400/25 bg-amber-400/10 !text-amber-100"
-                            : "border-emerald-400/20 bg-emerald-400/10 !text-emerald-200"
+                            ? "border-amber-400/25 bg-amber-400/10 !text-amber-700"
+                            : "border-emerald-400/20 bg-emerald-400/10 !text-emerald-700"
                       }`}
                       title={freshness?.stale ? "این یک نسخهٔ ذخیره‌شده است، نه پاسخ همین لحظه." : "زمان دریافت این قیمت‌ها"}
                     >
@@ -1072,19 +1072,19 @@ export default function AccommodationPage() {
                       {fromSavedCopy && !freshness ? " · از نسخهٔ ذخیره‌شده" : ""}
                     </span>}
                     {fetchedAt && (fromSavedCopy || freshness?.ageing || freshness?.stale) && (
-                      <button type="button" onClick={() => searchAccommodation(true)} disabled={loading} className="text-[10px] font-bold text-cyan-300 underline decoration-dotted underline-offset-4 hover:text-cyan-200 disabled:opacity-50">
+                      <button type="button" onClick={() => searchAccommodation(true)} disabled={loading} className="text-[10px] font-bold text-cyan-700 underline decoration-dotted underline-offset-4 hover:text-cyan-700 disabled:opacity-50">
                         {loading ? "در حال دریافت…" : "دریافت قیمت تازه از منابع"}
                       </button>
                     )}
                     </div>
 
                     {selectionMissing && selected ? (
-                      <p className="mb-4 rounded-2xl border border-cyan-300/25 bg-cyan-300/[0.07] px-4 py-3 text-[11px] leading-6 text-cyan-100">
+                      <p className="mb-4 rounded-2xl border border-cyan-300/25 bg-cyan-300/[0.07] px-4 py-3 text-[11px] leading-6 text-cyan-800">
                         <b className="font-black">«{String(selected.name || "")}»</b> هنوز برای این سفر انتخاب شده است، ولی در این جست‌وجو نیامد — منبع آن را برای این تاریخ در فهرستش نگذاشته. انتخاب تو را عوض نکردم؛ اگر می‌خواهی اتاق دیگری بگیری، یکی از کارت‌های زیر را انتخاب کن.
                       </p>
                     ) : null}
                     {fallbackNote ? (
-                      <p className="mb-4 rounded-2xl border border-amber-300/25 bg-amber-300/[0.07] px-4 py-3 text-[11px] leading-6 text-amber-100">
+                      <p className="mb-4 rounded-2xl border border-amber-300/25 bg-amber-300/[0.07] px-4 py-3 text-[11px] leading-6 text-amber-700">
                         {fallbackNote}
                       </p>
                     ) : null}
@@ -1092,7 +1092,7 @@ export default function AccommodationPage() {
                       <div className={`mb-5 rounded-2xl border p-4 ${recommendation.fits ? "border-emerald-400/25 bg-emerald-400/[0.06]" : "border-turquoise-400/30 bg-turquoise-400/[0.06]"}`}>
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="min-w-[14rem] flex-1">
-                            <p className="flex items-center gap-2 text-xs font-black text-white"><Sparkles className="h-4 w-4 text-emerald-300" />پیشنهاد هوش مصنوعی برای اقامت</p>
+                            <p className="flex items-center gap-2 text-xs font-black text-white"><Sparkles className="h-4 w-4 text-emerald-600" />پیشنهاد سفرینو برای اقامت</p>
                             <p className="mt-2 text-[11px] leading-6 text-slate-300">
                               {recommendation.reason} بعد از حمل‌ونقل، حدود {formatToman(Math.max(0, stayBudget.remaining))} از بودجه برای اقامت مانده است؛ غذا و خرج روزانه از این عدد جدا حساب شده.
                             </p>
@@ -1107,7 +1107,7 @@ export default function AccommodationPage() {
                                 type="button"
                                 onClick={() => selectOffer(suggested)}
                                 aria-pressed={already}
-                                className={`shrink-0 rounded-xl px-3 py-2 text-[10.5px] font-extrabold transition ${already ? "bg-emerald-300 text-slate-950" : "border border-emerald-300/40 bg-emerald-400/15 text-emerald-100 hover:bg-emerald-400/25"}`}
+                                className={`shrink-0 rounded-xl px-3 py-2 text-[10.5px] font-extrabold transition ${already ? "bg-emerald-300 text-slate-950" : "border border-emerald-300/40 bg-emerald-400/15 text-emerald-700 hover:bg-emerald-400/25"}`}
                               >
                                 {already ? "انتخاب شد" : "همین اقامتگاه را انتخاب کن"}
                               </button>
@@ -1131,7 +1131,7 @@ export default function AccommodationPage() {
                               <button
                                 type="button"
                                 onClick={() => setVisibleCount((count) => count + 12)}
-                                className="rounded-xl border border-cyan-300/40 bg-cyan-400/15 px-4 py-2 text-[11px] font-extrabold text-cyan-100 transition hover:bg-cyan-400/25"
+                                className="rounded-xl border border-cyan-500/40 bg-cyan-400/15 px-4 py-2 text-[11px] font-extrabold text-cyan-800 transition hover:bg-cyan-400/25"
                               >
                                 ۱۲ اقامتگاه بعدی
                               </button>
@@ -1146,7 +1146,7 @@ export default function AccommodationPage() {
                           </div>
                         ) : null}
                       </motion.div>
-                    ) : groups.length ? <div className="glass p-10 text-center"><SlidersHorizontal className="mx-auto h-8 w-8 text-slate-600" /><h3 className="mt-4 text-lg font-black text-white">اقامتگاهی با این فیلترها پیدا نشد</h3><p className="mt-2 text-xs text-slate-500">سقف قیمت یا فیلتر امتیاز را تغییر بده.</p><button type="button" onClick={resetFilters} className="btn-ghost mt-5 !py-2.5 text-xs"><RotateCcw className="h-4 w-4" />پاک‌کردن فیلترها</button></div> : !loading && fetchedAt && !error ? <div className="glass p-10 text-center"><Building2 className="mx-auto h-8 w-8 text-slate-600" /><h3 className="mt-4 text-lg font-black text-white">برای این تاریخ و مسافران گزینه‌ای با قیمت پیدا نشد</h3><p className="mt-2 text-xs leading-6 text-slate-500">تاریخ، نوع اقامت یا مقصد نزدیک را تغییر بده؛ سفرینو قیمت جایگزین نمی‌سازد.</p></div> : <div className="glass p-10 text-center"><BedDouble className="mx-auto h-10 w-10 text-cyan-300/50" /><h3 className="mt-4 text-lg font-black text-white">هتل، ویلا یا سوئیت واقعی پیدا کن</h3><p className="mx-auto mt-2 max-w-md text-xs leading-7 text-slate-500">مقصد و تاریخ از مراحل قبل آمده است؛ قیمت‌ها به‌صورت خودکار از منابع زنده خوانده می‌شود.</p></div>}
+                    ) : groups.length ? <div className="glass p-10 text-center"><SlidersHorizontal className="mx-auto h-8 w-8 text-slate-600" /><h3 className="mt-4 text-lg font-black text-white">اقامتگاهی با این فیلترها پیدا نشد</h3><p className="mt-2 text-xs text-slate-500">سقف قیمت یا فیلتر امتیاز را تغییر بده.</p><button type="button" onClick={resetFilters} className="btn-ghost mt-5 !py-2.5 text-xs"><RotateCcw className="h-4 w-4" />پاک‌کردن فیلترها</button></div> : !loading && fetchedAt && !error ? <div className="glass p-10 text-center"><Building2 className="mx-auto h-8 w-8 text-slate-600" /><h3 className="mt-4 text-lg font-black text-white">برای این تاریخ و مسافران گزینه‌ای با قیمت پیدا نشد</h3><p className="mt-2 text-xs leading-6 text-slate-500">تاریخ، نوع اقامت یا مقصد نزدیک را تغییر بده؛ سفرینو قیمت جایگزین نمی‌سازد.</p></div> : <div className="glass p-10 text-center"><BedDouble className="mx-auto h-10 w-10 text-cyan-700/50" /><h3 className="mt-4 text-lg font-black text-white">هتل، ویلا یا سوئیت واقعی پیدا کن</h3><p className="mx-auto mt-2 max-w-md text-xs leading-7 text-slate-500">مقصد و تاریخ از مراحل قبل آمده است؛ قیمت‌ها به‌صورت خودکار از منابع زنده خوانده می‌شود.</p></div>}
                   </section>
                 </div>
               </motion.div>

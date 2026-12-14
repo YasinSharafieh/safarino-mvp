@@ -188,15 +188,15 @@ export default function VoiceTripButton({
   const remaining = trip ? trip.missing.filter((field) => field !== "مبدأ") : [];
 
   return (
-    <div className={hero ? "glass relative overflow-hidden p-5 sm:p-6" : "rounded-2xl border border-white/10 bg-slate-950/30 p-3"}>
+    <div className={hero ? "glass relative overflow-hidden p-5 sm:p-6" : "rounded-2xl border border-white/10 bg-slate-50 p-3"}>
       {hero ? (
-        <span className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-violet-500/20 blur-3xl" />
+        <span className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-cyan-700/20 blur-3xl" />
       ) : null}
 
       <div className="relative flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <b className={`flex items-center gap-1.5 font-black text-white ${hero ? "text-base" : "text-[11px]"}`}>
-            <Sparkles className="h-4 w-4 text-violet-300" />
+            <Sparkles className="h-4 w-4 text-cyan-700" />
             {hero ? "فقط بگو چه سفری می‌خواهی" : "یا با صدا بگو"}
           </b>
           <p className="mt-1 text-[10.5px] leading-6 text-slate-400">
@@ -213,26 +213,26 @@ export default function VoiceTripButton({
           aria-label={listening ? "پایان ضبط" : "شروع صحبت"}
           className={`relative grid place-items-center rounded-full transition disabled:opacity-60 ${
             hero ? "h-16 w-16" : "h-11 w-11"
-          } ${listening ? "bg-rose-500 text-white shadow-[0_0_40px_rgba(244,63,94,0.55)]" : "bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 text-slate-950 shadow-[0_0_30px_rgba(168,85,247,0.45)] hover:scale-105"}`}
+          } ${listening ? "bg-rose-500 text-white shadow-[0_0_40px_rgba(244,63,94,0.55)]" : "bg-gradient-to-br from-cyan-600 via-sky-500 to-teal-500 text-white shadow-[0_10px_26px_-12px_rgba(11,79,179,0.75)] hover:scale-105"}`}
         >
           {listening ? (
             <span className="absolute inset-0 animate-ping rounded-full bg-rose-400/40" />
           ) : (
-            <span className="absolute inset-0 animate-pulse rounded-full bg-violet-400/20" />
+            <span className="absolute inset-0 animate-pulse rounded-full bg-cyan-600/20" />
           )}
           {parsing ? <LoaderCircle className={`${hero ? "h-6 w-6" : "h-5 w-5"} animate-spin`} /> : listening ? <Square className={hero ? "h-6 w-6" : "h-4 w-4"} /> : <Mic className={hero ? "h-7 w-7" : "h-5 w-5"} />}
         </button>
       </div>
 
       {listening ? (
-        <p className="mt-3 flex items-center gap-1.5 text-[10.5px] text-rose-200">
+        <p className="mt-3 flex items-center gap-1.5 text-[10.5px] text-rose-700">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-rose-400" />
           در حال شنیدن… {interim ? `«${interim}»` : "حرف بزن"}
         </p>
       ) : null}
 
       {supported === false ? (
-        <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-amber-400/20 bg-amber-400/[0.07] p-2.5 text-[10px] leading-6 text-amber-100">
+        <p className="mt-3 flex items-start gap-1.5 rounded-xl border border-amber-400/20 bg-amber-400/[0.07] p-2.5 text-[10px] leading-6 text-amber-700">
           <MicOff className="mt-0.5 h-3 w-3 shrink-0" />
           این مرورگر میکروفون را پشتیبانی نمی‌کند (بیشتر مرورگرهای موبایل و سافاری). جمله‌ات را تایپ کن؛ همان موتور، همان کار را می‌کند.
         </p>
@@ -251,7 +251,7 @@ export default function VoiceTripButton({
             onChange={(event) => setTranscript(event.target.value)}
             placeholder={EXAMPLE}
             aria-label="جملهٔ سفر"
-            className="min-w-[180px] flex-1 rounded-xl border border-white/10 bg-slate-950/60 px-3 py-2 text-[10.5px] text-white outline-none placeholder:text-slate-600 focus:border-violet-400/50"
+            className="min-w-[180px] flex-1 rounded-xl border border-slate-900/10 bg-white px-3 py-2 text-[10.5px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-500/50"
           />
           <button type="submit" disabled={parsing || transcript.trim().length < 4} className="btn-primary !px-3 !py-2 text-[10.5px] disabled:opacity-50">
             {parsing ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Wand2 className="h-3.5 w-3.5" />}
@@ -267,26 +267,26 @@ export default function VoiceTripButton({
       ) : null}
 
       {error ? (
-        <p className="mt-2 flex items-center gap-1.5 text-[10px] text-rose-200">
+        <p className="mt-2 flex items-center gap-1.5 text-[10px] text-rose-700">
           <AlertTriangle className="h-3 w-3" />
           {error}
         </p>
       ) : null}
 
       {trip ? (
-        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] p-3">
+        <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-3 rounded-2xl border border-cyan-500/30 bg-cyan-400/[0.06] p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <b className="text-[10.5px] font-black text-cyan-100">
+            <b className="text-[10.5px] font-black text-cyan-800">
               {source === "ai" ? "از جمله‌ات این‌ها را خواندیم" : "از جمله‌ات این‌ها را خواندیم"}
             </b>
-            <span className="text-[10px] text-cyan-200/70">{Math.round(trip.confidence * 100)}٪ فرم پر شد</span>
+            <span className="text-[10px] text-cyan-700/70">{Math.round(trip.confidence * 100)}٪ فرم پر شد</span>
           </div>
 
           {trip.read.length ? (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {trip.read.map((entry) => (
                 <span key={entry.field} className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.05] px-2 py-1 text-[10.5px] text-white">
-                  <Check className="h-2.5 w-2.5 text-emerald-300" />
+                  <Check className="h-2.5 w-2.5 text-emerald-600" />
                   <span className="text-slate-400">{entry.label}:</span>
                   {entry.value}
                 </span>
@@ -297,7 +297,7 @@ export default function VoiceTripButton({
           )}
 
           {remaining.length ? (
-            <p className="mt-2 text-[10px] text-amber-100/90">
+            <p className="mt-2 text-[10px] text-amber-700/90">
               این‌ها را در جمله نگفتی و حدس هم نمی‌زنیم: {remaining.join("، ")} — در صفحهٔ بعد کاملشان کن.
             </p>
           ) : null}

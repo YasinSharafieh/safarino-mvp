@@ -13,10 +13,10 @@ import { AlertTriangle, CalendarClock, CheckCircle2, Clock3, Gauge, Info, Route 
 import { faClock, faDuration, timingStatusLabel, tripTiming, type DayTiming, type TimingStatus } from "@/lib/route-timing";
 
 const TONE: Record<TimingStatus, string> = {
-  ok: "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-100",
-  tight: "border-amber-300/25 bg-amber-300/[0.07] text-amber-100",
-  impossible: "border-rose-400/30 bg-rose-400/[0.08] text-rose-100",
-  estimated: "border-sky-300/25 bg-sky-300/[0.07] text-sky-100",
+  ok: "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-700",
+  tight: "border-amber-300/25 bg-amber-300/[0.07] text-amber-700",
+  impossible: "border-rose-400/30 bg-rose-400/[0.08] text-rose-700",
+  estimated: "border-sky-300/25 bg-sky-300/[0.07] text-cyan-800",
   empty: "border-white/10 bg-white/[0.03] text-slate-300",
 };
 
@@ -53,7 +53,7 @@ export default function RouteTimingCard({
       null;
     return (
       <div className={`flex items-start gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 ${className}`} aria-live="polite">
-        <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-200" />
+        <Clock3 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-700" />
         <p className="min-w-0 text-[10px] leading-5 text-slate-200">
           <b className="font-black text-white">زمان‌سنجی: </b>
           {summary.headline}
@@ -67,7 +67,7 @@ export default function RouteTimingCard({
     <section className={`rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 ${className}`} aria-label={title}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <CalendarClock className="h-3.5 w-3.5 text-cyan-200" />
+          <CalendarClock className="h-3.5 w-3.5 text-cyan-700" />
           {title}
         </h3>
         <span className="flex items-center gap-1 rounded-full border border-white/10 bg-black/20 px-2 py-0.5 text-[10px] text-slate-300">
@@ -104,7 +104,7 @@ export default function RouteTimingCard({
                 <span>{new Intl.NumberFormat("fa-IR").format(day.stops)} توقف</span>
                 {day.driveMinutes > 0 ? <span>رانندگی {faDuration(day.driveMinutes)}</span> : null}
                 {day.totalLegs > day.measuredLegs ? (
-                  <span className="text-amber-200">
+                  <span className="text-amber-700">
                     {new Intl.NumberFormat("fa-IR").format(day.totalLegs - day.measuredLegs)} مسیر اندازه‌گیری نشده
                   </span>
                 ) : null}

@@ -128,7 +128,7 @@ export default function OfflinePackCard({ days, className = "" }: { days: PackDa
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <b className="flex items-center gap-1.5 text-[11px] font-black text-white">
-            <WifiOff className="h-3.5 w-3.5 text-cyan-300" />
+            <WifiOff className="h-3.5 w-3.5 text-cyan-700" />
             برای جاده ذخیره کن
           </b>
           <p className="mt-1 text-[10px] leading-6 text-slate-400">
@@ -147,22 +147,22 @@ export default function OfflinePackCard({ days, className = "" }: { days: PackDa
       </div>
 
       {justSaved ? (
-        <p className="mt-2 flex items-center gap-1 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2 py-1 text-[10.5px] text-emerald-100">
+        <p className="mt-2 flex items-center gap-1 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.08] px-2 py-1 text-[10.5px] text-emerald-700">
           <CheckCircle2 className="h-3 w-3" />
           ذخیره شد. حالا حتی بدون اینترنت هم برنامه، آدرس اقامتگاه و باقی‌ماندهٔ بودجه در دسترس است.
         </p>
       ) : null}
-      {failed ? <p className="mt-2 text-[10.5px] text-rose-200">ذخیره نشد؛ حافظهٔ مرورگر پر است یا اجازه نمی‌دهد.</p> : null}
+      {failed ? <p className="mt-2 text-[10.5px] text-rose-700">ذخیره نشد؛ حافظهٔ مرورگر پر است یا اجازه نمی‌دهد.</p> : null}
 
       {state === "outdated" ? (
-        <p className="mt-2 text-[10.5px] text-amber-200">یک نسخهٔ قدیمی از بسته ذخیره شده؛ با «به‌روزرسانی» جایش را با نسخهٔ تازه عوض کن.</p>
+        <p className="mt-2 text-[10.5px] text-amber-700">یک نسخهٔ قدیمی از بسته ذخیره شده؛ با «به‌روزرسانی» جایش را با نسخهٔ تازه عوض کن.</p>
       ) : null}
       {state === "unreadable" ? (
-        <p className="mt-2 text-[10.5px] text-amber-200">بستهٔ ذخیره‌شده خوانده نشد؛ یک بار دیگر ذخیره کن.</p>
+        <p className="mt-2 text-[10.5px] text-amber-700">بستهٔ ذخیره‌شده خوانده نشد؛ یک بار دیگر ذخیره کن.</p>
       ) : null}
 
       {pack ? (
-        <div className="mt-2 rounded-xl border border-white/10 bg-slate-950/40 p-2">
+        <div className="mt-2 rounded-xl border border-white/10 bg-slate-50 p-2">
           <p className="text-[10.5px] text-slate-300">
             آخرین ذخیره: {packAge(pack).text} · {pack.trip.origin} → {pack.trip.destination} · {fa.format(pack.days.length)} روز
           </p>
@@ -172,7 +172,7 @@ export default function OfflinePackCard({ days, className = "" }: { days: PackDa
             {pack.booking.stayName ? <span>اقامت: {pack.booking.stayName}</span> : null}
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-2">
-            <Link href="/offline" className="text-[10px] font-black text-cyan-200 hover:text-cyan-100">
+            <Link href="/offline" className="text-[10px] font-black text-cyan-700 hover:text-cyan-800">
               دیدن نسخهٔ آفلاین →
             </Link>
             <button
@@ -182,7 +182,7 @@ export default function OfflinePackCard({ days, className = "" }: { days: PackDa
                 setPack(null);
                 setState("missing");
               }}
-              className="text-[10px] text-slate-500 transition hover:text-rose-200"
+              className="text-[10px] text-slate-500 transition hover:text-rose-700"
             >
               پاک کردن بسته
             </button>
@@ -193,7 +193,7 @@ export default function OfflinePackCard({ days, className = "" }: { days: PackDa
       {warnings.length ? (
         <ul className="mt-2 space-y-0.5">
           {warnings.slice(0, 3).map((warning) => (
-            <li key={warning} className="flex items-start gap-1 text-[10px] leading-5 text-amber-200/85">
+            <li key={warning} className="flex items-start gap-1 text-[10px] leading-5 text-amber-700/85">
               <TriangleAlert className="mt-0.5 h-2.5 w-2.5 shrink-0" />
               {warning}
             </li>

@@ -50,9 +50,9 @@ export default function PriceWatch({ trend, className = "" }: { trend: PriceTren
   const Icon = trend.direction === "down" ? ArrowDownRight : trend.direction === "up" ? ArrowUpRight : Minus;
   const tone =
     trend.direction === "down"
-      ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-100"
+      ? "border-emerald-400/25 bg-emerald-400/[0.07] text-emerald-700"
       : trend.direction === "up"
-        ? "border-amber-300/25 bg-amber-300/[0.07] text-amber-100"
+        ? "border-amber-300/25 bg-amber-300/[0.07] text-amber-700"
         : "border-white/10 bg-white/[0.03] text-slate-300";
 
   return (
@@ -69,7 +69,7 @@ export default function PriceWatch({ trend, className = "" }: { trend: PriceTren
         <p className="mt-0.5 text-[10.5px] leading-5 opacity-90">{trend.message}</p>
         {trend.forecast ? (
           <p className="mt-1 flex items-start gap-1 rounded-lg border border-white/10 bg-black/20 px-1.5 py-1 text-[10px] leading-5 text-slate-300">
-            <LineChart className="mt-0.5 h-2.5 w-2.5 shrink-0 text-cyan-200" />
+            <LineChart className="mt-0.5 h-2.5 w-2.5 shrink-0 text-cyan-700" />
             <span className="min-w-0">{trend.forecast.message}</span>
           </p>
         ) : null}

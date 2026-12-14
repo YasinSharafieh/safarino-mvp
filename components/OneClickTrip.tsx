@@ -98,17 +98,17 @@ export default function OneClickTrip({ className = "" }: { className?: string })
   }
 
   return (
-    <section className={`glass overflow-hidden p-4 sm:p-5 ${className}`} aria-label="سفر با یک جمله">
+    <section className={`rounded-2xl ${className}`} aria-label="سفر با یک جمله">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="chip border-violet-400/25 bg-violet-400/10 !text-violet-200">تازه · با یک جمله</span>
-          <h2 className="mt-2 text-base font-black text-white sm:text-lg">کل سفرت را با یک جمله بنویس</h2>
-          <p className="mt-1 text-[11px] leading-6 text-slate-400">
+          <span className="chip border-cyan-500/25 bg-cyan-50 !text-cyan-700">با یک جمله</span>
+          <h2 className="mt-2 text-[13px] font-black text-slate-900">کل سفرت را با یک جمله بنویس</h2>
+          <p className="mt-1 text-[11px] leading-6 text-slate-500">
             مثلاً «۵ روز با بچه، ۴۰ میلیون، از تهران». من مقصد را از میان شهرهای واقعی انتخاب می‌کنم و بقیهٔ سایت را با همین
             اطلاعات پر می‌کنم.
           </p>
         </div>
-        <Wand2 className="h-6 w-6 text-violet-300" />
+        <Wand2 className="h-5 w-5 text-cyan-700" />
       </div>
 
       <form
@@ -123,12 +123,12 @@ export default function OneClickTrip({ className = "" }: { className?: string })
           onChange={(event) => setSentence(event.target.value)}
           placeholder="۵ روز با بچه، ۴۰ میلیون، از تهران"
           aria-label="جملهٔ سفر"
-          className="min-w-0 flex-1 rounded-xl border border-white/10 bg-slate-950/50 px-3 py-2.5 text-[12px] text-white outline-none placeholder:text-slate-600 focus:border-violet-400/50"
+          className="min-w-0 flex-1 rounded-xl border border-slate-900/10 bg-slate-50 px-3 py-2.5 text-[12px] text-slate-900 outline-none placeholder:text-slate-400 focus:border-cyan-500/50 focus:bg-white focus:ring-2 focus:ring-cyan-500/15"
         />
         <button
           type="submit"
           disabled={loading || sentence.trim().length < 4}
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-violet-500 px-4 py-2.5 text-[11px] font-black text-white transition hover:bg-violet-400 disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-l from-cyan-600 to-sky-500 px-4 py-2.5 text-[11px] font-black text-white shadow-glow transition hover:brightness-110 disabled:opacity-50"
         >
           {loading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
           {loading ? "دارم می‌چینم…" : "بچین"}
@@ -144,7 +144,7 @@ export default function OneClickTrip({ className = "" }: { className?: string })
               setSentence(example);
               void read(example);
             }}
-            className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 text-[10px] text-slate-400 transition hover:bg-white/[0.09] hover:text-white"
+            className="rounded-full border border-slate-900/10 bg-white px-2 py-0.5 text-[10px] text-slate-600 transition hover:border-cyan-500/40 hover:text-cyan-700"
           >
             {example}
           </button>
@@ -153,15 +153,15 @@ export default function OneClickTrip({ className = "" }: { className?: string })
 
       {error ? (
         <div className="mt-2 rounded-xl border border-rose-400/25 bg-rose-400/[0.07] p-2.5">
-          <p className="text-[10px] leading-5 text-rose-200">{error}</p>
+          <p className="text-[10px] leading-5 text-rose-700">{error}</p>
           {/*
             When the site's own daily AI quota is used up, the traveller was
             simply refused with no way forward — the key entry lived on another
             page nobody had been sent to. The way out is now right here.
           */}
           {/ظرفیت|سقف|بودجه|کلید/i.test(error) ? (
-            <a href="/status#ai-key" className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-extrabold text-cyan-200 underline decoration-cyan-400/40 underline-offset-4 hover:text-cyan-100">
-              کلید هوش مصنوعی خودت را بگذار و همین حالا ادامه بده
+            <a href="/status#ai-key" className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-extrabold text-cyan-700 underline decoration-cyan-400/40 underline-offset-4 hover:text-cyan-800">
+              کلید دلخواه خودت را بگذار و همین حالا ادامه بده
             </a>
           ) : null}
         </div>
@@ -169,7 +169,7 @@ export default function OneClickTrip({ className = "" }: { className?: string })
 
       <AnimatePresence>
         {plan ? (
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 rounded-2xl border border-violet-400/25 bg-violet-400/[0.07] p-3">
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-3 rounded-2xl border border-cyan-500/25 bg-cyan-50/70 p-3">
             <ul className="grid gap-1.5 text-[10.5px] text-slate-200 sm:grid-cols-2">
               <li>
                 <b className="text-slate-400">مسیر: </b>
@@ -198,19 +198,19 @@ export default function OneClickTrip({ className = "" }: { className?: string })
             </ul>
             <p className="mt-2 text-[10px] leading-6 text-slate-300">{plan.reason}</p>
             {plan.assumed.length ? (
-              <p className="mt-1 text-[10px] leading-5 text-amber-200/85">{plan.assumed.join(" ")} اینها را هر وقت خواستی عوض کن.</p>
+              <p className="mt-1 text-[10px] leading-5 text-amber-700/85">{plan.assumed.join(" ")} اینها را هر وقت خواستی عوض کن.</p>
             ) : null}
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={apply}
-                className="inline-flex items-center gap-1 rounded-lg bg-violet-500 px-3 py-1.5 text-[10px] font-black text-white transition hover:bg-violet-400"
+                className="inline-flex items-center gap-1 rounded-lg bg-cyan-700 px-3 py-1.5 text-[10px] font-black text-white transition hover:bg-cyan-600"
               >
                 <ArrowLeft className="h-3 w-3" />
                 بزن بریم، سفر را پر کن
               </button>
               <span className="text-[10px] text-slate-400">
-                {plan.source === "ai" ? "مقصد را هوش مصنوعی از میان شهرهای واقعی انتخاب کرد" : "مقصد از سلیقهٔ جملهٔ خودت انتخاب شد"}
+                {plan.source === "ai" ? "مقصد از میان شهرهای واقعی انتخاب شد" : "مقصد از سلیقهٔ جملهٔ خودت انتخاب شد"}
                 {note ? ` · ${note}` : ""}
               </span>
             </div>

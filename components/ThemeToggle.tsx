@@ -14,12 +14,12 @@ import { Moon, Sun } from "lucide-react";
 export const THEME_KEY = "safarino-theme";
 
 export default function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const current = (document.documentElement.dataset.theme || localStorage.getItem(THEME_KEY) || "dark") as "dark" | "light";
-    setTheme(current === "light" ? "light" : "dark");
+    const current = (document.documentElement.dataset.theme || localStorage.getItem(THEME_KEY) || "light") as "dark" | "light";
+    setTheme(current === "dark" ? "dark" : "light");
     setReady(true);
   }, []);
 
@@ -41,12 +41,12 @@ export default function ThemeToggle({ compact = false }: { compact?: boolean }) 
       onClick={() => apply(next)}
       aria-label={next === "light" ? "تغییر به حالت روشن" : "تغییر به حالت تاریک"}
       title={next === "light" ? "حالت روشن" : "حالت تاریک"}
-      className={`group inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 font-bold text-slate-200 transition hover:border-cyan-400/50 hover:bg-white/10 ${
+      className={`group inline-flex items-center gap-1.5 rounded-xl border border-slate-900/10 bg-white font-bold text-slate-600 transition hover:border-cyan-500/40 hover:text-cyan-700 hover:shadow-sm ${
         compact ? "h-9 w-9 justify-center" : "px-2.5 py-2 text-[11px]"
       }`}
     >
       {/* The icon shows what you will get, not what you have. */}
-      {ready && next === "light" ? <Sun className="h-4 w-4 text-turquoise-300" /> : <Moon className="h-4 w-4 text-cyan-300" />}
+      {ready && next === "light" ? <Sun className="h-4 w-4 text-turquoise-700" /> : <Moon className="h-4 w-4 text-cyan-700" />}
       {compact ? null : <span className="hidden sm:inline">{ready && next === "light" ? "روشن" : "تاریک"}</span>}
     </button>
   );

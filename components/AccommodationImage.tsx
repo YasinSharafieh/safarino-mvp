@@ -37,7 +37,7 @@ export default function AccommodationImage({ src, alt }: { src: string | null; a
         />
       )}
       {(!loaded || failed) && (
-        <span className="absolute inset-0 grid place-items-center text-cyan-300/60" aria-hidden={!failed && Boolean(proxiedSource)}>
+        <span className="absolute inset-0 grid place-items-center text-cyan-700/60" aria-hidden={!failed && Boolean(proxiedSource)}>
           <Hotel className="h-14 w-14" />
           <span className="sr-only">{failed || !proxiedSource ? `تصویر ${alt} در دسترس نیست` : "در حال بارگذاری تصویر"}</span>
         </span>

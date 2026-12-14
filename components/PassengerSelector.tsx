@@ -28,10 +28,10 @@ export default function PassengerSelector({ adults, children, infants, onChange 
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border bg-night-800/90 px-3 text-right transition ${open ? "border-cyan-300/50" : "border-white/10 hover:border-cyan-300/40"}`}
+        className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border bg-white px-3 text-right transition ${open ? "border-cyan-500/60 ring-2 ring-cyan-500/15" : "border-slate-900/10 hover:border-cyan-500/40"}`}
       >
         <span className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-cyan-300" />
+          <Users className="h-4 w-4 text-cyan-700" />
           <span>
             <b className="block text-xs text-white">{total.toLocaleString("fa-IR")} مسافر</b>
             <small className="mt-0.5 block text-[10px] text-slate-500">
@@ -45,7 +45,7 @@ export default function PassengerSelector({ adults, children, infants, onChange 
       {open && (
         <>
           <button type="button" aria-label="بستن" className="fixed inset-0 z-40 cursor-default" onClick={() => setOpen(false)} />
-          <div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-white/15 bg-night-800 p-4 shadow-2xl">
+          <div className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-50 rounded-2xl border border-slate-900/10 bg-white p-4 shadow-[0_24px_50px_-24px_rgba(12,42,84,0.45)]">
             {rows.map((row) => (
               <div key={row.field} className="flex items-center justify-between gap-4 border-b border-white/5 py-3 last:border-0">
                 <span>
@@ -58,7 +58,7 @@ export default function PassengerSelector({ adults, children, infants, onChange 
                     aria-label={`افزایش ${row.title}`}
                     disabled={row.value >= row.max}
                     onClick={() => onChange(row.field, row.value + 1)}
-                    className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-300/10 text-cyan-200 disabled:opacity-30"
+                    className="grid h-8 w-8 place-items-center rounded-lg bg-cyan-50 text-cyan-700 disabled:opacity-30"
                   ><Plus className="h-4 w-4" /></button>
                   <b className="w-5 text-center text-sm text-white">{row.value.toLocaleString("fa-IR")}</b>
                   <button

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Compass, MapPin, Sparkles, Users } from "lucide-react";
+import { ArrowLeft, Compass, Sparkles } from "lucide-react";
 import { DISCOVER_CITIES, DISCOVER_MOODS } from "@/lib/discover";
 import { siteUrl } from "@/lib/site";
 import DiscoverGrid from "@/components/DiscoverGrid";
@@ -50,7 +50,7 @@ export default function DiscoverPage() {
   return (
     <main id="main" dir="rtl" className="relative min-h-screen overflow-hidden px-4 py-6 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#2c1256_0%,#120a26_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#e6f1ff_0%,#eef5ff_60%)]" />
         <div className="absolute inset-0 grid-lines opacity-60" />
         <div className="aurora">
           <span className="-top-24 right-[5%] h-96 w-96 animate-float bg-teal-500/25" />
@@ -62,39 +62,18 @@ export default function DiscoverPage() {
 
       <SiteHeader />
 
-      <div className="mx-auto mt-6 max-w-6xl" data-reveal="">
+      {/* One photograph with the question on it — the page used to ask «کجا برویم؟»
+          three times in three different sizes before a single city appeared. */}
+      <div className="mx-auto mt-4 max-w-6xl px-4" data-reveal="">
         <SceneBanner
           scene="bazaar"
-          eyebrow={<><Sparkles className="h-3.5 w-3.5" /> کشف مقصد</>}
+          eyebrow={<><Sparkles className="h-3.5 w-3.5" /> {new Intl.NumberFormat("fa-IR").format(DISCOVER_CITIES.length)} شهر پیشنهادی</>}
           title="کجا برویم؟"
-          subtitle="برای هر شهر: دیدنی‌ها، هزینهٔ واقعی و حال‌وهوای همان‌جا — از منابع واقعی، بدون مکان ساختگی."
+          subtitle="دیدنی‌ها و هزینهٔ واقعی هر شهر — از ویکی‌پدیا، ویکی‌داده و نقشهٔ آزاد."
         />
       </div>
 
-      <section className="mx-auto mt-5 max-w-6xl text-center">
-        <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
-          <Sparkles className="h-3 w-3" />
-          کشف مقصد
-        </span>
-        <h1 className="mt-4 text-3xl font-black leading-tight text-white sm:text-4xl">
-          کجا برویم؟
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-[12px] leading-7 text-slate-400">
-          {new Intl.NumberFormat("fa-IR").format(DISCOVER_CITIES.length)} شهر پیشنهادی در {new Intl.NumberFormat("fa-IR").format(regionCount)} استان.
-          جاذبه‌های هر شهر از منابع واقعی (ویکی‌پدیا، ویکی‌داده و نقشهٔ آزاد) خوانده می‌شود — هیچ مکانی برای پرکردن صفحه ساخته نمی‌شود.
-        </p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[10px] text-slate-400">
-          <span className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">
-            <MapPin className="h-3 w-3 text-cyan-300" /> جاذبه‌های واقعی با مختصات
-          </span>
-          <span className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">
-            <CalendarDays className="h-3 w-3 text-cyan-300" /> فصل مناسب هر شهر
-          </span>
-          <span className="flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1">
-            <Users className="h-3 w-3 text-cyan-300" /> برای چه کسی مناسب است
-          </span>
-        </div>
-      </section>
+      <h1 className="sr-only">کشف مقصد — شهرهای ایران</h1>
 
       <DiscoverGrid
         cities={DISCOVER_CITIES.map((city) => ({

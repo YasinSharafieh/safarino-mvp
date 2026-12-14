@@ -73,8 +73,8 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
         setActive("story");
         setNote(
           source === "ai"
-            ? "نسخهٔ نوشتهٔ هوش مصنوعی آمد و بازبینی شد: هیچ عددی خارج از داده‌های سفر در آن نیست."
-            : "هوش مصنوعی امروز در دسترس نبود؛ متن محلی که از خود برنامه ساخته شده استفاده شد.",
+            ? "نسخهٔ تازه آمد و بازبینی شد: هیچ عددی خارج از داده‌های سفر در آن نیست."
+            : "نسخهٔ تازه امروز در دسترس نبود؛ متن محلی که از خود برنامه ساخته شده استفاده شد.",
         );
       } else {
         setNote("نوشتن نسخهٔ تازه انجام نشد؛ متن محلی همان بالاست.");
@@ -90,7 +90,7 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
     <section className={`rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 ${className}`} aria-label="کپشن استوری">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <Type className="h-3.5 w-3.5 text-fuchsia-200" />
+          <Type className="h-3.5 w-3.5 text-teal-700" />
           کپشن استوری
         </h3>
         <div className="flex items-center gap-1">
@@ -98,10 +98,10 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
             type="button"
             onClick={polish}
             disabled={busy}
-            className="flex items-center gap-1 rounded-full border border-fuchsia-300/25 bg-fuchsia-400/10 px-2 py-1 text-[10px] font-black text-fuchsia-100 transition hover:bg-fuchsia-400/20 disabled:opacity-50"
+            className="flex items-center gap-1 rounded-full border border-fuchsia-300/25 bg-fuchsia-400/10 px-2 py-1 text-[10px] font-black text-teal-800 transition hover:bg-fuchsia-400/20 disabled:opacity-50"
           >
             {busy ? <LoaderCircle className="h-2.5 w-2.5 animate-spin" /> : <Sparkles className="h-2.5 w-2.5" />}
-            نسخهٔ گرم‌تر با هوش مصنوعی
+            نسخهٔ گرم‌تر
           </button>
           <button
             type="button"
@@ -122,7 +122,7 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
             onClick={() => setActive(variant.id)}
             className={`rounded-full border px-2 py-1 text-[10px] font-black transition ${
               active === variant.id
-                ? "border-cyan-300/40 bg-cyan-400/15 text-cyan-100"
+                ? "border-cyan-500/40 bg-cyan-400/15 text-cyan-800"
                 : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
             }`}
           >
@@ -139,7 +139,7 @@ export default function StoryCaption({ input, className = "" }: { input: Caption
         <button
           type="button"
           onClick={() => copy(active)}
-          className="flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black text-emerald-100 transition hover:bg-emerald-400/20"
+          className="flex items-center gap-1 rounded-full border border-emerald-300/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black text-emerald-700 transition hover:bg-emerald-400/20"
         >
           {copied === active ? <Check className="h-2.5 w-2.5" /> : <Copy className="h-2.5 w-2.5" />}
           {copied === active ? "کپی شد" : "کپی کپشن"}

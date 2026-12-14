@@ -85,9 +85,9 @@ export default function PlaceCard({
   const articleLink = place.imageCreditUrl || place.wikipediaUrl || place.sourceUrl || null;
 
   return (
-    <article className="glass-soft group flex h-full flex-col overflow-hidden transition hover:border-cyan-400/25 hover:bg-white/[0.07]">
+    <article className="glass-soft group flex h-full flex-col overflow-hidden transition hover:border-cyan-500/30 hover:bg-white/[0.07]">
       {/* Picture */}
-      <div className="relative h-32 w-full overflow-hidden bg-slate-900/70">
+      <div className="relative h-32 w-full overflow-hidden bg-slate-100">
         {place.imageUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -103,13 +103,13 @@ export default function PlaceCard({
         )}
         <span className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-slate-950/85 to-transparent" />
         {typeof rank === "number" ? (
-          <span className="absolute top-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-slate-950/75 text-[10px] font-black text-cyan-200">{formatNumber(rank)}</span>
+          <span className="absolute top-2 right-2 grid h-6 w-6 place-items-center rounded-full bg-[#04101f]/75 text-[10px] font-black text-white">{formatNumber(rank)}</span>
         ) : null}
         {place.imageKind === "map" ? (
-          <span className="absolute bottom-1.5 right-1.5 rounded-md bg-slate-950/80 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">نقشه</span>
+          <span className="absolute bottom-1.5 right-1.5 rounded-md bg-[#04101f]/80 px-1.5 py-0.5 text-[10px] font-bold text-white">نقشه</span>
         ) : null}
         {place.distanceKm !== null && place.distanceKm !== undefined ? (
-          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
+          <span className="absolute bottom-1.5 left-1.5 rounded-md bg-[#04101f]/75 px-1.5 py-0.5 text-[10px] font-bold text-white">
             {formatKm(place.distanceKm)} کیلومتر
             {place.durationMinutes ? ` · ${formatNumber(place.durationMinutes)} دقیقه` : ""}
           </span>
@@ -129,7 +129,7 @@ export default function PlaceCard({
               aria-pressed={saved}
               aria-label={saved ? `حذف ${place.name} از علاقه‌مندی‌ها` : `افزودن ${place.name} به علاقه‌مندی‌ها`}
               title={saved ? "در علاقه‌مندی‌هاست" : "افزودن به علاقه‌مندی‌ها"}
-              className={`mt-0.5 rounded-lg border p-1.5 transition ${saved ? "border-rose-400/50 bg-rose-400/15 text-rose-200" : "border-white/10 bg-white/5 text-slate-400 hover:text-rose-200"}`}
+              className={`mt-0.5 rounded-lg border p-1.5 transition ${saved ? "border-rose-400/50 bg-rose-400/15 text-rose-700" : "border-white/10 bg-white/5 text-slate-400 hover:text-rose-700"}`}
             >
               <Heart className={`h-3 w-3 ${saved ? "fill-current" : ""}`} />
             </button>
@@ -139,7 +139,7 @@ export default function PlaceCard({
               target="_blank"
               rel="noreferrer noopener"
               aria-label={`صفحهٔ ${place.name} در منبع`}
-              className="mt-0.5 shrink-0 rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-400 transition hover:text-cyan-200"
+              className="mt-0.5 shrink-0 rounded-lg border border-white/10 bg-white/5 p-1.5 text-slate-400 transition hover:text-cyan-700"
             >
               <ExternalLink className="h-3 w-3" />
             </a>
@@ -147,7 +147,7 @@ export default function PlaceCard({
           </span>
         </div>
         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-500">
-          <span className="rounded-md bg-cyan-400/10 px-1.5 py-0.5 text-cyan-200">{faText(place.category)}</span>
+          <span className="rounded-md bg-cyan-50 px-1.5 py-0.5 text-cyan-700">{faText(place.category)}</span>
           {place.sourceLabel ? <span>{place.sourceLabel}</span> : null}
           {place.distanceEngine && place.distanceKm !== null && place.distanceKm !== undefined ? <span>فاصله: {place.distanceEngine}</span> : null}
         </div>
@@ -156,7 +156,7 @@ export default function PlaceCard({
         {description ? (
           <div className="mt-2 rounded-xl border border-white/5 bg-slate-950/25 p-2">
             <p className="flex items-center gap-1 text-[10px] font-bold text-slate-400">
-              <Info className="h-3 w-3 text-cyan-300" />
+              <Info className="h-3 w-3 text-cyan-700" />
               دربارهٔ این مکان
             </p>
             <p className={`mt-1 text-[10.5px] leading-6 text-slate-300 ${expanded ? "" : "line-clamp-3"}`}>{description}</p>
@@ -164,7 +164,7 @@ export default function PlaceCard({
               <button
                 type="button"
                 onClick={() => setExpanded((value) => !value)}
-                className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-cyan-200 underline-offset-4 hover:underline"
+                className="mt-1 flex items-center gap-1 text-[10.5px] font-bold text-cyan-700 underline-offset-4 hover:underline"
               >
                 <ChevronDown className={`h-3 w-3 transition ${expanded ? "rotate-180" : ""}`} />
                 {expanded ? "کمتر" : "توضیحات بیشتر"}
@@ -181,8 +181,8 @@ export default function PlaceCard({
             aria-pressed={Boolean(addedToPlan)}
             className={`mt-2 flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-[10.5px] font-extrabold transition ${
               addedToPlan
-                ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-200"
-                : "border-cyan-400/30 bg-cyan-400/10 text-cyan-100 hover:bg-cyan-400/20"
+                ? "border-emerald-400/40 bg-emerald-400/15 text-emerald-700"
+                : "border-cyan-500/30 bg-cyan-50 text-cyan-800 hover:bg-cyan-100"
             }`}
           >
             {addedToPlan ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}

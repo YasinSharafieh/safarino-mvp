@@ -31,9 +31,9 @@ export type DebateInput = {
 type Line = { agent: Agent; text: string; at: number };
 
 const AGENT_STYLE: Record<Agent, { label: string; icon: typeof Coins; classes: string }> = {
-  money: { label: "دستیار مالی", icon: Coins, classes: "border-amber-400/25 bg-amber-400/[0.07] text-amber-100" },
-  comfort: { label: "دستیار رفاه", icon: HeartHandshake, classes: "border-fuchsia-400/25 bg-fuchsia-400/[0.07] text-fuchsia-100" },
-  places: { label: "دستیار جاذبه‌ها", icon: MapPinned, classes: "border-cyan-400/25 bg-cyan-400/[0.07] text-cyan-100" },
+  money: { label: "دستیار مالی", icon: Coins, classes: "border-amber-400/25 bg-amber-400/[0.07] text-amber-700" },
+  comfort: { label: "دستیار رفاه", icon: HeartHandshake, classes: "border-teal-500/25 bg-teal-50/70 text-teal-800" },
+  places: { label: "دستیار جاذبه‌ها", icon: MapPinned, classes: "border-cyan-500/30 bg-cyan-400/[0.07] text-cyan-800" },
 };
 
 const fa = (value: number) => new Intl.NumberFormat("fa-IR").format(Math.round(value));
@@ -107,7 +107,7 @@ export default function AgentDebate({ input }: { input: DebateInput }) {
     <div className="glass mt-4 overflow-hidden p-4" dir="rtl">
       <div className="flex items-center justify-between gap-2">
         <b className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <Bot className="h-3.5 w-3.5 text-violet-300" />
+          <Bot className="h-3.5 w-3.5 text-cyan-700" />
           سه دستیار سفرینو دارند با هم برنامه را می‌چینند
         </b>
         <span className="flex gap-1">

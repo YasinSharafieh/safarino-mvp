@@ -82,12 +82,12 @@ export default function TripChecklist({
   return (
     <div className="mt-5 rounded-2xl border border-emerald-400/20 bg-emerald-400/[0.04] p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-[11px] font-black text-emerald-100">
+        <p className="flex items-center gap-1.5 text-[11px] font-black text-emerald-700">
           <ListChecks className="h-4 w-4" />
           چک‌لیست همین سفر
         </p>
         <span className="flex items-center gap-1.5 text-[10.5px] text-slate-400">
-          <AlarmClock className="h-3.5 w-3.5 text-emerald-300" />
+          <AlarmClock className="h-3.5 w-3.5 text-emerald-600" />
           {countdownLabel(left)}
         </span>
       </div>
@@ -96,23 +96,23 @@ export default function TripChecklist({
         <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10">
           <span className="block h-full rounded-full bg-emerald-400" style={{ width: `${progress.percent}%` }} />
         </span>
-        <span className="shrink-0 text-[10.5px] font-bold text-emerald-200">
+        <span className="shrink-0 text-[10.5px] font-bold text-emerald-700">
           {new Intl.NumberFormat("fa-IR").format(progress.done)} از {new Intl.NumberFormat("fa-IR").format(progress.total)}
         </span>
       </div>
 
       {progress.dueNow.length ? (
         <div className="mt-2 rounded-xl border border-amber-400/25 bg-amber-400/10 p-2">
-          <p className="text-[10px] font-black text-amber-100">
+          <p className="text-[10px] font-black text-amber-700">
             حالا وقت این‌هاست ({new Intl.NumberFormat("fa-IR").format(progress.dueNow.length)} مورد)
           </p>
-          <p className="mt-0.5 text-[10.5px] leading-5 text-amber-100/80">
+          <p className="mt-0.5 text-[10.5px] leading-5 text-amber-700/80">
             {progress.dueNow.slice(0, 4).map((item) => item.title).join(" · ")}
             {progress.dueNow.length > 4 ? " و چند مورد دیگر" : ""}
           </p>
         </div>
       ) : progress.total && progress.done === progress.total ? (
-        <p className="mt-2 flex items-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-2 text-[10px] font-bold text-emerald-100">
+        <p className="mt-2 flex items-center gap-1.5 rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-2 text-[10px] font-bold text-emerald-700">
           <CheckCircle2 className="h-3.5 w-3.5" />
           همه‌چیز آماده است؛ سفر خوبی داشته باشید.
         </p>
@@ -144,7 +144,7 @@ export default function TripChecklist({
                         aria-label={`${done ? "برگرداندن" : "انجام شد"}: ${item.title}`}
                         onClick={() => update(toggleDone(state, item.id))}
                         className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded border transition ${
-                          done ? "border-emerald-400/60 bg-emerald-400/25 text-emerald-100" : "border-white/25 bg-transparent text-transparent hover:border-emerald-400/40"
+                          done ? "border-emerald-400/60 bg-emerald-400/25 text-emerald-700" : "border-white/25 bg-transparent text-transparent hover:border-emerald-400/40"
                         }`}
                       >
                         <Check className="h-2.5 w-2.5" />
@@ -157,7 +157,7 @@ export default function TripChecklist({
                         >
                           {item.title}
                           {dueIds.has(item.id) ? (
-                            <span className="ms-1 rounded bg-amber-400/15 px-1 py-0.5 text-[10px] font-bold text-amber-200">حالا</span>
+                            <span className="ms-1 rounded bg-amber-400/15 px-1 py-0.5 text-[10px] font-bold text-amber-700">حالا</span>
                           ) : null}
                         </button>
                         {item.note ? <span className="block text-[10px] leading-4 text-slate-500">{item.note}</span> : null}
@@ -167,7 +167,7 @@ export default function TripChecklist({
                           type="button"
                           onClick={() => update(removeCustomItem(state, item.id))}
                           aria-label={`حذف ${item.title}`}
-                          className="rounded p-0.5 text-slate-500 transition hover:text-rose-300"
+                          className="rounded p-0.5 text-slate-500 transition hover:text-rose-600"
                         >
                           <Trash2 className="h-2.5 w-2.5" />
                         </button>
@@ -191,13 +191,13 @@ export default function TripChecklist({
           maxLength={90}
           placeholder="چیز دیگری که نباید فراموش شود…"
           aria-label="افزودن مورد تازه به چک‌لیست"
-          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-950/60 px-2 py-1.5 text-[10px] text-white outline-none placeholder:text-slate-500 focus:border-emerald-400/50"
+          className="min-w-0 flex-1 rounded-lg border border-white/10 bg-slate-50 px-2 py-1.5 text-[10px] text-white outline-none placeholder:text-slate-500 focus:border-emerald-400/50"
         />
         <select
           value={newGroup}
           onChange={(event) => setNewGroup(event.target.value as ChecklistGroup)}
           aria-label="دستهٔ مورد تازه"
-          className="rounded-lg border border-white/10 bg-slate-950/60 px-1.5 py-1.5 text-[10.5px] font-bold text-slate-200 outline-none [&>option]:bg-slate-900"
+          className="rounded-lg border border-white/10 bg-slate-50 px-1.5 py-1.5 text-[10.5px] font-bold text-slate-200 outline-none [&>option]:bg-slate-900"
         >
           {CHECKLIST_GROUPS.map((group) => (
             <option key={group.id} value={group.id}>{group.label}</option>
@@ -207,7 +207,7 @@ export default function TripChecklist({
           value={newDays}
           onChange={(event) => setNewDays(Number(event.target.value))}
           aria-label="چه روزی قبل از حرکت"
-          className="rounded-lg border border-white/10 bg-slate-950/60 px-1.5 py-1.5 text-[10.5px] font-bold text-slate-200 outline-none [&>option]:bg-slate-900"
+          className="rounded-lg border border-white/10 bg-slate-50 px-1.5 py-1.5 text-[10.5px] font-bold text-slate-200 outline-none [&>option]:bg-slate-900"
         >
           {[0, 1, 2, 3, 5, 7, 10, 14].map((value) => (
             <option key={value} value={value}>
@@ -219,7 +219,7 @@ export default function TripChecklist({
           type="button"
           onClick={add}
           disabled={!newTitle.trim()}
-          className="flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/15 px-2 py-1.5 text-[10.5px] font-extrabold text-emerald-100 transition hover:bg-emerald-400/25 disabled:opacity-40"
+          className="flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/15 px-2 py-1.5 text-[10.5px] font-extrabold text-emerald-700 transition hover:bg-emerald-400/25 disabled:opacity-40"
         >
           <CirclePlus className="h-3 w-3" />
           افزودن
@@ -228,7 +228,7 @@ export default function TripChecklist({
           <button
             type="button"
             onClick={() => update(resetChecklist())}
-            className="ms-auto flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-[10px] font-bold text-slate-400 transition hover:text-rose-200"
+            className="ms-auto flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 text-[10px] font-bold text-slate-400 transition hover:text-rose-700"
           >
             <RotateCcw className="h-2.5 w-2.5" />
             صفر کردن

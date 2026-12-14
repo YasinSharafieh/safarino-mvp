@@ -136,7 +136,7 @@ export default function CarPlanner({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <span className="chip border-cyan-400/25 bg-cyan-400/10 !text-cyan-200">
+          <span className="chip border-cyan-500/30 bg-cyan-50 !text-cyan-700">
             <CarFront className="h-3.5 w-3.5" />
             سفر با خودروی شخصی
           </span>
@@ -146,7 +146,7 @@ export default function CarPlanner({
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
-          <MapPin className="h-4 w-4 text-cyan-300" />
+          <MapPin className="h-4 w-4 text-cyan-700" />
           <span className="text-[11px] text-slate-300">
             {distanceLoading
               ? "در حال اندازه‌گیری مسیر…"
@@ -158,7 +158,7 @@ export default function CarPlanner({
       </div>
 
       {distanceError ? (
-        <p className="mt-3 rounded-xl border border-rose-400/25 bg-rose-400/10 p-2.5 text-[10.5px] leading-6 text-rose-100">{distanceError}</p>
+        <p className="mt-3 rounded-xl border border-rose-400/25 bg-rose-400/10 p-2.5 text-[10.5px] leading-6 text-rose-700">{distanceError}</p>
       ) : null}
 
       <div className="mt-5 grid gap-4 lg:grid-cols-2">
@@ -170,7 +170,7 @@ export default function CarPlanner({
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-300">
-                <Fuel className="h-3.5 w-3.5 text-cyan-300" />
+                <Fuel className="h-3.5 w-3.5 text-cyan-700" />
                 بنزین با چه قیمتی؟
               </span>
               <span className="text-[10px] text-slate-500">قابل ویرایش</span>
@@ -188,7 +188,7 @@ export default function CarPlanner({
                     }}
                     aria-pressed={active}
                     className={`rounded-xl border px-2.5 py-2 text-right transition ${
-                      active ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-100" : "border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]"
+                      active ? "border-cyan-300/50 bg-cyan-300/12 text-cyan-800" : "border-white/10 bg-white/[0.03] text-slate-300 hover:bg-white/[0.06]"
                     }`}
                   >
                     <b className="block text-[10.5px] font-bold">{option.label}</b>
@@ -197,7 +197,7 @@ export default function CarPlanner({
                 );
               })}
             </div>
-            <label className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-1.5">
+            <label className="mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-slate-50 px-2.5 py-1.5">
               <span className="text-[10.5px] text-slate-400">هر لیتر</span>
               <input
                 type="number"
@@ -247,7 +247,7 @@ export default function CarPlanner({
             className="flex w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-[10.5px] font-bold text-slate-300 transition hover:bg-white/[0.06]"
           >
             <span className="flex items-center gap-1.5">
-              <SlidersHorizontal className="h-3.5 w-3.5 text-cyan-300" />
+              <SlidersHorizontal className="h-3.5 w-3.5 text-cyan-700" />
               فرض‌های من (مصرف، ارزش خودرو، عمر، سرویس، عوارض، پارکینگ)
             </span>
             <span className={`transition ${showAssumptions ? "rotate-180" : ""}`}>▾</span>
@@ -263,10 +263,10 @@ export default function CarPlanner({
                 { label: "عوارض هر کیلومتر (تومان)", value: tollPerKm, set: setTollPerKm, step: 10, min: 0, def: DEFAULT_TOLL_PER_KM },
                 { label: "پارکینگ هر روز (تومان)", value: parkingPerDay, set: setParkingPerDay, step: 10_000, min: 0, def: DEFAULT_PARKING_PER_DAY },
               ].map((field) => (
-                <label key={field.label} className="rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-2">
+                <label key={field.label} className="rounded-xl border border-white/10 bg-slate-50 px-2.5 py-2">
                   <span className="mb-1 flex items-center justify-between gap-1 text-[10px] text-slate-500">
                     {field.label}
-                    {Number(field.value) !== field.def ? <span className="text-amber-300">تغییرکرده</span> : null}
+                    {Number(field.value) !== field.def ? <span className="text-amber-600">تغییرکرده</span> : null}
                   </span>
                   <input
                     type="number"
@@ -291,15 +291,15 @@ export default function CarPlanner({
           <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.06] p-3.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[10.5px] text-slate-300">جمع هزینهٔ سفر</span>
-              <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold text-amber-200">تخمین با فرض شما</span>
+              <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold text-amber-700">تخمین با فرض شما</span>
             </div>
-            <b className="mt-1 block text-2xl font-black text-cyan-200">{toman(cost.total)}</b>
+            <b className="mt-1 block text-2xl font-black text-cyan-700">{toman(cost.total)}</b>
             <div className="mt-2 grid grid-cols-2 gap-2 text-[10px] text-slate-300">
               <span>سهم هر سرنشین: <b className="text-white">{toman(cost.perPassenger)}</b></span>
               <span>هر کیلومتر: <b className="text-white">{toman(cost.perKm)}</b></span>
             </div>
             {cost.missingDistance ? (
-              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/10 p-2 text-[10.5px] leading-5 text-amber-100">
+              <p className="mt-2 flex items-start gap-1.5 rounded-lg border border-amber-400/20 bg-amber-400/10 p-2 text-[10.5px] leading-5 text-amber-700">
                 <Info className="mt-px h-3 w-3 shrink-0" />
                 مسیر جاده‌ای هنوز اندازه‌گیری نشده؛ این جمع فقط هزینهٔ رانندگی داخل شهر و پارکینگ است.
               </p>
@@ -324,7 +324,7 @@ export default function CarPlanner({
                 <div key={line.id} className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
                     <span className="flex items-center gap-1.5 text-[11px] font-bold text-slate-200">
-                      <Icon className="h-3.5 w-3.5 text-cyan-300" />
+                      <Icon className="h-3.5 w-3.5 text-cyan-700" />
                       {line.label}
                     </span>
                     <b className="text-[11.5px] text-white">{toman(line.amount)}</b>
@@ -388,7 +388,7 @@ export default function CarPlanner({
             }
             aria-pressed={selected}
             className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[12px] font-extrabold transition ${
-              selected ? "bg-cyan-300 text-slate-950" : "border border-white/10 bg-white/5 text-white hover:border-cyan-300/40 hover:bg-white/10"
+              selected ? "bg-cyan-300 text-slate-950" : "border border-white/10 bg-white/5 text-white hover:border-cyan-500/40 hover:bg-white/10"
             }`}
           >
             {selected ? <Check className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}

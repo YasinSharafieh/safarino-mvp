@@ -8,6 +8,7 @@ import TripStatus from "@/components/TripStatus";
 import InsideNavigationWatcher from "@/components/InsideNavigationWatcher";
 import Reveal from "@/components/visual/Reveal";
 import ScrollProgress from "@/components/visual/ScrollProgress";
+import RouteCurtain from "@/components/visual/RouteCurtain";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -57,21 +58,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#120a26",
+  themeColor: "#eef5ff",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="fa" dir="rtl" data-theme="dark" suppressHydrationWarning>
+    <html lang="fa" dir="rtl" data-theme="light" suppressHydrationWarning>
       <head>
         {/* The theme is applied before the first paint, so the page never
             flashes the wrong colours on a slow connection. */}
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('safarino-theme');document.documentElement.dataset.theme=(t==='light'?'light':'dark');}catch(e){}",
+              "try{var t=localStorage.getItem('safarino-theme');document.documentElement.dataset.theme=(t==='dark'?'dark':'light');}catch(e){}",
           }}
         />
         {/* The font is served by Safarino itself: no third-party font server, so
@@ -84,13 +85,15 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           crossOrigin="anonymous"
         />
       </head>
-      <body className="min-h-screen bg-night-900 text-slate-100 antialiased">
+      <body className="min-h-screen bg-[color:var(--page-bg)] text-slate-800 antialiased">
         {/* If the script never runs, nothing stays invisible. */}
         <noscript>
           <style>{`[data-reveal]{opacity:1 !important;transform:none !important}`}</style>
         </noscript>
         <ServiceWorkerRegistrar />
         <ScrollProgress />
+        {/* The brand answers every page change: a road that runs, then withdraws. */}
+        <RouteCurtain />
         <Reveal />
         {/*
           A keyboard or screen-reader traveller lands on the header links first on

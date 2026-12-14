@@ -44,8 +44,8 @@ export default function PlaceToolbar({
   return (
     <div className="mt-3 rounded-2xl border border-white/10 bg-white/[0.03] p-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex min-w-[180px] flex-1 items-center gap-2 rounded-xl border border-white/10 bg-slate-950/40 px-3 py-2">
-          <Search className="h-4 w-4 shrink-0 text-cyan-300" />
+        <label className="flex min-w-[180px] flex-1 items-center gap-2 rounded-xl border border-white/10 bg-slate-50 px-3 py-2">
+          <Search className="h-4 w-4 shrink-0 text-cyan-700" />
           <input
             type="search"
             value={options.query || ""}
@@ -61,8 +61,8 @@ export default function PlaceToolbar({
           ) : null}
         </label>
 
-        <label className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-950/40 px-2.5 py-2 text-[10.5px] text-slate-300">
-          <ArrowDownWideNarrow className="h-3.5 w-3.5 text-cyan-300" />
+        <label className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-50 px-2.5 py-2 text-[10.5px] text-slate-300">
+          <ArrowDownWideNarrow className="h-3.5 w-3.5 text-cyan-700" />
           <select
             value={options.sort || "distance"}
             onChange={(event) => onChange({ ...options, sort: event.target.value as SortMode })}
@@ -78,14 +78,14 @@ export default function PlaceToolbar({
 
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         <span className="flex items-center gap-1 text-[10px] font-bold text-slate-400">
-          <SlidersHorizontal className="h-3.5 w-3.5 text-cyan-300" />
+          <SlidersHorizontal className="h-3.5 w-3.5 text-cyan-700" />
           فیلتر
         </span>
         <button
           type="button"
           onClick={() => onChange({ ...options, onlyWithPhoto: !options.onlyWithPhoto })}
           aria-pressed={Boolean(options.onlyWithPhoto)}
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.onlyWithPhoto ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
+          className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.onlyWithPhoto ? "border-cyan-500/50 bg-cyan-400/15 text-cyan-800" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
         >
           <ImageIcon className="h-3 w-3" />
           فقط دارای عکس
@@ -94,7 +94,7 @@ export default function PlaceToolbar({
           type="button"
           onClick={() => onChange({ ...options, onlyWithArticle: !options.onlyWithArticle })}
           aria-pressed={Boolean(options.onlyWithArticle)}
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.onlyWithArticle ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
+          className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.onlyWithArticle ? "border-cyan-500/50 bg-cyan-400/15 text-cyan-800" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
         >
           <BookOpen className="h-3 w-3" />
           فقط دارای مقاله
@@ -103,7 +103,7 @@ export default function PlaceToolbar({
           type="button"
           onClick={() => onChange({ ...options, onlyFavorites: !options.onlyFavorites })}
           aria-pressed={Boolean(options.onlyFavorites)}
-          className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.onlyFavorites ? "border-rose-400/50 bg-rose-400/15 text-rose-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
+          className={`flex items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.onlyFavorites ? "border-rose-400/50 bg-rose-400/15 text-rose-700" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
         >
           <Heart className={`h-3 w-3 ${options.onlyFavorites ? "fill-current" : ""}`} />
           علاقه‌مندی‌ها ({new Intl.NumberFormat("fa-IR").format(favoriteCount)})
@@ -115,7 +115,7 @@ export default function PlaceToolbar({
             type="button"
             onClick={() => onChange({ ...options, maxDistanceKm: options.maxDistanceKm === limit ? null : limit })}
             aria-pressed={options.maxDistanceKm === limit}
-            className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.maxDistanceKm === limit ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
+            className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${options.maxDistanceKm === limit ? "border-cyan-500/50 bg-cyan-400/15 text-cyan-800" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
           >
             تا {new Intl.NumberFormat("fa-IR").format(limit)} کیلومتر
           </button>
@@ -131,7 +131,7 @@ export default function PlaceToolbar({
               type="button"
               onClick={() => toggleCategory(item.category)}
               aria-pressed={selected.includes(item.category)}
-              className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${selected.includes(item.category) ? "border-cyan-400/50 bg-cyan-400/15 text-cyan-100" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
+              className={`rounded-lg border px-2 py-1 text-[10px] font-bold transition ${selected.includes(item.category) ? "border-cyan-500/50 bg-cyan-400/15 text-cyan-800" : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/[0.08]"}`}
             >
               {item.category} <span className="text-[10px] text-slate-500">({new Intl.NumberFormat("fa-IR").format(item.count)})</span>
             </button>

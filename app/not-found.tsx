@@ -32,10 +32,10 @@ const WAYS = [
 export default function NotFound() {
   return (
     <main id="main" className="mx-auto flex min-h-[70vh] w-full max-w-3xl flex-col items-center justify-center px-4 py-16 text-center">
-      <span className="grid h-16 w-16 place-items-center rounded-3xl border border-cyan-400/25 bg-cyan-400/10 text-cyan-200">
+      <span className="grid h-16 w-16 place-items-center rounded-3xl border border-cyan-500/30 bg-cyan-50 text-cyan-700">
         <LifeBuoy className="h-7 w-7" />
       </span>
-      <p className="mt-5 text-[11px] font-black tracking-widest text-cyan-300/80">خطای ۴۰۴</p>
+      <p className="mt-5 text-[11px] font-black tracking-widest text-cyan-700/80">خطای ۴۰۴</p>
       <h1 className="mt-2 text-2xl font-black text-white sm:text-3xl">این صفحه پیدا نشد</h1>
       <p className="mt-3 max-w-md text-[12px] leading-7 text-slate-400">
         نشانی‌ای که باز کردی وجود ندارد یا جابه‌جا شده است. سفرت پاک نشده — از یکی از این راه‌ها ادامه بده.
@@ -46,9 +46,9 @@ export default function NotFound() {
           <Link
             key={way.href}
             href={way.href}
-            className="glass-soft flex items-center gap-3 p-3.5 text-right transition hover:border-cyan-300/40 hover:bg-white/[0.06]"
+            className="glass-soft flex items-center gap-3 p-3.5 text-right transition hover:border-cyan-500/40 hover:bg-white/[0.06]"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cyan-400/10 text-cyan-200">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-cyan-50 text-cyan-700">
               <way.Icon className="h-4 w-4" />
             </span>
             <span className="min-w-0 flex-1">

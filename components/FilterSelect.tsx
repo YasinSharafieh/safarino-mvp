@@ -58,19 +58,19 @@ export default function FilterSelect({ label, value, options, onChange, hint, cl
         aria-label={ariaLabel || label}
         className={`flex w-full items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-right text-xs font-bold transition ${
           open
-            ? "border-cyan-400/60 bg-cyan-400/10 text-white"
-            : "border-white/15 bg-night-800 text-white hover:border-cyan-400/40 hover:bg-white/10"
+            ? "border-cyan-400/60 bg-cyan-50 text-white"
+            : "border-slate-900/10 bg-white text-slate-800 hover:border-cyan-500/40 hover:bg-cyan-50"
         }`}
       >
         <span className="truncate text-white">{selected?.label}</span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-cyan-300 transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown className={`h-4 w-4 shrink-0 text-cyan-700 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {hint && <span className="mt-1.5 block text-[10px] text-slate-500">{hint}</span>}
       {open && (
         <ul
           id={listId}
           role="listbox"
-          className="absolute inset-x-0 z-50 mt-2 max-h-64 overflow-auto rounded-2xl border border-cyan-400/25 bg-[#1b1036] p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
+          className="absolute inset-x-0 z-50 mt-2 max-h-64 overflow-auto rounded-2xl border border-cyan-500/30 bg-[#ffffff] p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl"
         >
           {options.map((option) => {
             const active = option.value === value;
@@ -83,11 +83,11 @@ export default function FilterSelect({ label, value, options, onChange, hint, cl
                     setOpen(false);
                   }}
                   className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-right text-xs font-bold transition ${
-                    active ? "bg-cyan-400/20 text-cyan-100" : "text-slate-200 hover:bg-white/10 hover:text-white"
+                    active ? "bg-cyan-100 text-cyan-800" : "text-slate-200 hover:bg-white/10 hover:text-white"
                   }`}
                 >
                   <span>{option.label}</span>
-                  {active && <Check className="h-4 w-4 text-cyan-300" />}
+                  {active && <Check className="h-4 w-4 text-cyan-700" />}
                 </button>
               </li>
             );

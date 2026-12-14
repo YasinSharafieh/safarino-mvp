@@ -129,7 +129,7 @@ export default function GroupSplit({
     <section className={`rounded-2xl border border-white/10 bg-white/[0.03] p-3 sm:p-4 ${className}`} aria-label="دستیار گروه">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-[11px] font-black text-white">
-          <Users className="h-3.5 w-3.5 text-teal-200" />
+          <Users className="h-3.5 w-3.5 text-teal-700" />
           دستیار گروه — سهم هر نفر
         </h3>
         <div className="flex items-center gap-1">
@@ -165,13 +165,13 @@ export default function GroupSplit({
                   onChange={(event) => rename(member.id, event.target.value.slice(0, 40))}
                   onBlur={() => persist(members)}
                   aria-label={`نام عضو ${member.name}`}
-                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] text-white outline-none focus:border-cyan-300/40"
+                  className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/[0.04] px-2 py-1 text-[10px] text-white outline-none focus:border-cyan-500/40"
                 />
                 <select
                   value={member.weight}
                   onChange={(event) => reweight(member.id, Number(event.target.value))}
                   aria-label={`سهم ${member.name}`}
-                  className="rounded-lg border border-white/10 bg-[#150f2c] px-1.5 py-1 text-[10px] text-slate-100 outline-none"
+                  className="rounded-lg border border-white/10 bg-[#f4f9ff] px-1.5 py-1 text-[10px] text-slate-100 outline-none"
                 >
                   {[1, 2, 3, 4].map((weight) => (
                     <option key={weight} value={weight}>
@@ -184,17 +184,17 @@ export default function GroupSplit({
                   onClick={() => remove(member.id)}
                   disabled={members.length <= 1}
                   aria-label={`حذف ${member.name}`}
-                  className="rounded-lg border border-rose-300/20 bg-rose-400/10 p-1 text-rose-200 transition hover:bg-rose-400/20 disabled:opacity-30"
+                  className="rounded-lg border border-rose-300/20 bg-rose-400/10 p-1 text-rose-700 transition hover:bg-rose-400/20 disabled:opacity-30"
                 >
                   <Trash2 className="h-2.5 w-2.5" />
                 </button>
               </div>
               <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-300">
-                <span className="font-black text-teal-200">{row ? `${fa(row.sharePct)}٪` : "—"}</span>
+                <span className="font-black text-teal-700">{row ? `${fa(row.sharePct)}٪` : "—"}</span>
                 <span>از بودجه {row ? money(row.budgetShare) : "—"}</span>
                 <span>از هزینهٔ برنامه {row ? money(row.plannedShare) : "—"}</span>
                 <span>خرج‌شده {row ? money(row.spentShare) : "—"}</span>
-                <span className={row && row.overShare ? "font-black text-rose-300" : "text-emerald-200"}>
+                <span className={row && row.overShare ? "font-black text-rose-600" : "text-emerald-700"}>
                   مانده {row ? money(row.remainingShare) : "—"}
                 </span>
               </div>
@@ -203,7 +203,7 @@ export default function GroupSplit({
         })}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-teal-300/20 bg-teal-400/[0.07] px-2.5 py-1.5 text-[10px] text-teal-50">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-teal-300/20 bg-teal-400/[0.07] px-2.5 py-1.5 text-[10px] text-teal-700">
         <span className="flex items-center gap-1 font-black">
           <Wallet className="h-2.5 w-2.5" />
           جمع دقیق: {money(summary.totals.budget)}
@@ -221,7 +221,7 @@ export default function GroupSplit({
           </li>
         ))}
       </ul>
-      {saved ? <p className="mt-1 text-[10px] text-emerald-200">{saved}</p> : null}
+      {saved ? <p className="mt-1 text-[10px] text-emerald-700">{saved}</p> : null}
     </section>
   );
 }

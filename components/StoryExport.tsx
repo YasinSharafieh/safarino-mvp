@@ -25,9 +25,9 @@ export default function StoryExport({ input }: { input: StoryInput }) {
 
       // Background: the site's own dusk, with the destination's aura on top.
       const gradient = context.createLinearGradient(0, 0, STORY_SIZE.width, STORY_SIZE.height);
-      gradient.addColorStop(0, "#2c1256");
-      gradient.addColorStop(0.55, "#180f33");
-      gradient.addColorStop(1, "#0a0716");
+      gradient.addColorStop(0, "#e6f1ff");
+      gradient.addColorStop(0.55, "#f7fbff");
+      gradient.addColorStop(1, "#eaf3ff");
       context.fillStyle = gradient;
       context.fillRect(0, 0, STORY_SIZE.width, STORY_SIZE.height);
 
@@ -75,7 +75,7 @@ export default function StoryExport({ input }: { input: StoryInput }) {
       context.fillText(scene.title.slice(0, 22), right, y);
       y += 96;
 
-      context.fillStyle = "#c4b5fd";
+      context.fillStyle = "#82bbff";
       context.font = "600 44px Vazirmatn, sans-serif";
       context.fillText(scene.subtitle.slice(0, 46), right, y);
       y += 110;
@@ -179,7 +179,7 @@ export default function StoryExport({ input }: { input: StoryInput }) {
         </button>
       </div>
 
-      {error ? <p className="mt-2 text-[10px] text-rose-200">{error}</p> : null}
+      {error ? <p className="mt-2 text-[10px] text-rose-700">{error}</p> : null}
 
       {blobs.current.length ? (
         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -193,7 +193,7 @@ export default function StoryExport({ input }: { input: StoryInput }) {
               تصویر {new Intl.NumberFormat("fa-IR").format(index + 1)}
             </button>
           ))}
-          <button type="button" onClick={() => void share()} className="inline-flex items-center gap-1 rounded-lg border border-fuchsia-400/30 bg-fuchsia-400/10 px-2.5 py-1 text-[10.5px] font-bold text-fuchsia-100 transition hover:bg-fuchsia-400/20">
+          <button type="button" onClick={() => void share()} className="inline-flex items-center gap-1 rounded-lg border border-fuchsia-400/30 bg-fuchsia-400/10 px-2.5 py-1 text-[10.5px] font-bold text-teal-800 transition hover:bg-fuchsia-400/20">
             <Share2 className="h-3 w-3" />
             اشتراک‌گذاری
           </button>
