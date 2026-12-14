@@ -863,14 +863,40 @@ select.field-sm {
   button.rounded-full,
   [role="button"].rounded-full {
     min-height: 40px;
+    min-width: 40px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
   }
 
-  /* The logo is a link, not a button: it must not grow to 44px and push the bar. */
+  /* Height alone is not a target. A bookmark button that is 26px wide and 44
+     tall is still a coin toss for a thumb — width is half of the target. Boxes
+     can always afford the width; a link in the middle of a sentence cannot, so
+     only an icon-only link earns it here. */
+  button,
+  select,
+  summary,
+  [role="button"],
+  a[href]:has(> svg) {
+    min-width: 44px;
+  }
+
+  /* The logo is a link, not a button: it must not grow to 44px and push the bar.
+     What it does earn is a full 44px of tappable box around the mark itself. */
   .site-header a[href]:has(.brand-lockup) {
     min-height: 0;
+    min-width: 0;
   }
+
+  .site-header a[href]:has(.brand-lockup) svg,
+  .site-header a[href]:has(.brand-lockup) img {
+    padding-block: 3px;
+    box-sizing: content-box;
+  }
+
+  /* A tick box drawn at 16px is a target you miss. The box stays 16px and the
+     label around it is the target — it already carries the 44px rule above,
+     and a box inside a label is toggled by a press anywhere on that label. */
 
   /* 3 — the floating companion steps over the action bar when there is one, and
      only then. An orb parked permanently in mid-air covers the very options a
