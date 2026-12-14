@@ -51,7 +51,10 @@ export default function BudgetGauge({
         </span>
       </div>
 
-      <div className="mt-1 flex items-center gap-3">
+      {/* On a phone the dial and its paragraph cannot share a row: the dial keeps
+          its width, so the words get two per line. They stack instead — dial
+          first, then the reading, at full width. */}
+      <div className="mt-1 flex flex-col items-center gap-3 sm:flex-row">
         <svg viewBox="0 0 240 140" className="h-[86px] w-[152px] shrink-0" role="img" aria-label={`${gauge.zoneLabel}، ${fa(gauge.usedPct)} درصد بودجه مصرف شده`}>
           <defs>
             <linearGradient id="gauge-fade" x1="0" x2="1">
@@ -82,8 +85,11 @@ export default function BudgetGauge({
             <circle cx="120" cy="45" r="5" fill={zoneColor} />
           </g>
           <circle cx="120" cy="120" r="9" fill="#e9f2ff" stroke={zoneColor} strokeWidth="3" />
-          <text x="30" y="136" textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="9">۰٪</text>
-          <text x="210" y="136" textAnchor="middle" fill="rgba(255,255,255,0.35)" fontSize="9">۱۰۰٪</text>
+          {/* The two ends of the scale. Nine pixels of white at 35% is a whisper on
+              a monitor and nothing at all on a phone, so the labels take the
+              phone's type floor and a colour that is actually there. */}
+          <text x="30" y="136" textAnchor="middle" fill="rgba(226,237,250,0.62)" fontSize="11" className="gauge-end">۰٪</text>
+          <text x="210" y="136" textAnchor="middle" fill="rgba(226,237,250,0.62)" fontSize="11" className="gauge-end">۱۰۰٪</text>
         </svg>
 
         <div className="min-w-0 flex-1">

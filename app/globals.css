@@ -931,7 +931,8 @@ select.field-sm {
 
   /* A 10px number inside a 6px badge is fine; a 10px sentence is not. */
   .step-dot + span,
-  .tabnum {
+  .tabnum,
+  .gauge-end {
     font-size: 11px;
   }
 }
