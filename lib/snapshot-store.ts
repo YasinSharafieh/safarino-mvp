@@ -79,7 +79,17 @@ export async function readWithRefresh<T>(
   },
 ): Promise<{ snapshot: Snapshot<T> | null; source: SnapshotSource; refreshed: (() => Promise<void>) | null }> {
   const fresh = await readFreshSnapshot<T>(base);
-  if (fresh !== null) {
+  /**
+   * «پاسخ خالیِ کش‌شده، پاسخ نیست — حتی اگر تازه باشد.»
+   *
+   * An empty payload written into the fresh copy by a crawl that failed stays
+   * there for its whole TTL. One bad minute therefore erased a city for a day,
+   * and no amount of retrying could help, because the retry never ran: the read
+   * path served the stored failure as «just fetched». A payload the caller says
+   * is not worth keeping is not served at all — the crawl happens instead.
+   */
+  const freshUsable = fresh !== null && (!options.worthKeeping || options.worthKeeping(fresh));
+  if (freshUsable) {
     return { snapshot: { value: fresh, storedAt: new Date().toISOString(), age: "fresh" }, source: "fresh-cache", refreshed: null };
   }
 
