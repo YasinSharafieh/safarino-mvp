@@ -128,8 +128,11 @@ export default function TripStatus({ className = "" }: { className?: string }) {
   const chips: StatusChip[] = status.chips.filter(() => !isHome);
 
   return (
-    <div className={`mx-auto w-full max-w-6xl px-4 pb-2 pt-1.5 print:hidden sm:px-6 ${className}`}>
-      <div className="overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card">
+    <div className={`mx-auto flex w-full max-w-6xl px-4 pb-2 pt-1.5 print:hidden sm:px-6 ${className}`}>
+      {/* The bar hugs what it says. On the home page that is three words; on the
+          phases it is the whole trip. A card stretched to the page width around
+          two chips reads as a layout mistake, not as a bar. */}
+      <div className="max-w-full overflow-hidden rounded-2xl border border-slate-900/[0.07] bg-white shadow-card">
         {/* One row: where the trip stands, what it holds, and the one next step. */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-2.5 py-1.5">
           {/* How far along the five steps are — dots, not a number to decode. */}
