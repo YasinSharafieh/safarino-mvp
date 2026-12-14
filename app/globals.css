@@ -39,6 +39,9 @@
   --ink: #0c1b33;
   --ink-soft: #3f5573;
   --ink-muted: #5a6f8c;
+  /* Every "you are inside the budget" green was picked on a dark card; this is
+     the daylight twin, deep enough to clear 4.5:1 on white and on paper. */
+  --ink-good: #0a6b52;
   --line: rgba(12, 27, 51, 0.1);
   --surface: rgba(255, 255, 255, 0.86);
   --surface-strong: #ffffff;
@@ -61,6 +64,7 @@
   --ink: #f2f7ff;
   --ink-soft: #c3d5ec;
   --ink-muted: #8ea7c6;
+  --ink-good: #6ee7b7;
   --line: rgba(255, 255, 255, 0.12);
   --surface: rgba(255, 255, 255, 0.06);
   --surface-strong: rgba(255, 255, 255, 0.1);
@@ -1193,6 +1197,13 @@ select.field-sm {
 [data-theme="dark"] [class*="text-turquoise-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
 [data-theme="dark"] [class*="text-saffron-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)) {
   color: #ffd04a;
+}
+
+/* Emerald-600 is a 3.8:1 green on white. In daylight the whole emerald and
+   green family is re-inked; a filled chip or a brand surface keeps its own. */
+[class*="text-emerald-"]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *, .chip-brand, .chip-brand *, [data-keep-white], [data-keep-white] *)),
+[class*="text-green-"]:not(*:is(.scene, .scene *, .on-media, .on-media *, .solid, .solid *, .btn-primary, .btn-primary *, .chip-brand, .chip-brand *, [data-keep-white], [data-keep-white] *)) {
+  color: var(--ink-good);
 }
 
 [data-theme="dark"] [class*="text-emerald-"]:not(*:is(.scene, .scene *, .on-media, .on-media *)),
