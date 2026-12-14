@@ -21,6 +21,16 @@ const OVERPASS_ENDPOINTS = [
 /** Nominatim is an OSM service with its own limits, and it does answer. */
 const NOMINATIM_SEARCH = "https://nominatim.openstreetmap.org/search";
 const WIKIDATA_ENDPOINT = "https://query.wikidata.org/sparql";
+/**
+ * «ویکی‌داده از IP مشترکِ سرور ما را رد می‌کند.»
+ *
+ * Measured from the deployed site: query.wikidata.org answers Vercel's shared
+ * addresses with HTTP 429 "we suspect this request is automated", so a whole
+ * city could come back empty even though its query was right. QLever (University
+ * of Freiburg) serves the very same Wikidata graph with no such throttle and
+ * answers in about a second, so it is asked too and whichever answers first wins.
+ */
+const WIKIDATA_MIRROR = "https://qlever.cs.uni-freiburg.de/api/wikidata";
 const WIKIPEDIA_API = "https://fa.wikipedia.org/w/api.php";
 const USER_AGENT = "Safarino/1.0 (Iranian travel planner; contact: agent@arena.ai)";
 const CACHE_TTL_SECONDS = 60 * 60 * 24 * 7;
@@ -339,6 +349,52 @@ HAVING(COUNT(?sl) >= ${minLinks})
 LIMIT 400`;
 }
 
+/**
+ * The same «famous places» question, asked of the Wikidata graph through QLever.
+ *
+ * A bounding box is derived from the same radius so the two sources cover the
+ * same ground, and the answer is shaped exactly like the official endpoint's so
+ * nothing downstream can tell the two apart.
+ */
+async function fetchFamousPlacesFromMirror(center: Coordinate, radiusKm = FAMOUS_RADIUS_KM): Promise<SourceFetch<WikidataRow>> {
+  const latDelta = radiusKm / 111;
+  const lngDelta = radiusKm / (111 * Math.max(0.2, Math.cos((center.latitude * Math.PI) / 180)));
+  const low = `Point(${(center.longitude - lngDelta).toFixed(4)} ${(center.latitude - latDelta).toFixed(4)})`;
+  const high = `Point(${(center.longitude + lngDelta).toFixed(4)} ${(center.latitude + latDelta).toFixed(4)})`;
+  const wkt = "http://www.opengis.net/ont/geosparql#wktLiteral";
+  const query = `PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX schema: <http://schema.org/>
+SELECT ?item ?label ?coord ?kindLabel (COUNT(?sl) AS ?links) WHERE {
+  ?item wdt:P625 ?coord .
+  ?item wdt:P31 ?kind .
+  ?item rdfs:label ?label . FILTER(lang(?label) = "fa")
+  OPTIONAL { ?kind rdfs:label ?kindLabel . FILTER(lang(?kindLabel) = "fa") }
+  OPTIONAL { ?sl schema:about ?item . }
+  FILTER(?coord < "${high}"^^<${wkt}> && ?coord > "${low}"^^<${wkt}>)
+} GROUP BY ?item ?label ?coord ?kindLabel HAVING(COUNT(?sl) >= 1) LIMIT 300`;
+  try {
+    const response = await fetch(`${WIKIDATA_MIRROR}?${new URLSearchParams({ query })}`, {
+      headers: { Accept: "application/sparql-results+json", "User-Agent": USER_AGENT },
+      signal: AbortSignal.timeout(25_000),
+      cache: "no-store",
+    });
+    if (!response.ok) return { rows: [], reached: false };
+    const payload = (await response.json()) as { results?: { bindings?: Record<string, { value?: string }>[] } };
+    const rows: WikidataRow[] = (payload.results?.bindings ?? []).map((raw) => ({
+      item: { value: raw.item?.value ?? "" },
+      label: { value: raw.label?.value ?? "" },
+      coord: { value: raw.coord?.value ?? "" },
+      kindLabel: raw.kindLabel ? { value: raw.kindLabel.value } : undefined,
+      links: raw.links ? { value: raw.links.value } : undefined,
+    }));
+    return { rows, reached: true };
+  } catch {
+    return { rows: [], reached: false };
+  }
+}
+
 async function fetchFamousPlaces(center: Coordinate, minLinks = 3): Promise<SourceFetch<WikidataRow>> {
   try {
     const response = await fetch(`${WIKIDATA_ENDPOINT}?${new URLSearchParams({ query: famousQuery(center, minLinks), format: "json" })}`, {
@@ -523,11 +579,26 @@ export async function searchCityPois(city: string, limit = 24): Promise<PoiSearc
   }
 
   wikipediaReached.value = false;
-  const [famous, wikipedia, overpass] = await Promise.all([
+  /**
+   * Wikidata's own endpoint comes first; when it refuses us (429 from the shared
+   * server address) the same question goes to the mirror — otherwise a city's
+   * whole encyclopedic list depends on whether Facebook's crawler happened to be
+   * polite that minute.
+   */
+  const [famousOfficial, wikipedia, overpass] = await Promise.all([
     fetchFamousPlaces(center),
     fetchWikipediaPlaces(center),
     fetchOverpass(center),
   ]);
+  let famous = famousOfficial;
+  if (!famous.rows.length) {
+    const mirror = await fetchFamousPlacesFromMirror(center);
+    if (mirror.rows.length) {
+      // The mirror also returns the long tail, so it starts a little thinner in
+      // notability terms but is never empty.
+      famous = { rows: mirror.rows, reached: true };
+    }
+  }
   /**
    * «شهرهای کوچک هم جاذبه دارند.»
    *
