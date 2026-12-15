@@ -537,14 +537,12 @@ export default function HomeDeals() {
                     </p>
 
                     <div className="mt-3 space-y-1.5 border-t border-white/5 pt-3 text-[10px] leading-5 text-slate-300">
-                      <p className="flex items-start gap-1.5">
-                        <ModeIcon className="mt-0.5 h-3 w-3 shrink-0 text-cyan-700" />
-                        <span>
-                          {pkg.ticket.modeLabel} {pkg.ticket.operator}
-                          {faClock(pkg.ticket.departure) ? ` · حرکت ${faClock(pkg.ticket.departure)}` : ""} ·{" "}
-                          <b className="text-white">{compact(pkg.ticketTotalToman)} میلیون</b> رفت‌وبرگشت
-                        </span>
-                      </p>
+                      {([ ["رفت", pkg.ticket.outbound], ["برگشت", pkg.ticket.inbound] ] as const).map(([label, leg]) => leg ? (
+                        <p key={label} className="flex items-start gap-1.5">
+                          <ModeIcon className="mt-0.5 h-3 w-3 shrink-0 text-cyan-700" />
+                          <span>{label}: {pkg.ticket.modeLabel} {leg.operator} · {leg.providerLabel}{faClock(leg.departure) ? ` · حرکت ${faClock(leg.departure)}` : ""} · <b className="text-white">{money(leg.totalToman)} تومان</b></span>
+                        </p>
+                      ) : null)}
                       <p className="flex items-start gap-1.5">
                         <BedDouble className="mt-0.5 h-3 w-3 shrink-0 text-teal-600" />
                         <span>
@@ -582,9 +580,7 @@ export default function HomeDeals() {
           <p className="mt-3 flex flex-wrap items-center gap-1.5 text-[10.5px] leading-5 text-slate-500">
             <Info className="h-3 w-3 shrink-0" />
             {data?.note}
-            {packages.some((pkg) => pkg.ticket.returnEstimated)
-              ? " در بسته‌هایی که بلیت برگشت در فهرست منابع نبود، قیمت برگشت با همان نرخ رفت حساب شده و در صفحهٔ بلیت مشخص است."
-              : ""}
+            انتخاب بسته به معنی رزرو قطعی نیست؛ هر دو بلیت و اقامت باید جداگانه در صفحهٔ ارائه‌دهنده تأیید و خریداری شوند.
           </p>
           <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10.5px] leading-5 text-slate-500">
             <MapPin className="h-3 w-3 shrink-0" />

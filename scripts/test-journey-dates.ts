@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import { moveJourneyDate } from "../lib/journey-dates";
+const trip = { departureDate: "2027-01-17", returnDate: "2027-01-24", days: 7 };
+assert.deepEqual(moveJourneyDate(trip, "outbound", "2027-01-22"), {departureDate:"2027-01-22",returnDate:"2027-01-29",days:7});
+assert.deepEqual(moveJourneyDate(trip, "return", "2027-01-19"), {departureDate:"2027-01-17",returnDate:"2027-01-19",days:2});
+assert.equal(moveJourneyDate(trip, "return", "2027-01-17"), null);
+assert.equal(moveJourneyDate(trip, "return", "2027-01-16"), null);
+assert.equal(moveJourneyDate(trip, "outbound", "2027-02-30"), null);
+assert.deepEqual(moveJourneyDate({...trip,returnDate:""}, "outbound", "2027-01-18"), {departureDate:"2027-01-18",returnDate:"",days:7});
+console.log("journey-date regression tests passed");

@@ -17,7 +17,18 @@ import { IRANIAN_CITIES } from "./iran-cities";
 import { readFreshSnapshot, readStaleSnapshot, snapshotKey, writeSnapshot } from "./snapshot-store";
 import { getProviderCache, setProviderCache } from "./provider-cache";
 import { searchTransport, type TransportSearchPayload } from "./transport-search";
-import type { TransportMode, TransportOffer } from "./transport-types";
+import { PROVIDER_LABELS as TICKET_PROVIDER_LABELS, type TransportMode, type TransportOffer } from "./transport-types";
+
+export type PackageLeg = {
+  operator: string;
+  serviceLabel: string;
+  departure: string;
+  arrival: string | null;
+  unitPriceToman: number;
+  totalToman: number;
+  providerLabel: string;
+  bookingUrl: string;
+};
 
 export type PackageTicket = {
   mode: TransportMode;
@@ -31,6 +42,8 @@ export type PackageTicket = {
   bookingUrl: string;
   /** true when the return leg price is the outbound fare, clearly labelled as such. */
   returnEstimated: boolean;
+  outbound?: PackageLeg;
+  inbound?: PackageLeg;
 };
 
 export type PackageStay = {
@@ -251,7 +264,7 @@ async function buildPackage(
   const nights = Math.max(1, entry.days - 1);
   const departureDate = isoIn(departOffset);
   const returnDate = isoIn(departOffset + nights);
-  const base = snapshotKey("trip-package-v1", {
+  const base = snapshotKey("trip-package-v2", {
     origin,
     destination,
     mode: entry.mode,
@@ -268,67 +281,42 @@ async function buildPackage(
      * actually answered is the one the card shows.
      */
     const tryMode = async (mode: TransportMode) => {
-      const result = await withDeadline(
-        searchTransport({ mode, origin, destination, date: departureDate, returnDate, adults: travellers, children: 0, infants: 0 }),
-        40_000,
-      );
-      return result?.payload?.offers?.length ? result : null;
+      const party = { mode, adults: travellers, children: 0, infants: 0 };
+      const results = await Promise.all([
+        withDeadline(searchTransport({ ...party, origin, destination, date: departureDate }), 40_000).catch(() => null),
+        withDeadline(searchTransport({ ...party, origin: destination, destination: origin, date: returnDate }), 40_000).catch(() => null),
+      ]);
+      const select = (offers: TransportOffer[]) => cheapest(offers.filter((offer) => offer.seatsLeft == null || offer.seatsLeft >= travellers));
+      const outbound = results[0] ? select(results[0].payload.offers) : null;
+      const inbound = results[1] ? select(results[1].payload.offers) : null;
+      if (!outbound || !inbound) return null;
+      return { mode, outbound, inbound, total: (outbound.priceToman + inbound.priceToman) * travellers };
     };
-    /**
-     * Every mode that could realistically serve this route is searched at the
-     * same time, and the cheapest real ticket wins — a train that does not run
-     * that day must never make the traveller pay for a bus when a plane was
-     * cheaper. The card always names the mode it actually found.
-     */
-    const modes: TransportMode[] = entry.mode === "bus" ? ["bus", "train", "plane"] : [entry.mode, "bus", "train"];
+    const modes: TransportMode[] = Array.from(new Set<TransportMode>([entry.mode, "bus", "train", "plane"]));
     const [transportAnswers, stayResult] = await Promise.all([
       Promise.all(modes.map((mode) => tryMode(mode))),
-      withDeadline(
-        searchMultiProviderAccommodation({
-          kind: entry.kind,
-          city: destination,
-          checkIn: departureDate,
-          checkOut: returnDate,
-          adults: travellers,
-          childAges: [],
-          infantAges: [],
-        }),
-        40_000,
-      ),
+      withDeadline(searchMultiProviderAccommodation({ kind: entry.kind, city: destination, checkIn: departureDate, checkOut: returnDate, adults: travellers, childAges: [], infantAges: [] }), 40_000),
     ]);
-
-    const answered = transportAnswers.filter(
-      (item): item is NonNullable<typeof item> => Boolean(item?.payload?.offers?.length),
-    );
-    // The cheapest outbound fare across the modes that really answered.
-    const cheapestFare = (item: (typeof answered)[number]) => cheapest(item!.payload.offers)?.priceToman ?? Number.POSITIVE_INFINITY;
-    answered.sort((a, b) => cheapestFare(a) - cheapestFare(b));
-    const transport = answered[0] ?? null;
-    const payload: TransportSearchPayload | null = transport?.payload ?? null;
-    const outbound = payload ? cheapest(payload.offers) : null;
-    const inbound = payload ? cheapest(payload.returningOffers) : null;
+    const choices = transportAnswers.filter((item): item is NonNullable<typeof item> => item !== null).sort((a, b) => a.total - b.total);
+    const selected = choices[0];
     const stayOffer = stayResult?.offers
-      ?.filter((offer) => offer.pricePerNightToman > 0 && offer.bookingUrl)
+      ?.filter((offer) => offer.priceTotalToman > 0 && offer.pricePerNightToman > 0 && offer.bookingUrl)
       .sort((a, b) => a.priceTotalToman - b.priceTotalToman)[0];
-    if (!outbound || !stayOffer) return null;
-
-    // A return ticket we could not read is not silently dropped: the package is
-    // priced on the outbound fare and marked as an estimate.
-    const returnEstimated = !inbound;
-    const backPrice = inbound ? inbound.priceToman : outbound.priceToman;
-    const ticketTotal = outbound.priceToman + backPrice;
-
+    if (!selected || !stayOffer) return null;
+    const { outbound, inbound } = selected;
+    const ticketTotal = selected.total;
+    const labelFor = (offer: TransportOffer) => TICKET_PROVIDER_LABELS[offer.provider] || offer.provider;
+    const asLeg = (offer: TransportOffer): PackageLeg => ({
+      operator: offer.operator, serviceLabel: offer.serviceLabel, departure: offer.departure,
+      arrival: offer.arrival, unitPriceToman: offer.priceToman, totalToman: offer.priceToman * travellers,
+      providerLabel: labelFor(offer), bookingUrl: offer.bookingUrl,
+    });
     const ticket: PackageTicket = {
-      mode: payload?.mode ?? entry.mode,
-      modeLabel: MODE_LABELS[payload?.mode ?? entry.mode],
-      operator: outbound.operator,
-      serviceLabel: inbound ? `${outbound.serviceLabel} رفت · ${inbound.serviceLabel} برگشت` : outbound.serviceLabel,
-      departure: outbound.departure,
-      arrival: outbound.arrival,
-      priceToman: ticketTotal,
-      providerLabel: payload?.providerStatuses?.find((status) => status.status === "ok")?.label || "علی‌بابا",
-      bookingUrl: outbound.bookingUrl,
-      returnEstimated,
+      mode: selected.mode, modeLabel: MODE_LABELS[selected.mode], operator: outbound.operator,
+      serviceLabel: `${outbound.serviceLabel} رفت · ${inbound.serviceLabel} برگشت`,
+      departure: outbound.departure, arrival: outbound.arrival, priceToman: ticketTotal,
+      providerLabel: labelFor(outbound), bookingUrl: outbound.bookingUrl, returnEstimated: false,
+      outbound: asLeg(outbound), inbound: asLeg(inbound),
     };
 
     // Some providers publish only a short name («پاییز»); the type in front keeps
@@ -349,7 +337,7 @@ async function buildPackage(
     };
 
     const draft = {
-      id: `${origin}-${destination}-${payload?.mode ?? entry.mode}-${departureDate}`.replace(/\s+/g, "-"),
+      id: `${origin}-${destination}-${selected.mode}-${departureDate}`.replace(/\s+/g, "-"),
       origin,
       destination,
       days: entry.days,
@@ -365,13 +353,13 @@ async function buildPackage(
       fetchedAt: new Date().toISOString(),
       fromStoredCopy: false,
     } satisfies Omit<TripPackage, "continueUrl">;
-    const linkMode = payload?.mode ?? entry.mode;
+    const linkMode = selected.mode;
     return {
       ...draft,
       continueUrl: continueUrl(
         draft,
-        prefillTicket(outbound, linkMode, ticket.providerLabel),
-        inbound ? prefillTicket(inbound, linkMode, ticket.providerLabel) : null,
+        prefillTicket(outbound, linkMode, labelFor(outbound)),
+        prefillTicket(inbound, linkMode, labelFor(inbound)),
       ),
     };
   };

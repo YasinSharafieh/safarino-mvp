@@ -62,11 +62,13 @@ export type TransportSearchPayload = {
 export async function ticketAvailability(
   input: Omit<TransportSearchInput, "date">,
   days = 30,
+  startDate?: string,
 ): Promise<{ dates: { date: string; cheapestToman: number | null; offers: number }[]; checked: number }> {
   const today = new Date(Date.now() + 3.5 * 3_600_000).toISOString().slice(0, 10);
+  const firstDate = startDate && /^\d{4}-\d{2}-\d{2}$/.test(startDate) && startDate >= today ? startDate : today;
   const dates: string[] = [];
   for (let offset = 0; offset < days; offset += 1) {
-    const day = new Date(`${today}T00:00:00Z`);
+    const day = new Date(`${firstDate}T00:00:00Z`);
     day.setUTCDate(day.getUTCDate() + offset);
     dates.push(day.toISOString().slice(0, 10));
   }

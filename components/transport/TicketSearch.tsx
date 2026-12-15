@@ -1,5 +1,7 @@
 "use client";
 
+import { moveJourneyDate } from "@/lib/journey-dates";
+
 import SearchJourney from "@/components/visual/SearchJourney";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -386,13 +388,31 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
    * here and shown instantly the next time.
    */
   const [availabilityKey, setAvailabilityKey] = useState("");
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [boardStart, setBoardStart] = useState(todayIso());
+  const minimumBoardDate = activeLeg === "return" && travelData.departureDate ? addDaysToIso(travelData.departureDate, 1) : todayIso();
+  useEffect(() => {
+    const chosen = activeLeg === "return" ? travelData.returnDate : travelData.departureDate;
+    const minimum = activeLeg === "return" && travelData.departureDate ? addDaysToIso(travelData.departureDate, 1) : todayIso();
+    setBoardStart(chosen && chosen >= minimum ? chosen : minimum);
+    // Reset when switching direction; date changes within the visible week need no reset.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLeg]);
+  useEffect(() => {
+    const chosen = activeLeg === "return" ? travelData.returnDate : travelData.departureDate;
+    setBoardStart((current) => {
+      if (current < minimumBoardDate) return minimumBoardDate;
+      if (chosen && (chosen < current || chosen > addDaysToIso(current, 6))) return chosen < minimumBoardDate ? minimumBoardDate : chosen;
+      return current;
+    });
+  }, [activeLeg, minimumBoardDate, travelData.departureDate, travelData.returnDate]);
   const availabilityPlan = useMemo(() => {
     const days: string[] = [];
     const today = todayIso();
     for (let offset = 0; offset < 31; offset += 1) days.push(addDaysToIso(today, offset));
     return days;
   }, []);
-  const routeKey = originCity && destinationCity ? `${mode}|${originCity.code}|${destinationCity.code}|${travelData.travelers}|${travelData.children}|${travelData.infants}` : "";
+  const routeKey = originCity && destinationCity ? `${mode}|${activeLeg}|${originCity.code}|${destinationCity.code}|${travelData.travelers}|${travelData.children}|${travelData.infants}|${boardStart}` : "";
 
   useEffect(() => {
     /**
@@ -411,9 +431,11 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       setAvailability(remembered.map);
       setAvailabilityOffers(remembered.counts);
       setAvailabilityKey(routeKey);
+      setAvailabilityLoading(false);
       return;
     }
     setAvailabilityKey(routeKey);
+    setAvailabilityLoading(true);
     setAvailability({});
     setAvailabilityOffers({});
     void (async () => {
@@ -424,12 +446,13 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
          */
         const query = new URLSearchParams({
           mode,
-          origin: transportCityCode(originCity, mode),
-          destination: transportCityCode(destinationCity, mode),
+          origin: transportCityCode(activeLeg === "return" ? destinationCity : originCity, mode),
+          destination: transportCityCode(activeLeg === "return" ? originCity : destinationCity, mode),
+          date: boardStart,
           adults: String(travelData.travelers),
           children: String(travelData.children),
           infants: String(travelData.infants),
-          availability: "30",
+          availability: "7",
         });
         const response = await fetch(`/api/providers/transport/search?${query.toString()}`, {
           signal: AbortSignal.timeout(45_000),
@@ -448,8 +471,8 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
           AVAILABILITY_MEMORY.set(sweepId, { at: Date.now(), map: next, counts });
         }
       } catch {
-        // A failed sweep only means the calendar shows no markers; nothing else breaks.
-      }
+        // Unknown availability is never displayed as sold out.
+      } finally { if (!cancelled) setAvailabilityLoading(false); }
     })();
     return () => {
       cancelled = true;
@@ -460,8 +483,8 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   /** The calendar above the list marks the same real days this search measured. */
   useEffect(() => {
     if (!onAvailability) return;
-    onAvailability(availability);
-  }, [availability, onAvailability]);
+    onAvailability(activeLeg === "outbound" ? availability : {});
+  }, [availability, onAvailability, activeLeg]);
 
   const availableDays = useMemo(
     () => Object.keys(availability).filter((date) => availability[date] !== null).sort(),
@@ -589,15 +612,10 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
    * one costs. That knowledge used to be spent on calendar dots only; here it
    * becomes a row of real days a traveller can jump straight into.
    */
-  const boardDays = useMemo(() => {
-    const today = todayIso();
-    return Object.entries(availability)
-      .filter(([date, cheapest]) => cheapest !== null && date >= today)
-      .map(([date, cheapest]) => ({ date, cheapest: cheapest as number }))
-      .sort((a, b) => a.date.localeCompare(b.date))
-      .slice(0, 14)
-      .map((day) => ({ ...day, offers: availabilityOffers[day.date] || 0 }));
-  }, [availability, availabilityOffers]);
+  const boardDays = useMemo(() => Array.from({ length: 7 }, (_, index) => {
+    const date = addDaysToIso(boardStart, index);
+    return { date, cheapest: availability[date], offers: availabilityOffers[date] || 0 };
+  }), [boardStart, availability, availabilityOffers]);
 
   const operators = useMemo(() => {
     const seen = new Map<string, { name: string; logoUrl: string | null; count: number; cheapest: number }>();
@@ -669,39 +687,20 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
    * they all follow from here.
    */
   const searchForDate = useCallback(
-    async (date: string) => {
+    (date: string) => {
+      if (date < todayIso()) return;
+      if (activeLeg === "return" && (!travelData.departureDate || date <= travelData.departureDate)) return;
+      const currentDate = activeLeg === "return" ? travelData.returnDate : travelData.departureDate;
+      if (date === currentDate) return;
       setTravelData((current) => {
-        const nights =
-          current.departureDate && current.returnDate && current.returnDate > current.departureDate
-            ? Math.round((Date.parse(`${current.returnDate}T00:00:00Z`) - Date.parse(`${current.departureDate}T00:00:00Z`)) / 86_400_000)
-            : Math.max(1, Number(current.days) || 1);
-        if (activeLeg === "return") {
-          const departure =
-            current.departureDate && date > current.departureDate ? current.departureDate : addDaysToIso(date, -Math.max(1, nights));
-          return {
-            ...current,
-            returnDate: date,
-            departureDate: departure,
-            days: Math.max(1, Math.round((Date.parse(`${date}T00:00:00Z`) - Date.parse(`${departure}T00:00:00Z`)) / 86_400_000)),
-          };
-        }
-        const returnDate =
-          current.returnDate && current.returnDate > date ? current.returnDate : addDaysToIso(date, Math.max(1, nights));
-        return {
-          ...current,
-          departureDate: date,
-          returnDate,
-          days: Math.max(1, Math.round((Date.parse(`${returnDate}T00:00:00Z`) - Date.parse(`${date}T00:00:00Z`)) / 86_400_000)),
-        };
+        const moved = moveJourneyDate(current, activeLeg, date);
+        return moved ? { ...current, ...moved, accommodation: current.accommodation?.status === "selected" ? null : current.accommodation } : current;
       });
-      /**
-       * The leg the traveller was looking at is a ticket for the *old* day, so it
-       * is not kept as if it were this trip's ticket. Only that leg is dropped;
-       * the other leg is not touched — the two are independent decisions.
-       */
-      onLegDateMoved?.(activeLeg === "return" ? "return" : "outbound");
+      onLegDateMoved?.(activeLeg);
+      // Moving outbound shifts the return date too, so its old fare is no longer valid.
+      if (activeLeg === "outbound" && travelData.returnDate) onLegDateMoved?.("return");
     },
-    [activeLeg, onLegDateMoved, setTravelData],
+    [activeLeg, onLegDateMoved, setTravelData, travelData.departureDate, travelData.returnDate],
   );
 
   function totalFor(offer: LiveOffer): number | null {
@@ -848,16 +847,20 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-[10.5px] font-bold text-slate-400">
               <CalendarDays className="h-3 w-3 text-cyan-700" />
-              {mode === "train" ? "روزهایی که واقعاً قطار دارد" : mode === "plane" ? "روزهایی که واقعاً پرواز دارد" : "روزهایی که واقعاً اتوبوس دارد"}
-              <span className="text-slate-500">— هر روز با یک جست‌وجوی واقعی اندازه‌گیری شده</span>
+              {activeLeg === "return" ? "روزهای برگشت" : "روزهای رفت"}
+              <span className="text-slate-500">— {activeLeg === "return" ? `${travelData.destination} به ${travelData.origin}` : `${travelData.origin} به ${travelData.destination}`}</span>
             </span>
             <span className="text-[10px] text-slate-500">
-              {fa.format(boardDays.length)} روز از {fa.format(Object.keys(availability).length)} روز بررسی‌شده
+              {availabilityLoading ? "در حال بررسی موجودی…" : "برای دیدن بلیت هر روز آن را انتخاب کن"}
             </span>
           </div>
-          <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1">
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => setBoardStart((current) => { const previous = addDaysToIso(current, -7); return previous < minimumBoardDate ? minimumBoardDate : previous; })} disabled={boardStart <= minimumBoardDate} className="rounded-lg border border-cyan-500/30 px-3 py-2 text-xs font-bold text-cyan-700 disabled:opacity-40">روزهای قبل</button>
+            <button type="button" onClick={() => setBoardStart((current) => addDaysToIso(current, 7))} className="rounded-lg border border-cyan-500/30 px-3 py-2 text-xs font-bold text-cyan-700">روزهای بعد</button>
+          </div>
+          <div className="mt-2 flex gap-1.5 overflow-x-auto pb-1" style={{ touchAction: "pan-x" }}>
             {boardDays.map((day) => {
-              const active = day.date === travelData.departureDate;
+              const active = day.date === (activeLeg === "return" ? travelData.returnDate : travelData.departureDate);
               return (
                 <button
                   key={day.date}
@@ -871,8 +874,8 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
                   <span className={`block text-[10px] font-bold ${active ? "text-cyan-800" : "text-slate-300"}`}>
                     {formatJalaliDate(day.date)}
                   </span>
-                  <span className="block text-[10px] font-black text-turquoise-800">{money(day.cheapest)}</span>
-                  <span className="block text-[10px] text-slate-500">{fa.format(day.offers)} بلیت</span>
+                  <span className="block text-[10px] font-black text-turquoise-800">{typeof day.cheapest === "number" ? money(day.cheapest) : availabilityLoading ? "در حال بررسی" : "دیدن بلیت‌ها"}</span>
+                  <span className="block text-[10px] text-slate-500">{day.offers ? `${fa.format(day.offers)} بلیت` : ""}</span>
                 </button>
               );
             })}

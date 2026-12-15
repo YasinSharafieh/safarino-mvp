@@ -141,9 +141,9 @@ export default function JalaliRangeCalendar({
       setError("تاریخ گذشته قابل انتخاب نیست.");
       return;
     }
-    const invalidReturn = mode === "stay" ? iso <= departureDate : iso < departureDate;
+    const invalidReturn = iso <= departureDate;
     if (activeField === "return" && departureDate && invalidReturn) {
-      setError(mode === "stay" ? "تاریخ خروج باید بعد از تاریخ ورود باشد." : "تاریخ برگشت باید بعد از رفت یا برابر با آن باشد.");
+      setError(mode === "stay" ? "تاریخ خروج باید بعد از تاریخ ورود باشد." : "تاریخ برگشت باید بعد از تاریخ رفت باشد.");
       return;
     }
     onChange(activeField === "departure" ? "departureDate" : "returnDate", iso);
@@ -288,7 +288,7 @@ export default function JalaliRangeCalendar({
                       past ||
                       (activeField === "return" &&
                         Boolean(departureDate) &&
-                        (mode === "stay" ? iso <= departureDate : iso < departureDate));
+                        iso <= departureDate);
                     const price = availability?.[iso];
                     const open = typeof price === "number";
                     const soldOut = price === null;

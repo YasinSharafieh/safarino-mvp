@@ -1,5 +1,7 @@
 "use client";
 
+import { moveJourneyDate } from "@/lib/journey-dates";
+
 import SnapshotKeeper from "@/components/SnapshotKeeper";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -663,15 +665,11 @@ function TransportPageContent() {
   const changeJourney = useCallback(
     (field: "origin" | "destination" | "departureDate" | "returnDate", value: string) => {
       setTravelData((current) => {
-        const next = { ...current, [field]: value };
-        if (field === "departureDate" && value) {
-          const nights = current.returnDate && current.returnDate > current.departureDate
-            ? Math.round((Date.parse(`${current.returnDate}T00:00:00Z`) - Date.parse(`${current.departureDate}T00:00:00Z`)) / 86_400_000)
-            : Math.max(1, Number(current.days) || 1);
-          if (!current.returnDate || current.returnDate <= value) next.returnDate = addDaysToIso(value, Math.max(1, nights));
-        }
-        if (field === "returnDate" && value && current.departureDate && value <= current.departureDate) {
-          next.departureDate = addDaysToIso(value, -1) >= todayIso() ? addDaysToIso(value, -1) : current.departureDate;
+        let next = { ...current, [field]: value };
+        if ((field === "departureDate" || field === "returnDate") && value) {
+          const moved = moveJourneyDate(current, field === "departureDate" ? "outbound" : "return", value);
+          if (!moved) return current;
+          next = { ...next, ...moved };
         }
         return applyDates(next);
       });
@@ -700,19 +698,10 @@ function TransportPageContent() {
       const daysFromDates = nights === null ? null : nights;
 
       let accommodation = data.accommodation;
-      if (accommodation && accommodation.status === "selected") {
-        const perNight = Number(accommodation.pricePerNightToman);
-        const nextNights = nights && nights > 0 ? nights : Number(accommodation.nights);
-        const repriced = Number.isFinite(perNight) && perNight > 0 && Number.isFinite(nextNights) && nextNights > 0
-          ? Math.round(perNight * nextNights)
-          : Number(accommodation.cost);
-        accommodation = {
-          ...accommodation,
-          checkIn: departureDate || accommodation.checkIn,
-          checkOut: returnDate || accommodation.checkOut,
-          nights: Number.isFinite(nextNights) ? nextNights : accommodation.nights,
-          cost: Number.isFinite(repriced) ? repriced : accommodation.cost,
-        };
+      if (accommodation && accommodation.status === "selected" &&
+          ((departureDate && accommodation.checkIn !== departureDate) || (returnDate && accommodation.checkOut !== returnDate))) {
+        // A room's old quote is not a price or availability for different dates.
+        accommodation = null;
       }
 
       return {

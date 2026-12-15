@@ -23,11 +23,11 @@ function parseInput(body: unknown): TransportSearchInput | null {
   const destination = String(input.destination || "").trim().toUpperCase();
   const date = String(input.date || "").trim();
   if (!origin || !destination || origin === destination) return null;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(`${date}T00:00:00Z`)) || new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date) return null;
   const today = new Date().toISOString().slice(0, 10);
   if (date < today) return null;
   const returnDate = String(input.returnDate || "").trim();
-  if (returnDate && (!/^\d{4}-\d{2}-\d{2}$/.test(returnDate) || returnDate < date)) return null;
+  if (returnDate && (!/^\d{4}-\d{2}-\d{2}$/.test(returnDate) || returnDate <= date)) return null;
   const adults = integer(input.adults, 1, 1, 9);
   const children = integer(input.children, 0, 0, 9);
   const infants = integer(input.infants, 0, 0, adults);
@@ -52,7 +52,7 @@ export async function GET(request: NextRequest) {
   });
   if (!base) return NextResponse.json({ success: false, error: "مسیر یا وسیلهٔ سفر معتبر نیست." }, { status: 400 });
   const days = Math.min(45, Math.max(7, Math.round(Number(params.get("availability")) || 30)));
-  const { dates, checked } = await ticketAvailability(base, days);
+  const { dates, checked } = await ticketAvailability(base, days, base.date);
   return NextResponse.json({
     success: true,
     mode: base.mode,
