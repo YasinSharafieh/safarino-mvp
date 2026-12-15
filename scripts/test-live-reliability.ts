@@ -104,7 +104,7 @@ async function main() {
   /* ── 9. a failed crawl is never stored as a twelve-hour answer ────────── */
   const store = read("lib/snapshot-store.ts");
   check("the store can tell a good answer from a bad one", store.includes("worthKeeping"));
-  check("a bad refresh is stored short, not long", store.includes("Math.min(120, options.ttlSeconds)"));
+  check("a bad refresh never overwrites a good snapshot", store.includes("if (good) await writeSnapshot"));
   check("a remembered failure is never served as an answer", store.includes("worthKeeping(staleRaw.value)") || store.includes("!options.worthKeeping(staleRaw.value)"));
   check("the ticket snapshot key changed so poisoned copies are gone", transport.includes('snapshotKey("transport-v5"'));
   check("the ticket search passes its own rule to the store", transport.includes("worthKeeping,"));

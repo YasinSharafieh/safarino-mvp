@@ -506,11 +506,11 @@ export function suggestCities(
         name: city.name,
         province: city.province,
         tagline: city.tagline,
-        days: result.days && result.days > 0 ? Math.max(city.suggestedDays - 1, result.days) : city.suggestedDays,
+        days: result.days && result.days > 0 ? result.days : city.suggestedDays,
         bestSeason: city.bestSeason,
         reason,
         score,
-        ...estimateFor(city.name, result.days && result.days > 0 ? city.suggestedDays : city.suggestedDays, options.travellers || 1, options.budgetMillions ?? null),
+        ...estimateFor(city.name, result.days && result.days > 0 ? result.days : city.suggestedDays, options.travellers || 1, options.budgetMillions ?? null),
       };
     });
 }
@@ -524,7 +524,7 @@ function estimateFor(
 ): { estimatedToman?: number; overBudget?: boolean } {
   const profile = profileFor(city);
   if (!profile) return {};
-  const estimatedToman = estimatedTripCost(profile, Math.max(2, days), Math.max(1, travellers));
+  const estimatedToman = estimatedTripCost(profile, Math.max(1, days), Math.max(1, travellers));
   const budget = budgetMillions && budgetMillions > 0 ? budgetMillions * 1_000_000 : null;
   return { estimatedToman, ...(budget ? { overBudget: estimatedToman > budget } : {}) };
 }
@@ -637,12 +637,12 @@ const MOOD_WORDS_IN_TEXT: { mood: DiscoverMood; words: string[]; strong?: string
 const DIGIT_WORDS: Record<string, number> = { یک: 1, دو: 2, سه: 3, چهار: 4, پنج: 5, شش: 6, هفت: 7, هشت: 8, نه: 9, ده: 10 };
 
 function mentionedNumber(text: string, suffix: string): number | null {
-  const latin = text.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)));
+  const latin = text.replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
   const match = latin.match(new RegExp(`(\\d{1,2})\\s*${suffix}`));
   if (match) return Number(match[1]);
   for (const [word, value] of Object.entries(DIGIT_WORDS)) {
     const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    if (new RegExp(`(^|\\s)${escaped}(\\s|$)`, "u").test(text)) return value;
+    if (new RegExp(`(^|\\s)${escaped}\\s*${suffix}(?=\\s|$|[،,.!؟])`, "u").test(text)) return value;
   }
   return null;
 }
@@ -670,7 +670,19 @@ export function describeTrip(text: string): DescribeResult | null {
   for (const entry of MOOD_WORDS_IN_TEXT) {
     const strong = new Set(entry.strong || []);
     for (const word of entry.words) {
-      if (!folded.includes(word.replace(/\u200c/g, " "))) continue;
+      const term = word.replace(/\u200c/g, " ");
+      let index = folded.indexOf(term);
+      // Very short words such as «گل» must not match inside «جنگل».
+      if (term.length <= 2) {
+        while (index >= 0 && (/[A-Za-z0-9\u0600-\u06ff]/.test(folded[index - 1] || "") || /[A-Za-z0-9\u0600-\u06ff]/.test(folded[index + term.length] || ""))) index = folded.indexOf(term, index + 1);
+      }
+      if (index < 0) continue;
+      // Do not turn an explicit dislike into a positive preference. This is
+      // intentionally conservative: ambiguous phrasing is not "understood".
+      const after = folded.slice(index + term.length, index + term.length + 45).split(/[،,.!؟]|\s(?:اما|ولی|بلکه)\s/)[0];
+      const before = folded.slice(Math.max(0, index - 16), index);
+      const rejected = /(?:دوست\s*ندار|نمی\s*پسند|نمی\s*خواه|نمی\s*خوام|بیزار|متنفر|خوشم\s*نمی|علاقه\s*ندار)/.test(after) || /(?:نه|بدون)\s+$/.test(before);
+      if (rejected) continue;
       // A word that names the taste outweighs one that merely leans that way.
       scores.set(entry.mood, (scores.get(entry.mood) || 0) + (strong.has(word) ? 2 : 1));
       // «پیاده‌روی» and «پیاده روی» are the same word to a reader.
@@ -701,7 +713,7 @@ export function describeTrip(text: string): DescribeResult | null {
         millions ? ` و بودجهٔ حدود ${new Intl.NumberFormat("fa-IR").format(millions)} میلیون تومان در نظر گرفته می‌شود` : ""
       }.`,
       dailyToman,
-      days: days && days >= 1 && days <= 10 ? days : null,
+      days: days && days >= 1 && days <= 14 ? days : null,
     },
   };
 }

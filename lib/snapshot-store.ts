@@ -78,7 +78,8 @@ export async function readWithRefresh<T>(
     worthKeeping?: (value: T) => boolean;
   },
 ): Promise<{ snapshot: Snapshot<T> | null; source: SnapshotSource; refreshed: (() => Promise<void>) | null }> {
-  const fresh = await readFreshSnapshot<T>(base);
+  const freshEntry = await getProviderCache<{ value: T; storedAt: string }>(freshKey(base));
+  const fresh = freshEntry?.value ?? null;
   /**
    * «پاسخ خالیِ کش‌شده، پاسخ نیست — حتی اگر تازه باشد.»
    *
@@ -90,7 +91,7 @@ export async function readWithRefresh<T>(
    */
   const freshUsable = fresh !== null && (!options.worthKeeping || options.worthKeeping(fresh));
   if (freshUsable) {
-    return { snapshot: { value: fresh, storedAt: new Date().toISOString(), age: "fresh" }, source: "fresh-cache", refreshed: null };
+    return { snapshot: { value: fresh, storedAt: freshEntry?.storedAt || "", age: "fresh" }, source: "fresh-cache", refreshed: null };
   }
 
   const staleRaw = await readStaleSnapshot<T>(base);
@@ -109,12 +110,9 @@ export async function readWithRefresh<T>(
       const value = await refresh();
       if (value !== null && value !== undefined) {
         const good = options.worthKeeping ? options.worthKeeping(value) : true;
-        await writeSnapshot(
-          base,
-          value,
-          good ? options.ttlSeconds : Math.min(120, options.ttlSeconds),
-          good ? options.keepSeconds : Math.min(600, options.keepSeconds ?? 600),
-        );
+        // A failed or partial refresh must not replace either the good stale
+        // copy or its timestamp. The next request can retry the provider.
+        if (good) await writeSnapshot(base, value, options.ttlSeconds, options.keepSeconds);
       }
     } catch {
       // A failed refresh must never remove the last good snapshot.

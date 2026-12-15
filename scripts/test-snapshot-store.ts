@@ -56,6 +56,8 @@ async function main() {
   check("source is fresh-cache", fresh.source === "fresh-cache", fresh.source);
   check("no crawl happened", crawls === 0, String(crawls));
   check("the saved value is returned", fresh.snapshot?.value.hello === "world");
+  const originalStoredAt = JSON.parse(store.get(`${base}:fresh`) || "{}").storedAt;
+  check("fresh cache retains actual stored timestamp", fresh.snapshot?.storedAt === originalStoredAt);
 
   console.log("Expired copy is served instantly and refreshed in the background");
   const staleBase = snapshotKey("test", { id: 2 });
@@ -88,6 +90,16 @@ async function main() {
   const empty = await readWithRefresh<{ value: string }>(nullBase, async () => null, { ttlSeconds: 60 });
   await empty.refreshed?.();
   check("still the old answer", (await readStaleSnapshot<{ value: string }>(nullBase))?.value.value === "kept");
+
+  console.log("A poor refresh never replaces the last useful result");
+  store.clear();
+  const poorBase = snapshotKey("test", { id: 6 });
+  await writeSnapshot(poorBase, { count: 5 }, 60, 86400);
+  store.delete(`${poorBase}:fresh`);
+  const poor = await readWithRefresh(poorBase, async () => ({ count: 0 }), { ttlSeconds: 60, worthKeeping: (v) => v.count > 0 });
+  await poor.refreshed?.();
+  check("last good data remains after poor refresh", (await readStaleSnapshot<{ count: number }>(poorBase))?.value.count === 5);
+  check("poor refresh does not create a fresh hit", (await readFreshSnapshot(poorBase)) === null);
 
   console.log("Nothing saved yet means a real crawl");
   store.clear();

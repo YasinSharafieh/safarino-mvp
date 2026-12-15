@@ -136,12 +136,7 @@ export async function searchTransport(input: TransportSearchInput): Promise<{ pa
    * A poor answer is kept for ten minutes only, and asked again after that.
    */
   const isGood = worthKeeping(live);
-  await writeSnapshot(
-    base,
-    live,
-    isGood ? TRANSPORT_FRESH_SECONDS : 120,
-    isGood ? TRANSPORT_KEEP_SECONDS : 600,
-  );
+  if (isGood) await writeSnapshot(base, live, TRANSPORT_FRESH_SECONDS, TRANSPORT_KEEP_SECONDS);
   return { payload: live, source: "live" };
 }
 

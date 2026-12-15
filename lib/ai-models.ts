@@ -171,7 +171,7 @@ export const AI_MODELS: Record<string, ModelSpec> = {
 export const TASK_CHAINS: Record<AiTask, { models: string[]; maxTokens: number; temperature: number }> = {
   // Short, frequent, and the traveller is waiting: free, free, then the net.
   chat: {
-    models: ["z-ai/glm-5.3:free", "nvidia/nemotron-3.5-lightning:free", "google/gemini-3.1-flash-lite"],
+    models: ["z-ai/glm-5.3:free", "nvidia/nemotron-3.5-lightning:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemini-3.1-flash-lite"],
     maxTokens: 320,
     temperature: 0.45,
   },
@@ -215,17 +215,17 @@ export const TASK_CHAINS: Record<AiTask, { models: string[]; maxTokens: number; 
     temperature: 0.3,
   },
   parse: {
-    models: ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free", "deepseek/deepseek-v4.1-flash-1017"],
+    models: ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "deepseek/deepseek-v4.1-flash-1017"],
     maxTokens: 300,
     temperature: 0.2,
   },
   agent: {
-    models: ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free", "google/gemini-3.1-flash-lite"],
+    models: ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemini-3.1-flash-lite"],
     maxTokens: 300,
     temperature: 0.2,
   },
   review: {
-    models: ["nvidia/nemotron-3.5-lightning:free", "google/gemini-3.1-flash-lite"],
+    models: ["nvidia/nemotron-3.5-lightning:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemini-3.1-flash-lite"],
     maxTokens: 200,
     temperature: 0.1,
   },

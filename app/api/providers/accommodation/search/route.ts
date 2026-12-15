@@ -21,6 +21,13 @@ function cheapestRoomToman(payload: unknown): { priceToman: number; offers: numb
   return { priceToman: Math.min(...prices), offers: prices.length };
 }
 
+async function recordLiveRoomPrice(input: AccommodationSearchInput, payload: unknown) {
+  const cheapest = cheapestRoomToman(payload);
+  if (!cheapest) return null;
+  const key = priceWatchKey("accommodation", { city: input.city, checkIn: input.checkIn, checkOut: input.checkOut, adults: input.adults, kind: input.kind });
+  return recordPrice({ key, priceToman: cheapest.priceToman, offers: cheapest.offers });
+}
+
 /** A saved multi-provider answer is good for 30 minutes and usable for a day. */
 const FRESH_SECONDS = 1_800;
 const KEEP_SECONDS = 86_400;
@@ -81,11 +88,13 @@ export async function POST(request: NextRequest) {
     const wantsFresh = request.nextUrl.searchParams.get("refresh") === "1";
     if (wantsFresh) {
       const liveNow = await searchMultiProviderAccommodation(input);
-      if (!liveNow.allProvidersFailed) {
+      if (!liveNow.allProvidersFailed && liveNow.groups.length > 0) {
         await writeSnapshot(base, liveNow as unknown as Record<string, unknown>, FRESH_SECONDS, KEEP_SECONDS);
       }
+      const liveTrend = await recordLiveRoomPrice(input, liveNow);
       return NextResponse.json(
         {
+          ...(liveTrend ? { priceTrend: liveTrend } : {}),
           success: !liveNow.allProvidersFailed,
           cached: false,
           fromStore: "refreshed-now",
@@ -102,7 +111,10 @@ export async function POST(request: NextRequest) {
         const live = await searchMultiProviderAccommodation(input);
         return live.allProvidersFailed ? null : (live as unknown as Record<string, unknown>);
       },
-      { ttlSeconds: FRESH_SECONDS, keepSeconds: KEEP_SECONDS },
+      { ttlSeconds: FRESH_SECONDS, keepSeconds: KEEP_SECONDS, worthKeeping: (value) => {
+        const groups = (value as { groups?: unknown[]; allProvidersFailed?: boolean }).groups;
+        return Array.isArray(groups) && groups.length > 0 && !(value as { allProvidersFailed?: boolean }).allProvidersFailed;
+      } },
     );
 
     if (snapshot) {
@@ -116,11 +128,8 @@ export async function POST(request: NextRequest) {
         adults: input.adults,
         kind: input.kind,
       });
-      const cheapestRoom = cheapestRoomToman(snapshot.value);
-      const roomTrend =
-        source === "fresh-cache" && cheapestRoom
-          ? await recordPrice({ key: roomWatchKey, priceToman: cheapestRoom.priceToman, offers: cheapestRoom.offers })
-          : await readPriceTrend(roomWatchKey);
+      // A cache read is not a new market observation; do not record it again.
+      const roomTrend = await readPriceTrend(roomWatchKey);
       return NextResponse.json(
         {
           ...(roomTrend ? { priceTrend: roomTrend } : {}),
@@ -144,11 +153,13 @@ export async function POST(request: NextRequest) {
 
     // Nothing saved yet: crawl the providers now and keep the answer.
     const result = await searchMultiProviderAccommodation(input);
-    if (!result.allProvidersFailed) {
+    if (!result.allProvidersFailed && result.groups.length > 0) {
       await writeSnapshot(base, result as unknown as Record<string, unknown>, FRESH_SECONDS, KEEP_SECONDS);
     }
+    const liveTrend = await recordLiveRoomPrice(input, result);
     return NextResponse.json(
       {
+        ...(liveTrend ? { priceTrend: liveTrend } : {}),
         success: !result.allProvidersFailed,
         cached: false,
         fromStore: "crawled-now",

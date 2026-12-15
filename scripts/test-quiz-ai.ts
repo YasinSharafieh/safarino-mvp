@@ -76,7 +76,10 @@ check("an invented city is dropped", !cleaned.cities.some((city) => city.name ==
 check("the origin is not suggested back", !cleaned.cities.some((city) => city.name === "تهران"));
 check("at most four cities", cleaned.cities.length <= 4, String(cleaned.cities.length));
 check("every city is a real one", cleaned.cities.every((city) => isKnownIranianCity(city.name)));
-check("a city carries a rough cost", cleaned.cities.every((city) => (city.estimatedToman ?? 0) > 0));
+check("without a known duration, the estimate is not invented", cleaned.cities.every((city) => city.estimatedToman === undefined));
+const faithful = sanitizeAnalysis({ days: 3, budgetMillions: 99, cities: [{ name: "یزد", reason: "معماری" }] }, { budgetMillions: 20, travellers: 2, origin: "تهران", fallback, days: 5 });
+check("chosen duration and budget override model guesses", faithful.days === 5 && faithful.budgetMillions === 20);
+check("a known duration permits a rough cost", (faithful.cities[0]?.estimatedToman ?? 0) > 0);
 const empty = sanitizeAnalysis({ cities: [] }, { budgetMillions: 20, travellers: 2, origin: "تهران", fallback });
 check("an empty model answer falls back to the local engine", empty.source === "local" && empty.cities.length >= 1);
 

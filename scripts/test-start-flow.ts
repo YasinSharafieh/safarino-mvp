@@ -33,6 +33,13 @@ import { todaysPackageDestinations } from "../lib/trip-packages";
 import { describeTrip } from "../lib/start-flow";
 import { parseTripLink } from "../lib/link-prefill";
 
+const preference = describeTrip("طبیعت و جنگل دوست دارم اما کویر را دوست ندارم");
+assert(Boolean(preference?.result.moods.some((m) => m.mood === "طبیعت")), "free text recognises positive nature preference");
+assert(!preference?.result.moods.some((m) => m.mood === "کویری"), "explicitly disliked desert is not treated as a preference");
+assert(!preference?.matchedWords.includes("گل"), "short keywords do not match inside another word");
+assert(describeTrip("دو نفر و جنگل دوست دارم")?.result.days === null, "a passenger count is not interpreted as a trip duration");
+assert(describeTrip("چهار روز در جنگل می‌خواهم")?.result.days === 4, "duration is read with its unit");
+
 const FOREIGN = ["استانبول", "دبی", "آنتالیا", "کاپادوکیه", "کیش ", "ترکیه", "امارات"];
 const cityNames = iranianTravelCities();
 

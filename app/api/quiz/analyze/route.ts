@@ -130,7 +130,7 @@ export async function POST(request: NextRequest) {
   const origin = typeof body.origin === "string" ? body.origin.slice(0, 60) : "";
   const travellers = Math.min(9, Math.max(1, Math.round(Number(body.travellers) || 1)));
   const daysRaw = Number(body.days);
-  const days = Number.isFinite(daysRaw) && daysRaw >= 1 && daysRaw <= 10 ? Math.round(daysRaw) : null;
+  const days = Number.isFinite(daysRaw) && daysRaw >= 1 && daysRaw <= 14 ? Math.round(daysRaw) : null;
   const budgetRaw = Number(body.budgetMillions);
   const budgetMillions = Number.isFinite(budgetRaw) && budgetRaw > 0 ? Math.round(budgetRaw) : null;
   const freeText = typeof body.freeText === "string" ? body.freeText.slice(0, 400) : "";
@@ -173,7 +173,7 @@ export async function POST(request: NextRequest) {
    */
   try {
     const result = await withDeadline(askModel(prompt), ANALYSIS_DEADLINE_MS);
-    const analysis = sanitizeAnalysis(result.raw, { budgetMillions, travellers, origin, fallback });
+    const analysis = sanitizeAnalysis(result.raw, { budgetMillions, travellers, origin, fallback, days });
     return NextResponse.json({
       success: true,
       analysis,

@@ -7,7 +7,7 @@
  * hand-edit to the bank can never quietly break the quiz or the ranking.
  */
 import { QUIZ_SETS, drawQuizSet, drawMixedQuiz, findQuizSet } from "../lib/quiz-sets";
-import { localAnalysis, sanitizeQuestions } from "../lib/quiz-ai";
+import { localAnalysis, sanitizeAnalysis, sanitizeQuestions } from "../lib/quiz-ai";
 import { scoreAnswers, drawQuestions } from "../lib/start-flow";
 import { DISCOVER_MOODS } from "../lib/discover";
 
@@ -73,6 +73,10 @@ const forest = localAnalysis([], {}, { origin: "تهران", travellers: 2, budg
 const desert = localAnalysis([], {}, { origin: "تهران", travellers: 2, budgetMillions: 20, days: 5, freeText: "کویر و آسمان پرستاره را دوست دارم" });
 check("free-text fallback reads the traveller's actual preference", forest.moods.includes("طبیعت") && desert.moods.includes("کویری"));
 check("free-text fallback preserves selected days and excludes origin", forest.days === 5 && forest.cities.every((city) => city.name !== "تهران"));
+const modelDisagrees = sanitizeAnalysis({ days: 3, budgetMillions: 99, cities: [{ name: "یزد", reason: "معماری" }] }, { origin: "تهران", travellers: 2, budgetMillions: 20, days: 5, fallback: forest });
+check("selected days and budget win over AI guesses", modelDisagrees.days === 5 && modelDisagrees.budgetMillions === 20);
+check("cost estimate uses selected days", (modelDisagrees.cities[0]?.estimatedToman ?? 0) > 0);
+
 
 if (failures) {
   console.error(`\n❌ ${failures} بررسی شکست خورد`);

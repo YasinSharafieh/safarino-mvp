@@ -15,7 +15,7 @@
  *  • if anything is missing or the budget is out, the local engine answers.
  */
 
-import { PROFILED_CITIES } from "./city-profiles";
+import { PROFILED_CITIES, estimatedTripCost } from "./city-profiles";
 import { DISCOVER_MOODS, type DiscoverMood } from "./discover";
 import { describeTrip, drawQuestions, scoreAnswers, suggestCities, type QuizAnswers, type QuizQuestion } from "./start-flow";
 
@@ -236,7 +236,8 @@ ${cityList}
 /** The local engine, used when the model is unavailable or the budget is out. */
 export function localAnalysis(questions: QuizQuestion[], answers: QuizAnswers, context: { budgetMillions: number | null; travellers: number; origin: string; freeText?: string; days?: number | null }): AiAnalysis {
   const described = context.freeText ? describeTrip(context.freeText) : null;
-  const result = described?.result || scoreAnswers(questions, answers);
+  const baseResult = described?.result || scoreAnswers(questions, answers);
+  const result = { ...baseResult, days: context.days ?? baseResult.days };
   const suggestions = suggestCities(result, { limit: 6, exclude: [context.origin], budgetMillions: context.budgetMillions, travellers: context.travellers, matchedWords: described?.matchedWords || [] });
   return {
     headline: result.headline,
@@ -252,13 +253,15 @@ export function localAnalysis(questions: QuizQuestion[], answers: QuizAnswers, c
 /** Reads the model's answer and keeps only what is real. */
 export function sanitizeAnalysis(
   raw: unknown,
-  context: { budgetMillions: number | null; travellers: number; origin: string; fallback: AiAnalysis },
+  context: { budgetMillions: number | null; travellers: number; origin: string; fallback: AiAnalysis; days?: number | null },
 ): AiAnalysis {
   if (!raw || typeof raw !== "object") return context.fallback;
   const row = raw as Record<string, unknown>;
   const headline = text(row.headline, 80);
   const summary = text(row.summary, 700);
   const moods = Array.isArray(row.moods) ? row.moods.filter((mood): mood is DiscoverMood => MOOD_SET.has(String(mood))).slice(0, 3) : [];
+  const proposedDays = Number(row.days);
+  const selectedDays = context.days ?? context.fallback.days ?? (Number.isFinite(proposedDays) && proposedDays >= 1 && proposedDays <= 14 ? Math.round(proposedDays) : null);
   const cities: AiSuggestion[] = [];
   if (Array.isArray(row.cities)) {
     for (const entry of row.cities) {
@@ -270,21 +273,20 @@ export function sanitizeAnalysis(
       cities.push({
         name,
         reason: text(item.reason, 220) || city?.tagline || "",
-        estimatedToman: city ? city.dailyCostToman * 3 * Math.max(1, context.travellers) : undefined,
+        estimatedToman: city && selectedDays ? estimatedTripCost(city, selectedDays, Math.max(1, context.travellers)) : undefined,
       });
       if (cities.length >= 4) break;
     }
   }
   if (!cities.length) return context.fallback;
-  const days = Number(row.days);
   const budgetMillions = Number(row.budgetMillions);
   return {
     headline: headline || context.fallback.headline,
     summary: summary || context.fallback.summary,
     moods: moods.length ? moods : context.fallback.moods,
     cities,
-    days: Number.isFinite(days) && days >= 1 && days <= 10 ? Math.round(days) : context.fallback.days,
-    budgetMillions: Number.isFinite(budgetMillions) && budgetMillions > 0 ? Math.round(budgetMillions) : context.budgetMillions,
+    days: selectedDays,
+    budgetMillions: context.budgetMillions ?? (Number.isFinite(budgetMillions) && budgetMillions > 0 ? Math.round(budgetMillions) : null),
     source: "ai",
   };
 }

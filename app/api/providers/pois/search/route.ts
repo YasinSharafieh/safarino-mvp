@@ -75,13 +75,10 @@ export async function POST(request: NextRequest) {
       const retry = await searchCityPois(city, limit);
       if (retry.pois.length) finalResult = retry;
     }
-    const good = finalResult.pois.length > 0;
-    await writeSnapshot(
-      base,
-      finalResult as unknown as Record<string, unknown>,
-      good ? FRESH_SECONDS : 120,
-      good ? KEEP_SECONDS : 600,
-    );
+    // A thin answer may still be displayed, but must not replace the last good snapshot.
+    if (worthKeeping(finalResult as unknown as Record<string, unknown>)) {
+      await writeSnapshot(base, finalResult as unknown as Record<string, unknown>, FRESH_SECONDS, KEEP_SECONDS);
+    }
     // Pictures are cached separately for a week, so they are not stored in the daily snapshot.
     const withPhotos = { ...finalResult, pois: await attachPlaceDetails([...finalResult.pois], { maxPhotos: limit }) };
     return NextResponse.json({ success: true, cached: false, fromStore: "crawled-now", ...withPhotos }, {

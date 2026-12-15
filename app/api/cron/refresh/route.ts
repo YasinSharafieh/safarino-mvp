@@ -60,7 +60,7 @@ async function warmAccommodation(kind: "hotel" | "stay", city: string, checkIn: 
   const base = snapshotKey("accommodation", { ...input, kinds: input.kind });
   try {
     const live = await searchMultiProviderAccommodation(input);
-    if (live.allProvidersFailed) return { label: `${kind}:${city}:${checkIn}`, result: "kept", ms: Date.now() - started };
+    if (live.allProvidersFailed || !live.groups.length) return { label: `${kind}:${city}:${checkIn}`, result: "kept", ms: Date.now() - started };
     await writeSnapshot(base, live as unknown as Record<string, unknown>, 1_800, 86_400);
     return { label: `${kind}:${city}:${checkIn}`, result: "refreshed", ms: Date.now() - started, nights } as Step;
   } catch {
@@ -120,7 +120,7 @@ async function warmPois(city: string): Promise<Step> {
     const existing = await readFreshSnapshot<Record<string, unknown>>(base);
     if (existing) return { label: `pois:${city}`, result: "kept", ms: Date.now() - started };
     const result = await searchCityPois(city, 40);
-    if (!result.pois?.length) return { label: `pois:${city}`, result: "kept", ms: Date.now() - started };
+    if (!result.pois?.length || (result.pois.length < 24 && (result.pois.length < 8 || Object.values(result.sources || {}).filter((x) => x === "ok").length < 2))) return { label: `pois:${city}`, result: "kept", ms: Date.now() - started };
     await writeSnapshot(base, result as unknown as Record<string, unknown>, 86_400, 604_800);
     return { label: `pois:${city}`, result: "refreshed", ms: Date.now() - started };
   } catch {
