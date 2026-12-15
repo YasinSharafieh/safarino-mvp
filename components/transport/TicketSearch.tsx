@@ -235,6 +235,10 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   const [priceTrend, setPriceTrend] = useState<PriceTrendView | null>(null);
   const [returnOffers, setReturnOffers] = useState<LiveOffer[]>([]);
   const [returnStatus, setReturnStatus] = useState("");
+  const [returnLoading, setReturnLoading] = useState(false);
+  const [returnStatuses, setReturnStatuses] = useState<ProviderStatus[]>([]);
+  const [returnFetchedAt, setReturnFetchedAt] = useState<string | null>(null);
+  const [returnFreshness, setReturnFreshness] = useState<FreshnessView | null>(null);
   const searchVersion = useRef(0);
   const [activeLeg, setActiveLeg] = useState<"outbound" | "return">("outbound");
   const [loading, setLoading] = useState(false);
@@ -249,8 +253,6 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   const [hasSearched, setHasSearched] = useState(false);
   const [nearbyDates, setNearbyDates] = useState<{ date: string; cheapest: number }[]>([]);
   const [nearbyLoading, setNearbyLoading] = useState(false);
-  /* One silent retry per search: enough to absorb a hiccup, never a loop. */
-  const retriedOnce = useRef(false);
 
   /**
    * A traveller who comes back to the tab gets a fresh list without pressing
@@ -259,7 +261,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
    */
   useAutoRefreshOnReturn({
     shouldRefresh: Boolean(freshness && (freshness.ageing || freshness.stale)),
-    busy: loading,
+    busy: loading || returnLoading,
     refresh: () => void search(),
   });
 
@@ -267,123 +269,88 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   const destinationCity = resolveIranianCity(travelData.destination);
   const copy = MODE_COPY[mode];
 
-  const search = useCallback(async (options?: { isRetry?: boolean }) => {
-    /* A traveller's own new search gets its own automatic retry. */
-    if (!options?.isRetry) retriedOnce.current = false;
+  const search = useCallback(async () => {
     if (!originCity || !destinationCity || !travelData.departureDate) return;
     const version = ++searchVersion.current;
+    const origin = transportCityCode(originCity, mode);
+    const destination = transportCityCode(destinationCity, mode);
+    const party = { mode, adults: travelData.travelers, children: travelData.children, infants: travelData.infants };
     setLoading(true);
-    setError("");
-    setStatuses([]);
-    try {
-      const response = await fetch("/api/providers/transport/search", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        // The panel must always finish: a provider that never answers is a
-        // failure to report, not a spinner forever.
-        signal: AbortSignal.timeout(30_000),
-        body: JSON.stringify({
-          mode,
-          origin: transportCityCode(originCity, mode),
-          destination: transportCityCode(destinationCity, mode),
-          date: travelData.departureDate,
-          returnDate: roundTrip ? travelData.returnDate : undefined,
-          adults: travelData.travelers,
-          children: travelData.children,
-          infants: travelData.infants,
-        }),
-      });
-      const data = (await response.json()) as SearchResponse;
+    setReturnLoading(Boolean(roundTrip && travelData.returnDate));
+    setOffers([]); setReturnOffers([]); setError(""); setReturnStatus("");
+    setStatuses([]); setReturnStatuses([]); setPriceTrend(null);
+    setFetchedAt(null); setReturnFetchedAt(null); setFreshness(null); setReturnFreshness(null);
+    setHasSearched(false); setMaxPrice(null);
+
+    const label = (offer: LiveOffer): LiveOffer => {
+      const raw = offer as LiveOffer & { operator?: string; serviceLabel?: string };
+      const operator = (offer.title || "").trim() || (raw.operator || "").trim() ||
+        (mode === "plane" ? "پرواز" : mode === "train" ? "قطار" : "اتوبوس");
+      const service = faText((offer.subtitle || raw.serviceLabel || "").trim());
+      return { ...offer, title: faText(operator), subtitle: service && service !== operator ? service : "", logoUrl: offer.logoUrl || null };
+    };
+    const requestLeg = async (from: string, to: string, date: string): Promise<SearchResponse> => {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const response = await fetch("/api/providers/transport/search", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            signal: AbortSignal.timeout(30_000),
+            body: JSON.stringify({ ...party, origin: from, destination: to, date }),
+          });
+          if ((response.status === 429 || response.status >= 500) && attempt === 0 && version === searchVersion.current) {
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            continue;
+          }
+          const data = (await response.json()) as SearchResponse;
+          if (!response.ok || !data.success) throw new Error(data.error || "جست‌وجو انجام نشد");
+          return data;
+        } catch (error) {
+          if (attempt > 0 || version !== searchVersion.current || !(error instanceof TypeError || (error instanceof Error && /TimeoutError|AbortError|NetworkError/.test(error.name)))) throw error;
+          await new Promise((resolve) => setTimeout(resolve, 600));
+        }
+      }
+      throw new Error("جست‌وجو کامل نشد");
+    };
+
+    // Each leg updates its own state as soon as it finishes. Neither failure nor
+    // latency on one side hides the other, and stale searches cannot overwrite it.
+    const outbound = requestLeg(origin, destination, travelData.departureDate).then((data) => {
       if (version !== searchVersion.current) return;
-      if (!response.ok || !data.success) throw new Error(data.error || "جست‌وجو انجام نشد");
-      const label = (offer: LiveOffer): LiveOffer => {
-        const raw = offer as LiveOffer & { operator?: string; serviceLabel?: string };
-        const operator =
-          (offer.title || "").trim() ||
-          (raw.operator || "").trim() ||
-          (mode === "plane" ? "پرواز" : mode === "train" ? "قطار" : "اتوبوس");
-        /*
-         * The operator's own text arrives in Arabic letters («اتوبوسي», «كوير»).
-         * Every other Persian string on the site goes through faText; this one
-         * did not, so the fare list was the only place on the product with
-         * Arabic spelling. It is typeset here, at the single boundary where the
-         * provider's words enter the page.
-         */
-        const service = faText((offer.subtitle || raw.serviceLabel || "").trim());
-        const operatorName = faText(operator);
-        // The company stays the headline; the service (train number, cabin,
-        // bus class) is kept as its own line so nothing is invented.
-        return {
-          ...offer,
-          title: operatorName,
-          subtitle: service && service !== operator ? service : "",
-          logoUrl: offer.logoUrl || null,
-        };
-      };
-      const outbound = (data.offers || []).map(label);
-      const returning = (data.returningOffers || []).map(label);
-      setOffers(outbound);
-      setReturnOffers(returning);
-      const returnOk = (data.returnProviderStatuses || []).some((status) => status.status === "ok");
-      setReturnStatus(!roundTrip ? "" : !travelData.returnDate ? "برای جست‌وجوی برگشت، تاریخ برگشت را انتخاب کن." : data.returnSearchFailed || !returnOk ? "جست‌وجوی برگشت کامل نشد؛ دوباره تلاش کن." : returning.length ? "" : "برای مسیر و تاریخ برگشت بلیتی پیدا نشد.");
-      setStatuses(data.providerStatuses || []);
-      setDuplicates(data.duplicateCount || 0);
-      setFetchedAt(data.fetchedAt || new Date().toISOString());
-      setFreshness(data.freshness || null);
-      setPriceTrend(data.priceTrend || null);
+      const items = (data.offers || []).map(label);
+      setOffers(items); setStatuses(data.providerStatuses || []);
+      setDuplicates(data.duplicateCount || 0); setFetchedAt(data.fetchedAt || null);
+      setFreshness(data.freshness || null); setPriceTrend(data.priceTrend || null);
       setHasSearched(true);
-      setMaxPrice(null);
-      const cheapest = outbound.reduce<number | null>((best, offer) => (best === null || offer.priceToman < best ? offer.priceToman : best), null);
-      onCheapestChange(mode, cheapest);
-      if (!outbound.length) {
-        const working = (data.providerStatuses || []).filter((status) => status.status === "ok");
-        // Why it can be empty at a far date, said plainly — and never invented.
-        const farDate = (Date.parse(`${travelData.departureDate}T00:00:00Z`) - Date.now()) / 86_400_000 > 7;
-        setError(
-          working.length
-            ? mode === "train"
-              ? farDate
-                ? "برای این تاریخ هنوز قطاری در سیستم فروش نیست؛ بلیت قطار معمولاً نزدیک تاریخ حرکت (حدود یک هفته قبل) باز می‌شود. روزهای نزدیک‌تر را ببین یا برای همین سفر اتوبوس/هواپیما را انتخاب کن."
-                : "برای این مسیر و تاریخ قطاری با صندلی خالی پیدا نشد. روزهای نزدیک‌تر را ببین یا اتوبوس/هواپیما را انتخاب کن."
-              : "برای این مسیر و تاریخ، بلیتی با صندلی و قیمت پیدا نشد."
-            : "هیچ منبعی برای این مسیر پاسخ نداد؛ وضعیت هر منبع پایین‌تر آمده است.",
-        );
-        // Being empty on one date does not mean the route is dead: check the
-        // neighbouring days and offer the ones that do have tickets.
-        void findNearbyDates();
-      } else {
-        setNearbyDates([]);
-      }
-    } catch (caught) {
+      onCheapestChange(mode, items.reduce<number | null>((best, item) => best === null || item.priceToman < best ? item.priceToman : best, null));
+      if (!items.length) {
+        const answered = (data.providerStatuses || []).some((status) => status.status === "ok");
+        setError(answered ? "برای این مسیر و تاریخ، بلیتی با قیمت و ظرفیت پیدا نشد." : "منابع بلیت رفت در این نوبت پاسخ ندادند؛ دوباره تلاش کن.");
+        if (answered) void findNearbyDates();
+      } else setNearbyDates([]);
+    }).catch(() => {
       if (version !== searchVersion.current) return;
-      setOffers([]);
-      setReturnOffers([]);
-      onCheapestChange(mode, null);
-      /*
-       * A slow answer used to end the search and ask the traveller to press the
-       * button again — the one moment where «the site looks broken» is decided.
-       * The route is now retried once by itself after a short wait, and only if
-       * that also fails does anything appear on screen. The wording never says
-       * the server is down: it says what happened and what is happening next.
-       */
-      const transient = caught instanceof Error && /TimeoutError|AbortError|fetch failed|NetworkError|سرور|پاسخ نداد|دیر رسید/.test(`${caught.name} ${caught.message}`);
-      if (transient && !retriedOnce.current) {
-        retriedOnce.current = true;
-        setError("شبکه لرزید؛ دارد دوباره از منابع می‌خواند…");
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        void search({ isRetry: true });
-        return;
-      }
-      setError(
-        transient
-          ? "منابع بلیت در این لحظه کند بودند و جواب ندادند. یک بار دیگر بزن؛ مسیر و تاریخ درست است."
-          : caught instanceof Error
-            ? caught.message
-            : "جست‌وجو انجام نشد",
-      );
-    } finally {
-      if (version === searchVersion.current) setLoading(false);
+      setHasSearched(true); onCheapestChange(mode, null);
+      setError("جست‌وجوی بلیت رفت کامل نشد؛ دوباره تلاش کن.");
+    }).finally(() => { if (version === searchVersion.current) setLoading(false); });
+
+    let inbound: Promise<void> = Promise.resolve();
+    if (roundTrip && travelData.returnDate) {
+      inbound = requestLeg(destination, origin, travelData.returnDate).then((data) => {
+        if (version !== searchVersion.current) return;
+        const items = (data.offers || []).map(label);
+        const states = data.providerStatuses || [];
+        setReturnOffers(items); setReturnStatuses(states);
+        setReturnFetchedAt(data.fetchedAt || null); setReturnFreshness(data.freshness || null);
+        setReturnStatus(items.length ? "" : states.some((status) => status.status === "ok")
+          ? "برای مسیر و تاریخ برگشت بلیتی پیدا نشد."
+          : "منابع بلیت برگشت در این نوبت پاسخ ندادند؛ دوباره تلاش کن.");
+      }).catch(() => {
+        if (version === searchVersion.current) setReturnStatus("جست‌وجوی بلیت برگشت کامل نشد؛ دوباره تلاش کن.");
+      }).finally(() => { if (version === searchVersion.current) setReturnLoading(false); });
+    } else if (roundTrip) {
+      setReturnStatus("برای جست‌وجوی برگشت، تاریخ برگشت را انتخاب کن.");
     }
+    await Promise.all([outbound, inbound]);
   }, [destinationCity, mode, onCheapestChange, originCity, roundTrip, travelData.children, travelData.departureDate, travelData.infants, travelData.returnDate, travelData.travelers]);
 
   // Every input defining a fare triggers a fresh search, including the return
@@ -562,6 +529,10 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
   }, [travelData.departureDate]);
 
   const legOffers = activeLeg === "return" ? returnOffers : offers;
+  const legLoading = activeLeg === "return" ? returnLoading : loading;
+  const legStatuses = activeLeg === "return" ? returnStatuses : statuses;
+  const legFetchedAt = activeLeg === "return" ? returnFetchedAt : fetchedAt;
+  const legFreshness = activeLeg === "return" ? returnFreshness : freshness;
 
   /**
    * The real options this list offers, for the companion's advice: one price
@@ -759,7 +730,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       provider: offer.provider || "alibaba",
       providerLabel: PROVIDER_LABELS[offer.provider || "alibaba"],
       bookingUrl: offer.bookingUrl,
-      fetchedAt: fetchedAt || undefined,
+      fetchedAt: legFetchedAt || undefined,
     });
     if (thisLeg === "outbound" && roundTrip) setActiveLeg("return");
   }
@@ -787,17 +758,17 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         <button
           type="button"
           onClick={() => void search()}
-          disabled={loading}
+          disabled={loading || returnLoading}
           className="btn-primary !px-4 !py-2.5 text-[11px] disabled:opacity-50"
         >
-          {loading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+          {loading || returnLoading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
           {hasSearched ? "جست‌وجوی دوباره" : "جست‌وجوی بلیت"}
         </button>
       </div>
 
-      {statuses.length ? (
+      {legStatuses.length ? (
         <div className="flex flex-wrap gap-2 border-b border-white/10 bg-white/[0.02] px-5 py-3">
-          {statuses.map((status) => (
+          {legStatuses.map((status) => (
             <span
               key={status.provider}
               className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-bold ${
@@ -858,7 +829,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         </div>
       ) : null}
 
-      {roundTrip && activeLeg === "return" && returnStatus && !loading ? <p role="status" className="px-5 py-3 text-xs leading-6 text-amber-700">{returnStatus}</p> : null}
+      {roundTrip && activeLeg === "return" && returnStatus && !returnLoading ? <p role="status" className="px-5 py-3 text-xs leading-6 text-amber-700">{returnStatus}</p> : null}
 
       {roundTrip && returnMissing && offers.length ? (
         <p className="border-b border-amber-400/20 bg-amber-400/[0.06] px-5 py-2.5 text-[10px] leading-6 text-amber-700">
@@ -1075,12 +1046,12 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
 
       {/* While a provider is being asked, the traveller watches the road from the
           logo run — in the shape of the vehicle they searched for. */}
-      {loading && !legOffers.length ? (
+      {legLoading && !legOffers.length ? (
         <div className="space-y-2 p-4">
           <SearchJourney
             mode={mode}
-            from={originCity?.name}
-            to={destinationCity?.name}
+            from={activeLeg === "return" ? destinationCity?.name : originCity?.name}
+            to={activeLeg === "return" ? originCity?.name : destinationCity?.name}
           />
           {Array.from({ length: 2 }).map((_, index) => (
             <div key={index} className="h-14 shimmer rounded-xl" />
@@ -1088,7 +1059,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
         </div>
       ) : null}
 
-      {!loading && hasSearched && !visible.length && legOffers.length ? (
+      {!legLoading && !visible.length && legOffers.length ? (
         <p className="m-4 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-center text-[10.5px] leading-6 text-slate-400">
           با این جست‌وجو یا سقف قیمت، بلیتی نماند. فیلترها را پاک کنید.
         </p>
@@ -1098,7 +1069,7 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
 
       <div className="divide-y divide-white/5">
         {/* همسفر: یک انتخاب واقعی از میان همین بلیت‌ها، با بودجهٔ همین سفر */}
-        {priceTrend ? (
+        {priceTrend && activeLeg === "outbound" ? (
           <div className="px-3.5 pt-3">
             <PriceWatch trend={priceTrend} />
           </div>
@@ -1286,28 +1257,28 @@ export default function TicketSearch({ mode, roundTrip, active, selectedId, sele
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-white/[0.02] px-4 py-3">
         <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-slate-400">
           <Clock3 className="h-3 w-3 text-turquoise-700" />
-          {fetchedAt ? `دریافت: ${new Date(fetchedAt).toLocaleString("fa-IR")}` : "هنوز جست‌وجو نشده"}
-          {freshness ? (
+          {legFetchedAt ? `دریافت: ${new Date(legFetchedAt).toLocaleString("fa-IR")}` : "هنوز جست‌وجو نشده"}
+          {legFreshness ? (
             <span
               className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
-                freshness.stale
+                legFreshness.stale
                   ? "border-rose-400/30 bg-rose-400/10 text-rose-700"
-                  : freshness.ageing
+                  : legFreshness.ageing
                     ? "border-amber-400/30 bg-amber-400/10 text-amber-700"
                     : "border-emerald-400/25 bg-emerald-400/10 text-emerald-700"
               }`}
               title={
-                freshness.stale
+                legFreshness.stale
                   ? "این یک نسخهٔ ذخیره‌شده است، نه پاسخ همین لحظه."
-                  : freshness.ageing
+                  : legFreshness.ageing
                     ? "کمی قدیمی شده؛ با «جست‌وجوی دوباره» تازه‌اش کن."
                     : "تازه است."
               }
             >
-              {freshness.label}
+              {legFreshness.label}
             </span>
           ) : null}
-          {freshness && (freshness.ageing || freshness.stale) && !loading ? (
+          {legFreshness && (legFreshness.ageing || legFreshness.stale) && !legLoading ? (
             <button
               type="button"
               onClick={() => void search()}

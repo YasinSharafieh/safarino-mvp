@@ -7,7 +7,7 @@
  * hand-edit to the bank can never quietly break the quiz or the ranking.
  */
 import { QUIZ_SETS, drawQuizSet, drawMixedQuiz, findQuizSet } from "../lib/quiz-sets";
-import { sanitizeQuestions } from "../lib/quiz-ai";
+import { localAnalysis, sanitizeQuestions } from "../lib/quiz-ai";
 import { scoreAnswers, drawQuestions } from "../lib/start-flow";
 import { DISCOVER_MOODS } from "../lib/discover";
 
@@ -68,6 +68,11 @@ for (let i = 0; i < 100; i++) {
   if (mixed.questions.length !== 10 || new Set(ids).size !== 10 || new Set(mixed.questions.map(q => q.key)).size !== 10 || !mixed.questions.every(q => { const [set, key] = q.key.split("::"); const original = findQuizSet(set)?.questions.find(x => x.key === key); return original && JSON.stringify(original.options) === JSON.stringify(q.options); })) failures++;
 }
 check("100 draws have ten unique themes and authentic options", failures === 0);
+
+const forest = localAnalysis([], {}, { origin: "تهران", travellers: 2, budgetMillions: 20, days: 5, freeText: "جنگل و طبیعت سبز را دوست دارم" });
+const desert = localAnalysis([], {}, { origin: "تهران", travellers: 2, budgetMillions: 20, days: 5, freeText: "کویر و آسمان پرستاره را دوست دارم" });
+check("free-text fallback reads the traveller's actual preference", forest.moods.includes("طبیعت") && desert.moods.includes("کویری"));
+check("free-text fallback preserves selected days and excludes origin", forest.days === 5 && forest.cities.every((city) => city.name !== "تهران"));
 
 if (failures) {
   console.error(`\n❌ ${failures} بررسی شکست خورد`);

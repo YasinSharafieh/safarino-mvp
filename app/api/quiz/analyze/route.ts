@@ -146,9 +146,9 @@ export async function POST(request: NextRequest) {
         )
       : {};
 
-  const fallback: AiAnalysis = localAnalysis(questions, answers, { budgetMillions, travellers, origin });
+  const fallback: AiAnalysis = localAnalysis(questions, answers, { budgetMillions, travellers, origin, freeText, days });
 
-  if (!questions.length || !Object.keys(answers).length) {
+  if (!freeText && (!questions.length || !questions.some((q) => q.options.some((option) => option.id === answers[q.key])))) {
     return NextResponse.json({ success: true, analysis: fallback, note: "پاسخ کافی نبود؛ نتیجه با موتور داخلی ساخته شد." });
   }
 

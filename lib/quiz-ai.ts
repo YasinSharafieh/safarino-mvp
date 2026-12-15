@@ -17,7 +17,7 @@
 
 import { PROFILED_CITIES } from "./city-profiles";
 import { DISCOVER_MOODS, type DiscoverMood } from "./discover";
-import { drawQuestions, scoreAnswers, suggestCities, type QuizAnswers, type QuizQuestion } from "./start-flow";
+import { describeTrip, drawQuestions, scoreAnswers, suggestCities, type QuizAnswers, type QuizQuestion } from "./start-flow";
 
 export type AiQuestion = QuizQuestion;
 
@@ -234,15 +234,16 @@ ${cityList}
 }
 
 /** The local engine, used when the model is unavailable or the budget is out. */
-export function localAnalysis(questions: QuizQuestion[], answers: QuizAnswers, context: { budgetMillions: number | null; travellers: number; origin: string }): AiAnalysis {
-  const result = scoreAnswers(questions, answers);
-  const suggestions = suggestCities(result, { limit: 6, exclude: [context.origin], budgetMillions: context.budgetMillions, travellers: context.travellers, matchedWords: (context as { matchedWords?: string[] }).matchedWords || [] });
+export function localAnalysis(questions: QuizQuestion[], answers: QuizAnswers, context: { budgetMillions: number | null; travellers: number; origin: string; freeText?: string; days?: number | null }): AiAnalysis {
+  const described = context.freeText ? describeTrip(context.freeText) : null;
+  const result = described?.result || scoreAnswers(questions, answers);
+  const suggestions = suggestCities(result, { limit: 6, exclude: [context.origin], budgetMillions: context.budgetMillions, travellers: context.travellers, matchedWords: described?.matchedWords || [] });
   return {
     headline: result.headline,
     summary: result.summary,
     moods: result.moods.map((entry) => entry.mood),
     cities: suggestions.map((city) => ({ name: city.name, reason: city.reason, estimatedToman: city.estimatedToman })),
-    days: result.days,
+    days: context.days ?? result.days,
     budgetMillions: context.budgetMillions,
     source: "local",
   };

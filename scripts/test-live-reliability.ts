@@ -82,7 +82,7 @@ async function main() {
 
   /* ── 6. the screens retry once, and never blame the server ────────────── */
   const tickets = read("components/transport/TicketSearch.tsx");
-  check("ticket page retries by itself once", tickets.includes("retriedOnce"));
+  check("ticket page retries by itself once", tickets.includes("attempt < 2"));
   const stays = read("app/accommodation/page.tsx");
   check("stay page retries by itself once", stays.includes("stayRetried"));
 
@@ -93,7 +93,7 @@ async function main() {
   check("no screen renders «سرور پاسخگو نبود»", blame.length === 0);
 
   /* ── 7. the honest wording that replaced it ───────────────────────────── */
-  check("ticket page tells the traveller the route is fine", /مسیر و تاریخ درست است/.test(tickets));
+  check("ticket page distinguishes a failed leg without assuming the route is valid", /جست‌وجوی بلیت رفت کامل نشد/.test(tickets) && /جست‌وجوی بلیت برگشت کامل نشد/.test(tickets));
   check("stay page tells the traveller the date is fine", /تاریخ و شهر درست است/.test(stays));
 
   /* ── 8. a stale copy is never dressed up as a live read ───────────────── */
