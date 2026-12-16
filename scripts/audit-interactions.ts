@@ -34,7 +34,10 @@ function walk(dir: string, out: string[] = []): string[] {
     const path = join(dir, entry);
     const stat = statSync(join(ROOT, path));
     if (stat.isDirectory()) walk(path, out);
-    else if (/\.(tsx|ts)$/.test(entry)) out.push(path);
+    // Store repo-relative paths with forward slashes: every matcher below
+    // (`/page.tsx$`, `/route.ts$`, `[city]` segments) is written that way, and
+    // on Windows `join` hands back backslashes.
+    else if (/\.(tsx|ts)$/.test(entry)) out.push(path.replace(/\\/g, "/"));
   }
   return out;
 }

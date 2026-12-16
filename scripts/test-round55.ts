@@ -52,7 +52,9 @@ function walk(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir)) {
     const path = join(dir, entry);
     if (statSync(path).isDirectory()) walk(path, out);
-    else if (path.endsWith(".ts") || path.endsWith(".tsx")) out.push(path);
+    // Normalise to forward slashes: the assertion below compares against the
+    // literal "lib/ai-key-server.ts", and Windows `join` yields backslashes.
+    else if (path.endsWith(".ts") || path.endsWith(".tsx")) out.push(path.replace(/\\/g, "/"));
   }
   return out;
 }

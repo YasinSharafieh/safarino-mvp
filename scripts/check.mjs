@@ -13,6 +13,8 @@
  * is broken». `--full` runs them anyway when a change is risky.
  */
 import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const FULL = process.argv.includes("--full");
 const fast = [
@@ -24,37 +26,58 @@ const fast = [
 const slow = ["test-round45", "test-round44", "test-round43", "test-round42", "test-round41",
   "test-round40", "test-round33", "test-round25"];
 
-const run = (cmd, args) => spawnSync(cmd, args, { stdio: "pipe", encoding: "utf8" });
+const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+const NODE = process.execPath;
+
+/**
+ * Spawn without going through `node_modules/.bin` shims or `npx`.
+ *
+ * On Windows `.bin/tsc` is a POSIX shell script and `.bin/tsc.cmd` a batch file;
+ * `spawnSync` (no shell) finds neither and answers ENOENT with a `null` stdout,
+ * which used to crash the reporting code. Calling the JS entry points directly
+ * with `process.execPath` works on every OS, costs no shell quoting, and never
+ * reaches the network the way `npx tsx` did.
+ */
+const run = (args) => spawnSync(NODE, args, { stdio: "pipe", encoding: "utf8" });
+const TSX = path.join(ROOT, "node_modules", "tsx", "dist", "cli.mjs");
+const TSC = path.join(ROOT, "node_modules", "typescript", "bin", "tsc");
+const NPM_CLI = path.join(path.dirname(NODE), "node_modules", "npm", "bin", "npm-cli.js");
+
+/** A child that could not even start has `status === null`; never concatenate its null stdout. */
+const outputOf = (child) => String(child.stdout ?? "") + String(child.stderr ?? "");
+const failedToStart = (child) => Boolean(child.error) || child.status === null;
 
 const stamp = () => new Date().toLocaleTimeString("fa-IR");
 let failed = 0;
 
-const tsc = run("./node_modules/.bin/tsc", ["--noEmit"]);
+const tsc = run([TSC, "--noEmit"]);
 if (tsc.status === 0) {
   console.log("✅ typecheck");
 } else {
   failed++;
-  console.log("❌ typecheck\n" + (tsc.stdout + tsc.stderr).split("\n").slice(0, 20).join("\n"));
+  console.log("❌ typecheck\n" + outputOf(tsc).split("\n").slice(0, 20).join("\n"));
 }
 
 const suites = FULL ? [...fast, ...slow] : fast;
 const t0 = Date.now();
 for (const name of suites) {
   const file = name.startsWith("audit") ? `scripts/${name}.ts` : `scripts/${name}.ts`;
-  const r = run("npx", ["tsx", file]);
+  const r = run([TSX, file]);
   if (r.status === 0) {
     console.log(`✅ ${name}`);
   } else {
     failed++;
-    const out = (r.stdout + r.stderr).split("\n").filter((l) => l.trim()).slice(-6).join("\n");
+    const out = failedToStart(r)
+      ? `the runner could not start (${r.error?.code || "status null"}) — try npm install`
+      : outputOf(r).split("\n").filter((l) => l.trim()).slice(-6).join("\n");
     console.log(`❌ ${name}\n${out}`);
   }
 }
 console.log(`\n${suites.length + 1 - failed}/${suites.length + 1} در ${Math.round((Date.now() - t0) / 1000)}s`);
 
 if (FULL) {
-  const build = run("npm", ["run", "build"]);
-  console.log(build.status === 0 ? "✅ build" : "❌ build\n" + (build.stdout || "").slice(-1500));
+  const build = run([NPM_CLI, "run", "build"]);
+  console.log(build.status === 0 ? "✅ build" : "❌ build\n" + outputOf(build).slice(-1500));
   if (build.status !== 0) failed++;
 }
 
