@@ -67,15 +67,20 @@ check("a villa is priced per unit, not per person", villa.perUnit === true && vi
 check("one guest for one night is simply the nightly price", stayPrice({ priceTotalToman: 1_500_000, pricePerNightToman: 1_500_000, people: 1, nights: 1 }).total === 1_500_000);
 
 console.log("The car cost is believable again");
-check("free petrol is 10,000 a litre", FUEL_OPTIONS.find((option) => option.id === "free")?.pricePerLiter === 10_000);
-check("quota petrol is cheaper", FUEL_OPTIONS.find((option) => option.id === "quota")!.pricePerLiter < 10_000);
+// The pump tariff, not the old inflated figure: 1,500 quota -> 3,000 semi-free.
+check("semi-free petrol is 3,000 a litre", FUEL_OPTIONS.find((option) => option.id === "free")?.pricePerLiter === 3_000);
+check("quota petrol is cheaper", FUEL_OPTIONS.find((option) => option.id === "quota")!.pricePerLiter < 3_000);
 const benz = findCar("benz-e")!;
 const pride = findCar("pride")!;
-const expensive = computeCarTrip({ car: benz, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 10_000 });
-const cheap = computeCarTrip({ car: pride, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 10_000 });
+const expensive = computeCarTrip({ car: benz, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 3_000 });
+const cheap = computeCarTrip({ car: pride, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 3_000 });
 const wear = (cost: typeof expensive) => cost.lines.find((line) => line.id === "depreciation")!.amount;
 check("a luxury car no longer costs tens of millions in wear", wear(expensive) / (expensive.totalKm || 1) <= MAX_DEPRECIATION_PER_KM + 1, String(wear(expensive)));
-check("a 1,300 km trip by luxury car stays under 15 million", expensive.total < 15_000_000, String(expensive.total));
+// Threshold moved with the Azar 1405 market: the wear cap is 12,000/km now, so a
+// 1,300 km trip in a 20-billion-toman car is ~20 million — about 0.1% of its value,
+// which is conservative. What this guards is the old uncapped failure of hundreds
+// of millions, not a specific toman figure.
+check("a 1,300 km luxury trip stays a plausible number, not hundreds of millions", expensive.total < 30_000_000, String(expensive.total));
 check("a Pride trip is cheaper than a luxury one", cheap.total < expensive.total);
 check("the capped line says so", expensive.lines.find((line) => line.id === "depreciation")!.formula.includes("سقف"));
 check("tolls follow the road distance", Math.round(computeCarTrip({ car: pride, roadDistanceKm: 900, roundTrip: false, days: 1, cityKmPerDay: 0, passengers: 1, fuelPricePerLiter: 10_000 }).lines.find((line) => line.id === "tolls")!.amount) === 900 * DEFAULT_TOLL_PER_KM);

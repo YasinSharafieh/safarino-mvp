@@ -64,19 +64,31 @@ export type CarTripCost = {
 };
 
 export const DEFAULT_CITY_KM_PER_DAY = 35;
-/** Real motorway tolls sit in this range per kilometre for a passenger car. */
+/**
+ * Real motorway tolls sit in this range per kilometre for a passenger car.
+ *
+ * Azar 1405 station prices: the Tehran–Isfahan corridor (تهران-قم + قم-کاشان +
+ * کاشان-نطنز + نطنز-اصفهان) is roughly 125,000 toman one way over ~450 km, i.e.
+ * ~280/km; Tehran–Shomal is 65,000 over ~120 km (far higher per km); a rural
+ * road with no freeway is 0. 350 is a deliberate blend for a route we cannot
+ * know in advance, and the traveller can change it.
+ */
 export const DEFAULT_TOLL_PER_KM = 350;
 export const DEFAULT_PARKING_PER_DAY = 100_000;
 /**
  * The ceiling on wear per kilometre.
  *
  * Dividing a car's price by its lifetime kilometres is right for a Pride and
- * absurd for an imported SUV whose price is many times its durability: 9 billion
- * toman over 400,000 km would put 22,500 toman of «depreciation» on every single
- * kilometre and turn a weekend trip into tens of millions. Wear is capped here,
- * and the cap is shown in the line's formula so nobody has to guess.
+ * absurd for a 20-billion-toman imported SUV whose price is many times its
+ * durability. Wear is capped here, and the cap is shown in the line's formula so
+ * nobody has to guess.
+ *
+ * Re-tuned when the catalogue moved to Azar 1405 values: at the old 6,000 the
+ * cap engaged on almost every mid-range car (a 3.5-billion-toman Shahin is
+ * 11,600/km by the raw formula), which under-charged exactly the cars whose
+ * wear costs the most.
  */
-export const MAX_DEPRECIATION_PER_KM = 6_000;
+export const MAX_DEPRECIATION_PER_KM = 12_000;
 
 const round = (value: number) => Math.round(value);
 const fa = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 1 });

@@ -27,6 +27,10 @@ check(
   CARS.filter((car) => car.consumption < 4 || car.consumption > 20).map((car) => car.name).join(", "),
 );
 check("every car has a value", CARS.every((car) => car.valueToman >= 100_000_000));
+// The catalogue was priced on a 1403-era market; Azar 1405 values start at about
+// a billion toman (a used Pride 1393), so a sub-billion entry means the uplift was
+// lost. This is the check that would have caught the two-year-old prices.
+check("values are the Azar 1405 market, not the old 1403 one", CARS.every((car) => car.valueToman >= 900_000_000), CARS.filter((car) => car.valueToman < 900_000_000).map((car) => `${car.name}=${car.valueToman / 1e9}B`).join(", "));
 check("every car has a useful life", CARS.every((car) => car.lifeKm >= 200_000 && car.lifeKm <= 500_000));
 check("every car has a service cost", CARS.every((car) => car.servicePerKm > 0));
 check("every car states its segment", CARS.every((car) => ["اقتصادی", "متوسط", "شاسی‌بلند", "لوکس", "وانت و ون"].includes(car.segment)));
@@ -43,10 +47,18 @@ check("an empty search returns everything", searchCars("").length === CARS.lengt
 check("spaces are trimmed", searchCars("   ").length === CARS.length);
 
 console.log("Fuel options are the prices on the pump");
-check("quota, free, a mix and a custom price", FUEL_OPTIONS.length === 4);
+check("quota, semi-free, a blend and a custom price", FUEL_OPTIONS.length === 4);
 check("the quota price is 1,500", FUEL_OPTIONS[0].pricePerLiter === 1_500);
-check("the free price is 10,000", FUEL_OPTIONS[1].pricePerLiter === 10_000);
-check("the free price follows the pump, not the old 3,000", Number(FUEL_OPTIONS[1].pricePerLiter) !== 3_000);
+// The government tariff (unchanged since Aban 1398, third rate added 22 Azar 1404):
+// 1,500 quota -> 3,000 semi-free -> 5,000 beyond the 160 monthly litres.
+check("the semi-free rate is 3,000", FUEL_OPTIONS[1].pricePerLiter === 3_000);
+check("no pump charges the old 10,000", FUEL_OPTIONS.every((option) => Number(option.pricePerLiter) < 6_000 || option.id === "custom"));
+check("the custom box opens on the third rate, 5,000", FUEL_OPTIONS[3].pricePerLiter === 5_000);
+check(
+  "the blend is the 60 + 100 litre month",
+  Math.abs(FUEL_OPTIONS[2].pricePerLiter - (60 * 1_500 + 100 * 3_000) / 160) <= 2,
+  String(FUEL_OPTIONS[2].pricePerLiter),
+);
 
 console.log("The car bill adds up");
 const testCar = {
