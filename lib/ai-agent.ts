@@ -65,7 +65,7 @@ export type AgentResult = {
   action?: { kind: "budget"; millions: number; label: string } | null;
 };
 
-const MAX_STEPS = 3;
+const MAX_STEPS = 2;
 
 const TOOL_CATALOG = `
 ابزارهای موجود (فقط همین‌ها):
@@ -250,6 +250,17 @@ const TOOL_LABELS: Record<string, string> = {
   fix_budget: "حساب کردن بودجهٔ لازم",
 };
 
+/** Providers can hang; a tool that never answers must not eat the request budget. */
+function withDeadline<T>(work: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    work,
+    new Promise<T>((resolve) => {
+      const timer = setTimeout(() => resolve(fallback), ms);
+      timer.unref?.();
+    }),
+  ]);
+}
+
 export async function runAgentTool(name: string, args: Record<string, unknown>, facts: AgentFacts): Promise<ToolOutcome> {
   switch (name) {
     case "tickets":
@@ -323,6 +334,12 @@ ${TOOL_CATALOG}
         prompt: `${tripBrief(facts)}\n\n${transcript.join("\n\n")}\n\nحالا یا یک ابزار صدا بزن یا جواب بده.`,
         maxTokens: 300,
         temperature: 0.2,
+        // The route runs inside a 45s serverless budget and the tools under it
+        // reach Iranian provider APIs that can be slow or unreachable from the
+        // function's region. A 30s default abort per step consumed that budget
+        // and the platform answered 504 (measured: 48.7s) instead of the honest
+        // local answer. Two steps at 10s each leave room for the tool calls.
+        timeoutMs: 10_000,
       });
     } catch {
       return {
@@ -369,7 +386,11 @@ ${TOOL_CATALOG}
     const tool = shortText(body.tool, 30);
     if (!tool) break;
     const args = (body.args && typeof body.args === "object" ? body.args : {}) as Record<string, unknown>;
-    const outcome = await runAgentTool(tool, args, facts);
+    const outcome = await withDeadline(
+      runAgentTool(tool, args, facts),
+      8_000,
+      { ok: false, summary: "این منبع در زمان مجاز جواب نداد؛ بدون آن ادامه می‌دهم.", data: null },
+    );
     steps.push({
       tool,
       label: TOOL_LABELS[tool] || tool,
