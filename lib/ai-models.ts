@@ -175,9 +175,11 @@ export const TASK_CHAINS: Record<AiTask, { models: string[]; maxTokens: number; 
     maxTokens: 320,
     temperature: 0.45,
   },
-  // The city recommendation is the most important answer on the site: the
-  // strongest free reasoner leads, and the net is the model that passed the
-  // live JSON test.
+  // The city recommendation is the most important answer on the site.
+  // `plan` and `agent` are the two the live product waits on, so both lead with
+  // the fast accurate model: the free tier could take 20s+ to 429 twice before
+  // it and the traveller watched a spinner (measured 22s for /api/plan, 38s for
+  // /api/companion/agent). Free models stay behind it as the cheap fallback.
   suggest: {
     models: ["nvidia/nemotron-3-ultra-550b-a55b:free", "z-ai/glm-5.3:free", "google/gemini-3.1-flash-lite", "openai/gpt-5.6-luna"],
     maxTokens: 420,
@@ -195,7 +197,7 @@ export const TASK_CHAINS: Record<AiTask, { models: string[]; maxTokens: number; 
     temperature: 0.7,
   },
   plan: {
-    models: ["z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemini-3.1-flash-lite"],
+    models: ["google/gemini-3.1-flash-lite", "z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free"],
     maxTokens: 700,
     temperature: 0.35,
   },
@@ -220,7 +222,7 @@ export const TASK_CHAINS: Record<AiTask, { models: string[]; maxTokens: number; 
     temperature: 0.2,
   },
   agent: {
-    models: ["nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free", "google/gemini-3.1-flash-lite"],
+    models: ["google/gemini-3.1-flash-lite", "nvidia/nemotron-3.5-lightning:free", "z-ai/glm-5.3:free", "nvidia/nemotron-3-ultra-550b-a55b:free"],
     maxTokens: 300,
     temperature: 0.2,
   },

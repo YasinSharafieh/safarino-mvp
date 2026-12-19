@@ -265,7 +265,7 @@ async function requestModel(model: string, input: TravelInput, apiKey: string, c
         ],
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
+      signal: AbortSignal.timeout(12_000),
     });
 
     if (!response.ok) throw new Error(`OpenRouter ${model} returned ${response.status}`);
