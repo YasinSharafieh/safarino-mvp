@@ -59,6 +59,8 @@ check(
   Math.abs(FUEL_OPTIONS[2].pricePerLiter - (60 * 1_500 + 100 * 3_000) / 160) <= 2,
   String(FUEL_OPTIONS[2].pricePerLiter),
 );
+// The site never mixes scripts: no option may print 60 next to ۱٬۵۰۰.
+check("no Latin digits leak into the fuel hints", FUEL_OPTIONS.every((option) => !/[0-9]/.test(option.hint)), FUEL_OPTIONS.filter((option) => /[0-9]/.test(option.hint)).map((option) => option.hint).join(" | "));
 
 console.log("The car bill adds up");
 const testCar = {

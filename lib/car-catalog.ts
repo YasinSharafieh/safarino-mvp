@@ -226,9 +226,11 @@ export const SEMI_FREE_LITRES_PER_MONTH = 100;
 export const MIXED_PRICE_PER_LITER = 2_438;
 
 export const FUEL_OPTIONS = [
-  { id: "quota", label: "بنزین سهمیه‌ای", pricePerLiter: 1_500, hint: `با کارت سوخت، تا ${QUOTA_LITRES_PER_MONTH} لیتر در ماه` },
-  { id: "free", label: "بنزین نیمه‌آزاد", pricePerLiter: 3_000, hint: `نرخ دوم؛ ${SEMI_FREE_LITRES_PER_MONTH} لیتر بعد از سهمیه` },
-  { id: "mixed", label: "سهمیه + نیمه‌آزاد", pricePerLiter: MIXED_PRICE_PER_LITER, hint: `میانگین ۱۶۰ لیتر ماهانه: ${QUOTA_LITRES_PER_MONTH} لیتر ۱٬۵۰۰ و ${SEMI_FREE_LITRES_PER_MONTH} لیتر ۳٬۰۰۰` },
+  // The numbers are written as Persian digits rather than interpolated, because a
+  // template literal would put `60` next to `۱٬۵۰۰` and the site never mixes scripts.
+  { id: "quota", label: "بنزین سهمیه‌ای", pricePerLiter: 1_500, hint: "با کارت سوخت، تا ۶۰ لیتر در ماه" },
+  { id: "free", label: "بنزین نیمه‌آزاد", pricePerLiter: 3_000, hint: "نرخ دوم؛ ۱۰۰ لیتر بعد از سهمیه" },
+  { id: "mixed", label: "سهمیه + نیمه‌آزاد", pricePerLiter: MIXED_PRICE_PER_LITER, hint: "میانگین ۱۶۰ لیتر ماهانه: ۶۰ لیتر ۱٬۵۰۰ و ۱۰۰ لیتر ۳٬۰۰۰" },
   { id: "custom", label: "قیمت دلخواه", pricePerLiter: 5_000, hint: "نرخ سوم ۵٬۰۰۰ تومان است؛ یا هر قیمتی که خودت می‌دانی" },
 ] as const;
 
