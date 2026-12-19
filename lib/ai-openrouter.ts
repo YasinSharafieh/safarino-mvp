@@ -8,7 +8,7 @@
  */
 
 import { siteUrl } from "./site";
-import { reserveAiBudget, settleAiBudget, usageCostMicros } from "./ai-budget";
+import { reserveAiBudget, settleAiBudget, usageCostMicros, paidNetEnabled } from "./ai-budget";
 import { chainFor, modelSpec, type AiTask } from "./ai-models";
 import { resolveAiKey, usingUserKey } from "./ai-key-server";
 
@@ -67,9 +67,14 @@ export async function askJsonWithMeta(options: AskJsonOptions): Promise<AskResul
   const models = options.image
     ? chain.models.filter((id) => modelSpec(id)?.vision)
     : chain.models;
-  // Owner-funded end-user traffic must never fall through to a paid model.
-  // If the free pool is exhausted, callers use their existing local fallback.
-  const attemptModels = chargeOwner ? models.filter((id) => modelSpec(id)?.free) : models;
+  // Owner-funded end-user traffic must never fall through to a paid model
+  // *unless the owner has consented by setting a monthly ceiling*. Without that
+  // consent the paid top of every TASK_CHAINS ladder was unreachable, so a
+  // 429 on the free tier silently degraded chat / write / plan / quiz to the
+  // local answer. With a ceiling set, the free models are still tried first
+  // (chain order is kept) and the paid model is only the net under them.
+  const paidNet = chargeOwner && paidNetEnabled();
+  const attemptModels = chargeOwner && !paidNet ? models.filter((id) => modelSpec(id)?.free) : models;
   if (!attemptModels.length) throw new Error("No eligible free AI model is available");
   let lastError: unknown = null;
 

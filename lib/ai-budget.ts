@@ -23,6 +23,26 @@ function monthlyCeilingMicros(): number {
   return Math.ceil(Math.max(0, Number(process.env.AI_PAID_MONTHLY_CEILING_USD || DEFAULT_MONTHLY_CEILING_USD)) * MICROS_PER_DOLLAR);
 }
 
+/**
+ * «آیا تور نجات پولی اصلاً اجازهٔ اجرا دارد؟»
+ *
+ * The ceiling is the owner's consent, and it is the only consent there is: a
+ * ceiling of 0 (the default) means the paid net stays unreachable, exactly as
+ * before. Set AI_PAID_MONTHLY_CEILING_USD above 0 and `reserveAiBudget` both
+ * tracks the spend and refuses once the ceiling is reached, so the paid models
+ * can finally act as the safety net TASK_CHAINS describes.
+ *
+ * Without this predicate the gateway filtered every owner-funded call down to
+ * `:free` models, so the paid net was dead code: when the free tier answered
+ * 429 (measured on 2026-12-16: `z-ai/glm-5.3:free` and
+ * `google/gemma-4-31b-it:free` both 429'd), chat / write / plan / quiz fell
+ * straight through to the local answer and the site simply looked unintelligent.
+ */
+export function paidNetEnabled(): boolean {
+  return monthlyCeilingMicros() > 0;
+}
+
+
 function tehranMonthKey(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit" }).formatToParts(now);
   const value = Object.fromEntries(parts.map((part) => [part.type, part.value]));
