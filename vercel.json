@@ -1,4 +1,7 @@
 {
+  "env": {
+    "AI_PAID_MONTHLY_CEILING_USD": "8"
+  },
   "crons": [
     {
       "path": "/api/cron/refresh",
