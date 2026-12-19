@@ -64,12 +64,12 @@ const MODES = [
   { label: "قطار", href: "/transport", icon: TrainFront, note: "ساعت و کوپه", photo: "/scenes/hero-night-train.jpg" },
   { label: "هواپیما", href: "/transport", icon: Plane, note: "نرخ و ظرفیت", photo: "/scenes/road-dusk.jpg" },
   { label: "اتوبوس", href: "/transport", icon: Bus, note: "شرکت و صندلی", photo: "/scenes/bazaar-light.jpg" },
-  { label: "ماشین خودت", href: "/plan", icon: Car, note: "سوخت و عوارض", photo: "/scenes/stay-courtyard.jpg" },
+  { label: "ماشین خودت", href: "/start/cities?mode=car", icon: Car, note: "سوخت و عوارض", photo: "/scenes/stay-courtyard.jpg" },
 ];
 
 const WHY_US = [
-  { title: "بدون ثبت‌نام", desc: "همه‌چیز روی دستگاه خودت می‌ماند.", icon: ShieldCheck },
-  { title: "هر عدد با منبع", desc: "لحظه‌ای، ذخیره‌شده یا تخمین — همیشه مشخص.", icon: BadgeCheck },
+  { title: "بدون ثبت‌نام", desc: "انتخاب‌ها در مرورگر ذخیره می‌شوند؛ جست‌وجو به سرور ارسال می‌شود.", icon: ShieldCheck },
+  { title: "هر عدد با منبع", desc: "قیمت‌ها و برآوردها پیش از خرید باید دوباره بررسی شوند.", icon: BadgeCheck },
   { title: "خرید در سایت اصلی", desc: "سفرینو پول نمی‌گیرد.", icon: Wallet },
   { title: "همه‌چیز داخل ایران", desc: "شهر، مسیر، اقامتگاه و پیشنهاد.", icon: MapPin },
 ];
@@ -77,7 +77,7 @@ const WHY_US = [
 const FAQ = [
   {
     q: "برای استفاده باید ثبت‌نام کنم؟",
-    a: "نه. سفرینو حساب کاربری ندارد؛ انتخاب‌های شما (مبدأ، مقصد، تاریخ، اقامتگاه) روی همین دستگاه ذخیره می‌شود و به هیچ سروری نمی‌رود.",
+    a: "برای شروع حساب کاربری لازم نیست. انتخاب‌ها در مرورگر ذخیره می‌شوند؛ اطلاعات لازم برای جست‌وجو به سرور و ارائه‌دهندگان مرتبط فرستاده می‌شود.",
   },
   {
     q: "قیمت‌هایی که می‌بینم واقعی است؟",
@@ -151,7 +151,7 @@ export default function HomePage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-lg text-[13px] leading-7 text-white/85 sm:text-[15px] lg:mx-0">
-                مسیر و فاصله، بلیت، اقامتگاه و هزینهٔ کل سفر — یک‌جا، با قیمت واقعی.
+                مسیر، بلیت و اقامت را بررسی کن و هزینه‌های احتمالی سفرت را یک‌جا ببین.
               </p>
 
               {/*
@@ -201,6 +201,9 @@ export default function HomePage() {
                 </div>
               </div>
 
+              <Link href="/start/cities?mode=car" className="mt-3 inline-flex items-center gap-2 rounded-2xl border border-white/40 bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20">
+                <Car className="h-4 w-4" /> برنامه‌ریزی سفر با خودروی شخصی <ArrowLeft className="h-4 w-4" />
+              </Link>
               <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[10.5px] font-bold text-white/80 lg:justify-start">
                 <li className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> بدون ثبت‌نام</li>
                 <li className="flex items-center gap-1.5"><BadgeCheck className="h-3.5 w-3.5 text-cyan-700" /> هر عدد با منبع</li>
@@ -292,6 +295,15 @@ export default function HomePage() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-6" aria-label="چشم‌انداز سفر جاده‌ای">
+        <div className="rounded-3xl border border-cyan-200 bg-cyan-50 p-5 sm:p-7">
+          <p className="text-xs font-bold text-cyan-800">گام بعدی سفرینو · در مرحلهٔ برنامه‌ریزی</p>
+          <h2 className="mt-2 text-xl font-black text-slate-900">کشف بهتر مقصدهای سفر جاده‌ای</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-7 text-slate-700">در نسخهٔ فعلی می‌توان هزینه‌های خودرو را برآورد کرد. در ادامه قصد داریم نیاز مسافران را بررسی کنیم و اطلاعات مقصدها و مسیرها را با کمک منابع و افراد محلی، مرحله‌به‌مرحله اعتبارسنجی کنیم.</p>
+          <p className="mt-2 text-xs leading-6 text-slate-600">دادهٔ اختصاصی مقصدها و شبکهٔ همکاری محلی هنوز در حال ساخت نیستند؛ این بخش چشم‌انداز آینده را توضیح می‌دهد، نه خدمت آماده.</p>
+        </div>
       </section>
 
       {/* ================================================ destinations, in pictures */}

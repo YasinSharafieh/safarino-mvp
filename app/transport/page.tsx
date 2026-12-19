@@ -1155,7 +1155,7 @@ function TransportPageContent() {
           ) : null}
 
           <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-[10.5px] text-slate-500">
-            {modeLabel ? `${modeLabel} انتخاب شده — ` : ""}انتخاب‌ها خودکار در همین مرورگر ذخیره می‌شوند و به سرور فرستاده نمی‌شوند.
+            {modeLabel ? `${modeLabel} انتخاب شده — ` : ""}انتخاب‌ها در مرورگر ذخیره می‌شوند؛ اطلاعات لازم برای جست‌وجو و مسیریابی به سرور ارسال می‌شود.
           </p>
         </div>
       </main>

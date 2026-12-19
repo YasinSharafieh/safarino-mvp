@@ -290,7 +290,7 @@ export default function CarPlanner({
         <div className="space-y-3">
           <div className="rounded-2xl border border-cyan-400/20 bg-cyan-400/[0.06] p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[10.5px] text-slate-300">جمع هزینهٔ سفر</span>
+              <span className="text-[10.5px] text-slate-300">{cost.missingDistance ? "جمع ناقص؛ بدون مسیر بین‌شهری" : "برآورد هزینهٔ خودرو"}</span>
               <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-2 py-0.5 text-[10px] font-bold text-amber-700">تخمین با فرض شما</span>
             </div>
             <b className="mt-1 block text-2xl font-black text-cyan-700">{toman(cost.total)}</b>
@@ -386,16 +386,17 @@ export default function CarPlanner({
                 },
               })
             }
+            disabled={cost.missingDistance || distanceLoading}
             aria-pressed={selected}
-            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[12px] font-extrabold transition ${
+            className={`disabled:cursor-not-allowed disabled:opacity-50 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-[12px] font-extrabold transition ${
               selected ? "bg-cyan-300 text-slate-950" : "border border-white/10 bg-white/5 text-white hover:border-cyan-500/40 hover:bg-white/10"
             }`}
           >
             {selected ? <Check className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}
-            {selected ? "همین محاسبه انتخاب شد" : "این هزینه را برای سفر انتخاب کن"}
+            {cost.missingDistance ? "برای انتخاب، مسافت جاده‌ای لازم است" : selected ? "همین محاسبه انتخاب شد" : "این هزینه را برای سفر انتخاب کن"}
           </button>
           <p className="text-center text-[10px] leading-5 text-slate-500">
-            مسافت از سرویس مسیریابی می‌آید؛ بقیهٔ اعداد با فرض‌های شما حساب شده‌اند و با قیمت روز خودتان قابل ویرایش‌اند.
+            مسافت به پاسخ سرویس مسیریابی وابسته است. نرخ سوخت، مصرف، ارزش خودرو، استهلاک و سایر هزینه‌ها فرض‌های قابل ویرایش‌اند، نه قیمت تضمین‌شده؛ پیش از سفر آن‌ها را بررسی کنید.
           </p>
         </div>
       </div>

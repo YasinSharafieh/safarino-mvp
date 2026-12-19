@@ -80,7 +80,8 @@ function StartCitiesContent() {
     setTravelers(Math.max(1, Number(travelData.travelers) || 2));
     setBudget(Math.max(1, Number(travelData.budget) || 15));
     const savedMode = String(travelData.preferredMode || "");
-    if (["plane", "train", "bus", "car"].includes(savedMode)) setVehicle(savedMode as "plane" | "train" | "bus" | "car");
+    if (searchParams.get("mode") === "car") setVehicle("car");
+    else if (["plane", "train", "bus", "car"].includes(savedMode)) setVehicle(savedMode as "plane" | "train" | "bus" | "car");
     setChildren(Math.max(0, Number(travelData.children) || 0));
     setInfants(Math.max(0, Number(travelData.infants) || 0));
     // A date saved weeks ago may already be in the past — the trip that was
