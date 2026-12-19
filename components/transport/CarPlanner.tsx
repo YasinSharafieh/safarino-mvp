@@ -117,7 +117,7 @@ export default function CarPlanner({
 
   const reset = () => {
     setFuelOption("free");
-    setFuelPrice(3_000);
+    setFuelPrice(10_000);
     setCityKmPerDay(DEFAULT_CITY_KM_PER_DAY);
     setTollPerKm(DEFAULT_TOLL_PER_KM);
     setParkingPerDay(DEFAULT_PARKING_PER_DAY);

@@ -47,17 +47,17 @@ check("an empty search returns everything", searchCars("").length === CARS.lengt
 check("spaces are trimmed", searchCars("   ").length === CARS.length);
 
 console.log("Fuel options are the prices on the pump");
-check("quota, semi-free, a blend and a custom price", FUEL_OPTIONS.length === 4);
+check("quota, semi-free, free, a blend and a custom price", FUEL_OPTIONS.length === 5);
 check("the quota price is 1,500", FUEL_OPTIONS[0].pricePerLiter === 1_500);
-// The government tariff (unchanged since Aban 1398, third rate added 22 Azar 1404):
-// 1,500 quota -> 3,000 semi-free -> 5,000 beyond the 160 monthly litres.
+// Azar 1405 tariff: 1,500 (60 L) -> 3,000 (50 L) -> 10,000 beyond 110 L.
+// The third rate went 5,000 -> 10,000 at dawn on 17 Shahrivar 1405.
 check("the semi-free rate is 3,000", FUEL_OPTIONS[1].pricePerLiter === 3_000);
-check("no pump charges the old 10,000", FUEL_OPTIONS.every((option) => Number(option.pricePerLiter) < 6_000 || option.id === "custom"));
-check("the custom box opens on the third rate, 5,000", FUEL_OPTIONS[3].pricePerLiter === 5_000);
+check("the free (third) rate is 10,000", FUEL_OPTIONS[2].pricePerLiter === 10_000);
+check("the custom box opens on the free rate", FUEL_OPTIONS[4].pricePerLiter === 10_000);
 check(
-  "the blend is the 60 + 100 litre month",
-  Math.abs(FUEL_OPTIONS[2].pricePerLiter - (60 * 1_500 + 100 * 3_000) / 160) <= 2,
-  String(FUEL_OPTIONS[2].pricePerLiter),
+  "the blend is the 60 + 50 litre month",
+  Math.abs(FUEL_OPTIONS[3].pricePerLiter - (60 * 1_500 + 50 * 3_000) / 110) <= 2,
+  String(FUEL_OPTIONS[3].pricePerLiter),
 );
 // The site never mixes scripts: no option may print 60 next to ۱٬۵۰۰.
 check("no Latin digits leak into the fuel hints", FUEL_OPTIONS.every((option) => !/[0-9]/.test(option.hint)), FUEL_OPTIONS.filter((option) => /[0-9]/.test(option.hint)).map((option) => option.hint).join(" | "));

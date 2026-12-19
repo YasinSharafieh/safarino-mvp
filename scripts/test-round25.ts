@@ -67,13 +67,14 @@ check("a villa is priced per unit, not per person", villa.perUnit === true && vi
 check("one guest for one night is simply the nightly price", stayPrice({ priceTotalToman: 1_500_000, pricePerNightToman: 1_500_000, people: 1, nights: 1 }).total === 1_500_000);
 
 console.log("The car cost is believable again");
-// The pump tariff, not the old inflated figure: 1,500 quota -> 3,000 semi-free.
-check("semi-free petrol is 3,000 a litre", FUEL_OPTIONS.find((option) => option.id === "free")?.pricePerLiter === 3_000);
+// Azar 1405 pump tariff: 1,500 quota -> 3,000 semi-free -> 10,000 free.
+check("free petrol is 10,000 a litre", FUEL_OPTIONS.find((option) => option.id === "free")?.pricePerLiter === 10_000);
+check("semi-free petrol is 3,000 a litre", FUEL_OPTIONS.find((option) => option.id === "semi")?.pricePerLiter === 3_000);
 check("quota petrol is cheaper", FUEL_OPTIONS.find((option) => option.id === "quota")!.pricePerLiter < 3_000);
 const benz = findCar("benz-e")!;
 const pride = findCar("pride")!;
-const expensive = computeCarTrip({ car: benz, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 3_000 });
-const cheap = computeCarTrip({ car: pride, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 3_000 });
+const expensive = computeCarTrip({ car: benz, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 10_000 });
+const cheap = computeCarTrip({ car: pride, roadDistanceKm: 600, roundTrip: true, days: 3, cityKmPerDay: 35, passengers: 2, fuelPricePerLiter: 10_000 });
 const wear = (cost: typeof expensive) => cost.lines.find((line) => line.id === "depreciation")!.amount;
 check("a luxury car no longer costs tens of millions in wear", wear(expensive) / (expensive.totalKm || 1) <= MAX_DEPRECIATION_PER_KM + 1, String(wear(expensive)));
 // Threshold moved with the Azar 1405 market: the wear cap is 12,000/km now, so a

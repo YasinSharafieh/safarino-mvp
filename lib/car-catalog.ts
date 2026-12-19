@@ -207,31 +207,37 @@ export function findCar(id: string): CarModel | undefined {
 export const DEFAULT_CAR_ID = "pride";
 
 /**
- * Fuel prices on the pump, per litre — the government's own tariff, unchanged
- * since Aban 1398 and extended by the third-rate scheme that started 22 Azar 1404:
+ * Fuel prices on the pump, per litre — Azar 1405.
  *
- *   ۱. سهمیه‌ای   ۱٬۵۰۰ — اولِ هر ماه، ۶۰ لیتر برای هر خودروی شخصی
- *   ۲. نیمه‌آزاد  ۳٬۰۰۰ — ۱۰۰ لیتر بعد از آن (در مجموع ۱۶۰ لیتر در ماه)
- *   ۳. نرخ سوم    ۵٬۰۰۰ — بیشتر از آن، با کارت جایگاه، یا خودروی دوم، دولتی،
- *                          مناطق آزاد، و خودروی نو تحویل‌شده
+ * The tariff has three rates, and they changed twice after Aban 1398:
  *
- * The old table said «بنزین آزاد ۱۰٬۰۰۰ تومان». No pump charges that: it inflated
- * every fuel line by 3.3× and it was the *default* the calculator opened on, so
- * every car estimate on the site overstated petrol. All three rates stay
- * editable, because a traveller may know their own quota better than we do.
+ *   ۱. سهمیه‌ای   ۱٬۵۰۰ — اولِ هر ماه، ۶۰ لیتر برای هر خودروی شخصی مشمول
+ *   ۲. نیمه‌آزاد  ۳٬۰۰۰ — ۵۰ لیتر بعد از آن (در مجموع ۱۱۰ لیتر در ماه)
+ *   ۳. آزاد       ۱۰٬۰۰۰ — مازاد بر ۱۱۰ لیتر، یا سوخت‌گیری با کارت جایگاه.
+ *                          تا ۱۷ شهریور ۱۴۰۵ این نرخ ۵٬۰۰۰ تومان بود و از آن
+ *                          بامداد به ۱۰٬۰۰۰ رسید.
+ *
+ * In 11 border provinces the operator also puts 50 litres at the third rate
+ * straight on the personal card, so «آزاد» is what a trip outside the monthly
+ * allowance actually costs — and it is the default here, because a traveller
+ * who has already spent their commuting quota pays exactly that.
+ *
+ * All rates stay editable: a traveller may know their own card better than we do.
+ * (This table was briefly and wrongly «corrected» to 3,000 for آزاد while the
+ * 1404 tariff was read as current; 10,000 is right for Azar 1405.)
  */
 export const QUOTA_LITRES_PER_MONTH = 60;
-export const SEMI_FREE_LITRES_PER_MONTH = 100;
-/** (60 × 1,500 + 100 × 3,000) ÷ 160 — the blended rate a normal month pays. */
-export const MIXED_PRICE_PER_LITER = 2_438;
+export const SEMI_FREE_LITRES_PER_MONTH = 50;
+/** (60 × 1,500 + 50 × 3,000) ÷ 110 — the blended rate a subsidised month pays. */
+export const MIXED_PRICE_PER_LITER = 2_182;
 
 export const FUEL_OPTIONS = [
-  // The numbers are written as Persian digits rather than interpolated, because a
-  // template literal would put `60` next to `۱٬۵۰۰` and the site never mixes scripts.
+  // Persian digits are written out rather than interpolated: the site never mixes scripts.
   { id: "quota", label: "بنزین سهمیه‌ای", pricePerLiter: 1_500, hint: "با کارت سوخت، تا ۶۰ لیتر در ماه" },
-  { id: "free", label: "بنزین نیمه‌آزاد", pricePerLiter: 3_000, hint: "نرخ دوم؛ ۱۰۰ لیتر بعد از سهمیه" },
-  { id: "mixed", label: "سهمیه + نیمه‌آزاد", pricePerLiter: MIXED_PRICE_PER_LITER, hint: "میانگین ۱۶۰ لیتر ماهانه: ۶۰ لیتر ۱٬۵۰۰ و ۱۰۰ لیتر ۳٬۰۰۰" },
-  { id: "custom", label: "قیمت دلخواه", pricePerLiter: 5_000, hint: "نرخ سوم ۵٬۰۰۰ تومان است؛ یا هر قیمتی که خودت می‌دانی" },
+  { id: "semi", label: "بنزین نیمه‌آزاد", pricePerLiter: 3_000, hint: "نرخ دوم؛ ۵۰ لیتر بعد از سهمیهٔ اول" },
+  { id: "free", label: "بنزین آزاد", pricePerLiter: 10_000, hint: "نرخ سوم؛ مازاد بر ۱۱۰ لیتر یا کارت جایگاه" },
+  { id: "mixed", label: "سهمیه + نیمه‌آزاد", pricePerLiter: MIXED_PRICE_PER_LITER, hint: "میانگین ۱۱۰ لیتر ماهانه: ۶۰ لیتر ۱٬۵۰۰ و ۵۰ لیتر ۳٬۰۰۰" },
+  { id: "custom", label: "قیمت دلخواه", pricePerLiter: 10_000, hint: "هر قیمتی که خودت در جایگاه می‌پردازی" },
 ] as const;
 
 export type FuelOptionId = (typeof FUEL_OPTIONS)[number]["id"];
