@@ -38,6 +38,8 @@ type Props = {
   roundTrip: boolean;
   initialCarId?: string;
   selected: boolean;
+  selectedTotal?: number;
+  onInvalidate: () => void;
   onSelect: (payload: { total: number; perPassenger: number; details: Record<string, unknown> }) => void;
 };
 
@@ -66,6 +68,8 @@ export default function CarPlanner({
   roundTrip,
   initialCarId,
   selected,
+  selectedTotal,
+  onInvalidate,
   onSelect,
 }: Props) {
   const [carId, setCarId] = useState(initialCarId && findCar(initialCarId) ? initialCarId : DEFAULT_CAR_ID);
@@ -113,6 +117,12 @@ export default function CarPlanner({
     [car, cityKmPerDay, consumption, days, fuelPrice, lifeKm, parkingPerDay, passengers, roadDistanceKm, roundTrip, servicePerKm, tollPerKm, valueToman],
   );
 
+  // Never keep an old selected cost after the traveller edits assumptions or the route changes.
+  useEffect(() => {
+    if (!selected || distanceLoading) return;
+    if (cost.missingDistance || selectedTotal !== cost.total) onInvalidate();
+  }, [selected, selectedTotal, distanceLoading, cost.missingDistance, cost.total, onInvalidate]);
+
   const split = tripSplit(cost);
 
   const reset = () => {
@@ -142,7 +152,7 @@ export default function CarPlanner({
           </span>
           <h2 className="mt-3 text-xl font-black text-white sm:text-2xl">هزینهٔ کامل ماشینت را ببین</h2>
           <p className="mt-2 max-w-xl text-[11px] leading-6 text-slate-400">
-            مدل ماشینت را از فهرست انتخاب کن؛ بنزین، استهلاک، سرویس، عوارض و پارکینگ با مسافت واقعی {origin && destination ? `${origin} تا ${destination}` : "مسیر"} حساب می‌شود. هر عدد قابل ویرایش است.
+            مدل ماشینت را از فهرست انتخاب کن؛ بنزین، استهلاک، سرویس، عوارض و پارکینگ با مسافت دریافتی {origin && destination ? `${origin} تا ${destination}` : "مسیر"} حساب می‌شود. هر عدد قابل ویرایش است.
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-3 py-2">
@@ -395,6 +405,9 @@ export default function CarPlanner({
             {selected ? <Check className="h-4 w-4" /> : <ArrowLeft className="h-4 w-4" />}
             {cost.missingDistance ? "برای انتخاب، مسافت جاده‌ای لازم است" : selected ? "همین محاسبه انتخاب شد" : "این هزینه را برای سفر انتخاب کن"}
           </button>
+          <p className="text-center text-[10px] leading-5 text-slate-500">
+            استهلاک بر اساس یک مدل ساده از ارزش و عمر فرضی خودرو محاسبه می‌شود و هزینهٔ نقدی یا افت قیمت واقعی خودرو نیست. میانگین سوخت نیز جایگزین بررسی سهمیهٔ باقی‌مانده نیست.
+          </p>
           <p className="text-center text-[10px] leading-5 text-slate-500">
             مسافت به پاسخ سرویس مسیریابی وابسته است. نرخ سوخت، مصرف، ارزش خودرو، استهلاک و سایر هزینه‌ها فرض‌های قابل ویرایش‌اند، نه قیمت تضمین‌شده؛ پیش از سفر آن‌ها را بررسی کنید.
           </p>

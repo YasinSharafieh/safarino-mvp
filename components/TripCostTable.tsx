@@ -46,7 +46,7 @@ export default function TripCostTable({
                     row.kind === "real" ? "bg-emerald-400/15 text-emerald-700" : "bg-amber-400/15 text-amber-700"
                   }`}
                 >
-                  {row.kind === "real" ? "قطعی" : "تخمین"}
+                  {row.kind === "real" ? "انتخاب‌شده" : "تخمین"}
                 </span>
               </span>
               {!compact && <span className="mt-1 block text-[10.5px] leading-5 text-slate-400">{row.detail}</span>}

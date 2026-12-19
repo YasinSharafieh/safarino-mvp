@@ -745,7 +745,7 @@ function TransportPageContent() {
     plane: cheapest.plane ? `از ${money(cheapest.plane)} هر نفر` : undefined,
     train: cheapest.train ? `از ${money(cheapest.train)} هر نفر` : undefined,
     bus: cheapest.bus ? `از ${money(cheapest.bus)} هر نفر` : undefined,
-    car: distanceKm ? "محاسبهٔ کامل با مسافت واقعی" : undefined,
+    car: distanceKm ? "برآورد با مسافت دریافتی" : undefined,
   };
 
   const modeLabel = MODE_OPTIONS.find((option) => option.id === mode)?.title;
@@ -962,7 +962,7 @@ function TransportPageContent() {
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
               <span className="text-[10.5px] font-black text-white">از بودجهٔ {money(budget)}:</span>
               {[
-                { label: returnLeg ? "بلیت رفت و برگشت" : "بلیت", value: transportTotal, tone: "text-cyan-700" },
+                { label: mode === "car" ? "برآورد خودرو" : returnLeg ? "بلیت رفت و برگشت" : "بلیت", value: transportTotal, tone: "text-cyan-700" },
                 { label: "پول غذا", value: costs.food, tone: "text-slate-300" },
                 { label: "گشت‌وگذار", value: costs.activities + costs.localTransport, tone: "text-slate-300" },
               ].map((row) => (
@@ -973,7 +973,7 @@ function TransportPageContent() {
               <span className={`text-[10.5px] ${activeSelection ? "text-emerald-600" : "text-slate-400"}`}>
                 {activeSelection ? "باقی‌مانده برای اقامت" : "باقی‌مانده"} <b>{money(Math.max(0, budget - transportTotal - costs.food - costs.activities - costs.localTransport))}</b>
               </span>
-              <span className="text-[10px] text-slate-500">پول غذا و گشت‌وگذار تخمین با نرخ هر نفر هر روز است؛ بلیت واقعی است.</span>
+              <span className="text-[10px] text-slate-500">{mode === "car" ? "هزینهٔ خودرو، غذا و گشت‌وگذار تخمینی‌اند و نیاز به بازبینی دارند." : "هزینهٔ غذا و گشت‌وگذار تخمینی است؛ قیمت بلیت باید در منبع بررسی شود."}</span>
             </div>
           </div>
 
@@ -1037,6 +1037,8 @@ function TransportPageContent() {
                 roundTrip={roundTrip}
                 initialCarId={typeof selection.details?.carId === "string" ? selection.details.carId : undefined}
                 selected={selection.vehicleId === "car"}
+                selectedTotal={selection.cost}
+                onInvalidate={() => clearLeg("outbound")}
                 onSelect={onCarSelect}
               />
             ) : (

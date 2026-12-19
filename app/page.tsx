@@ -69,7 +69,7 @@ const MODES = [
 
 const WHY_US = [
   { title: "بدون ثبت‌نام", desc: "انتخاب‌ها در مرورگر ذخیره می‌شوند؛ جست‌وجو به سرور ارسال می‌شود.", icon: ShieldCheck },
-  { title: "هر عدد با منبع", desc: "قیمت‌ها و برآوردها پیش از خرید باید دوباره بررسی شوند.", icon: BadgeCheck },
+  { title: "برآورد شفاف", desc: "قیمت‌ها و برآوردها پیش از خرید باید دوباره بررسی شوند.", icon: BadgeCheck },
   { title: "خرید در سایت اصلی", desc: "سفرینو پول نمی‌گیرد.", icon: Wallet },
   { title: "همه‌چیز داخل ایران", desc: "شهر، مسیر، اقامتگاه و پیشنهاد.", icon: MapPin },
 ];
@@ -85,7 +85,7 @@ const FAQ = [
   },
   {
     q: "اگر با ماشین شخصی سفر کنم، فقط فاصله را می‌گوید؟",
-    a: "نه. مسافت واقعی جاده، مصرف سوخت، عوارض و پارکینگ با فرض‌های خودتان (قابل ویرایش) حساب می‌شود و در تقسیم هزینه می‌آید.",
+    a: "نه. در صورت دریافت مسافت از سرویس مسیریابی، سوخت، استهلاک، سرویس، عوارض و پارکینگ با فرض‌های قابل ویرایش برآورد می‌شود.",
   },
   {
     q: "برنامه سفر چه چیزی دارد؟",
@@ -100,7 +100,7 @@ const FAQ = [
 const SERVICES = [
   { title: "بلیت", desc: "قطار، هواپیما، اتوبوس", icon: TrainFront, href: "/transport" },
   { title: "اقامتگاه", desc: "هتل و خانهٔ سنتی", icon: Building2, href: "/accommodation" },
-  { title: "برنامهٔ روزها", desc: "جاذبه با فاصله", icon: CalendarRange, href: "/itinerary" },
+  { title: "برنامهٔ روزها", desc: "جاذبه با فاصله", icon: CalendarRange, href: "/plan" },
   { title: "بودجه", desc: "تقسیم شفاف خرج", icon: Wallet, href: "/plan" },
   { title: "دفترچه", desc: "PDF و لینک", icon: FileDown, href: "/itinerary" },
   { title: "کشف مقصد", desc: "بر اساس سلیقه", icon: Compass, href: "/discover" },
@@ -206,7 +206,7 @@ export default function HomePage() {
               </Link>
               <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[10.5px] font-bold text-white/80 lg:justify-start">
                 <li className="flex items-center gap-1.5"><ShieldCheck className="h-3.5 w-3.5 text-emerald-600" /> بدون ثبت‌نام</li>
-                <li className="flex items-center gap-1.5"><BadgeCheck className="h-3.5 w-3.5 text-cyan-700" /> هر عدد با منبع</li>
+                <li className="flex items-center gap-1.5"><BadgeCheck className="h-3.5 w-3.5 text-cyan-700" /> قیمت و هزینهٔ تخمینی</li>
                 <li className="flex items-center gap-1.5"><Wallet className="h-3.5 w-3.5 text-teal-600" /> پرداخت دست ما نیست</li>
               </ul>
             </div>
