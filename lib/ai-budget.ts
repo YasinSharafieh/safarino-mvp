@@ -39,7 +39,7 @@ function monthlyCeilingMicros(): number {
  * straight through to the local answer and the site simply looked unintelligent.
  */
 export function paidNetEnabled(): boolean {
-  return monthlyCeilingMicros() > 0;
+  return process.env.VERCEL_ENV !== "preview" && monthlyCeilingMicros() > 0;
 }
 
 
