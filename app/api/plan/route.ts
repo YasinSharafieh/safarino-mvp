@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { siteUrl } from "../../../lib/site";
 import {
   AiBudgetError,
+  paidNetEnabled,
   reserveAiBudget,
   settleAiBudget,
   usageCostMicros,
@@ -306,7 +307,14 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const models = usingUserKey() ? Array.from(new Set([PRIMARY_MODEL, FALLBACK_MODEL])) : chainFor("plan").models.filter((model) => modelSpec(model)?.free);
+  // The owner's consent (a monthly ceiling) is what unlocks the paid top of the
+  // ladder; without it the free models are the only ones allowed, exactly as
+  // before. With it, the free models still go first and the paid one is the net.
+  const models = usingUserKey()
+    ? Array.from(new Set([PRIMARY_MODEL, FALLBACK_MODEL]))
+    : paidNetEnabled()
+      ? chainFor("plan").models
+      : chainFor("plan").models.filter((model) => modelSpec(model)?.free);
   let lastError = "Unknown AI provider error";
 
   for (const model of models) {
