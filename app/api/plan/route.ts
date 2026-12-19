@@ -20,11 +20,15 @@ import {
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+// The free tier can be slow or rate-limited; two models at 15s each stays inside
+// this budget, and a failure now falls back to the deterministic local plan
+// instead of hanging until the platform kills the function (observed 504 at 48s).
+export const maxDuration = 45;
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 const PRIMARY_MODEL = process.env.OPENROUTER_MODEL || "google/gemini-2.5-flash-lite";
 const FALLBACK_MODEL = process.env.OPENROUTER_FALLBACK_MODEL || "mistralai/ministral-8b-2512";
-const MAX_OUTPUT_TOKENS = 3000;
+const MAX_OUTPUT_TOKENS = 1400;
 
 type TravelInput = {
   origin: string;
@@ -260,7 +264,7 @@ async function requestModel(model: string, input: TravelInput, apiKey: string, c
         ],
       }),
       cache: "no-store",
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (!response.ok) throw new Error(`OpenRouter ${model} returned ${response.status}`);
